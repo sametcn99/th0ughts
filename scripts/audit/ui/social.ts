@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { local, save } from "../common.ts";
 import { pathToFileURL } from "node:url";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -13,6 +14,11 @@ const themes = {
   "x-dark": "X Dark",
   "x-dark-minimal": "X Dark Minimal",
 };
+const binary = resolve(".audit/bin/themes");
+execFileSync("go", ["build", "-o", binary, "./cmd/th0ughts"], {
+  env: { ...process.env, GOPROXY: "off", GOTOOLCHAIN: "local" },
+  stdio: "inherit",
+});
 const browser = await chromium.launch();
 try {
   await local(
@@ -104,6 +110,12 @@ try {
           await page.setViewportSize({ width, height: 900 });
           await page.goto("/?lang=tr");
           await page.locator(".social-shell.ready").waitFor({ timeout: 4000 });
+          assert.equal(
+            await page.locator(".sa-link,.si-link,.sn-follow,.social-follow,.sa-like").count(),
+            0,
+            theme + " still shows obsolete social controls",
+          );
+          assert(await page.locator(".sa-favorite").first().isVisible());
           const layout = await page.evaluate(() => ({
             overflow: document.documentElement.scrollWidth - innerWidth,
             main: document.querySelector(".social-main")!.clientWidth,
@@ -156,7 +168,7 @@ try {
       );
       console.log(results.length + " viewport checks passed");
     },
-    { binary: resolve(".audit/bin/themes") },
+    { binary },
   );
 } finally {
   await browser.close();

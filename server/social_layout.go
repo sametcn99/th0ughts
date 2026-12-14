@@ -18,11 +18,11 @@ var socialPaths = map[string]string{
 	"explore":  "M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6",
 	"media":    "M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l6-6 4 4 3-3 5 5M17 8a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0Z",
 	"profile":  "M17 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM3 21c0-9 18-9 18 0Z",
-	"like":     "M12 21C8 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-6 10-10 13Z",
+	"favorite": "M12 2l3.1 6.4 7 .95-5.05 4.95L18.3 21 12 17.7 5.7 21l1.25-6.7L1.9 9.35l7-.95Z",
 	"bookmark": "M5 3q0-1 1-1h12q1 0 1 1v19l-7-5-7 5Z",
 	"compose":  "M4 20 6 14 17 3q1-1 2 0l2 2q1 1 0 2L10 18 4 20Zm10-14 4 4M2 6h7M5.5 2.5v7",
 	"reply":    "M13 3h-3a8 8 0 1 0 0 16h1v3c6-3 10-6 10-11a8 8 0 0 0-8-8Z",
-	"link":     "M1 9l4-4 4 4M5 5v11q0 3 3 3h6M23 15l-4 4-4-4m4 4V8q0-3-3-3h-6",
+	"copy":     "M9 9h12v12H9zM15 6V3H3v12h3",
 	"share":    "M12 15V2m-5 5 5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5",
 	"back":     "M21 12H3m8-8-8 8 8 8",
 	"rss":      "M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M7 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
@@ -64,16 +64,17 @@ func socialPage(parts map[string]string, site feed.Settings, posts []feed.Post, 
 	}
 	var nav strings.Builder
 	nav.WriteString(`<nav class="social-nav"><a class="social-logo" href="` + home + `" aria-label="` + esc(site.Name) + `">` + icon("bird") + icon("x") + `</a>`)
-	nav.WriteString(navLink("home", home, words["social_home"]) + navLink("explore", "#social-search", words["social_explore"]) + navLink("media", home+"&amp;tab=media", words["media"]))
-	for _, key := range []string{"bookmark", "like"} {
+	nav.WriteString(navLink("home", home, words["social_home"]) + navLink("explore", "#social-search", words["search"]) + navLink("media", home+"&amp;tab=media", words["media"]))
+	for _, key := range []string{"bookmark", "favorite"} {
 		label := esc(words["social_"+key+"s"])
 		nav.WriteString(`<button class="sn-` + key + `" data-library="` + key + `" aria-label="` + label + `">` + icon(key) + `<span>` + label + `</span></button>`)
 	}
-	nav.WriteString(navLink("profile", "#social-profile", words["social_profile"]) + navLink("rss", rss, "RSS"))
-	if owner {
+	if strings.Contains(layout, "[[social-profile]]") {
+		nav.WriteString(navLink("profile", "#social-profile", words["social_profile"]))
+	}
+	nav.WriteString(navLink("rss", rss, "RSS"))
+	if owner && parts["composer"] != "" {
 		nav.WriteString(navLink("compose", "#composer", words["social_write"]))
-	} else {
-		nav.WriteString(`<a class="sn-compose sn-follow" href="` + rss + `" aria-label="` + esc(words["social_follow_rss"]) + `" title="` + esc(words["social_follow_rss"]) + `">` + icon("rss") + `<span>` + esc(words["social_follow"]) + `</span></a>`)
 	}
 	nav.WriteString(`</nav><dialog class="social-library" aria-labelledby="library-title" data-empty="` + esc(words["empty"]) + `" data-remove="` + esc(words["remove"]) + `"><form method="dialog"><strong id="library-title"></strong><button aria-label="` + esc(words["close"]) + `">×</button></form><small>` + esc(words["social_session"]) + `</small><div></div></dialog><div class="social-notice" role="status" data-copy="` + esc(words["social_copied"]) + `" data-error="` + esc(words["social_unavailable"]) + `"></div>`)
 	parts["social-nav"] = nav.String()
@@ -117,7 +118,7 @@ func socialPage(parts map[string]string, site feed.Settings, posts []feed.Post, 
 		}
 	}
 	var profile strings.Builder
-	profile.WriteString(`<section id="social-profile" tabindex="-1" class="social-card"><div class="social-cover"></div><div class="social-person">` + avatar + identity + `<a class="social-follow" href="` + rss + `" title="` + esc(words["social_follow_rss"]) + `">` + esc(words["social_follow"]) + `</a></div><p>` + esc(site.Description) + `</p>`)
+	profile.WriteString(`<section id="social-profile" tabindex="-1" class="social-card"><div class="social-cover"></div><div class="social-person">` + avatar + identity + `</div><p>` + esc(site.Description) + `</p>`)
 	if !detail {
 		profile.WriteString(`<div class="social-stats" title="` + esc(words["social_data"]) + `">`)
 		for i, v := range []int{len(posts), photos, len(tags)} {
@@ -154,25 +155,24 @@ func socialPage(parts map[string]string, site feed.Settings, posts []feed.Post, 
 
 func socialItem(parts map[string]string, site feed.Settings, w map[string]string, lang, permalink, id string, owner, public, detail bool) {
 	parts["social-handle"] = `<span class="social-handle">` + esc(handle(site)) + ` ·</span>`
-	parts["social-menu"] = `<details class="social-menu"><summary aria-label="` + esc(w["post_options"]) + `">` + icon("more") + icon("down") + `</summary><div><a href="` + permalink + `">` + esc(w["social_post"]) + `</a>`
-	if public {
-		parts["social-menu"] += `<a href="/post/` + esc(id) + `.md?lang=` + lang + `">` + esc(w["social_md"]) + `</a>`
-	}
-	parts["social-menu"] += "</div></details>"
-	var out strings.Builder
-	target, label := permalink, w["social_post"]
-	if public && site.Comments.Enabled() {
-		target += "#comments"
-		label = w["comments"]
-	}
-	if !detail || target != permalink {
-		out.WriteString(`<a class="sa-reply" href="` + target + `" aria-label="` + esc(label) + `" title="` + esc(label) + `">` + icon("reply") + `</a>`)
+	var menu, out strings.Builder
+	if !detail {
+		menu.WriteString(`<a href="` + permalink + `">` + esc(w["social_post"]) + `</a>`)
 	}
 	if public {
-		for _, key := range []string{"link", "like", "bookmark", "share"} {
+		menu.WriteString(`<a href="/post/` + esc(id) + `.md?lang=` + lang + `">` + esc(w["social_md"]) + `</a>`)
+		if site.Comments.Enabled() {
+			label := esc(w["comments"])
+			out.WriteString(`<a class="sa-reply" href="` + permalink + `#comments" aria-label="` + label + `" title="` + label + `">` + icon("reply") + `</a>`)
+		}
+		for _, key := range []string{"favorite", "bookmark"} {
 			label := esc(w["social_"+key])
 			fmt.Fprintf(&out, `<button class="sa-%s" data-social="%s" title="%s" aria-label="%s">%s</button>`, key, key, label, label, icon(key))
 		}
+		fmt.Fprintf(&out, `<button class="sa-share" data-social="share" title="%[1]s" aria-label="%[1]s" data-copy-label="%[2]s">%[3]s%[4]s</button>`, esc(w["social_share"]), esc(w["social_link"]), icon("share"), icon("copy"))
+	}
+	if menu.Len() > 0 {
+		parts["social-menu"] = `<details class="social-menu"><summary aria-label="` + esc(w["post_options"]) + `">` + icon("more") + icon("down") + `</summary><div>` + menu.String() + `</div></details>`
 	}
 	if owner {
 		fmt.Fprintf(&out, `<button class="edit" data-edit="%s">%s</button>`, esc(id), esc(w["edit"]))

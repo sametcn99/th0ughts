@@ -18,12 +18,26 @@ function enhance(root: HTMLElement) {
     notice.textContent = notice.dataset[value]!;
     timer = window.setTimeout(() => (notice.textContent = ""), 2400);
   }
+  // Preserve saved IDs from the previous heart control.
+  const storageKey = (type: string) =>
+    type === "favorite" ? "timeline-like" : "timeline-bookmark";
+  let canSave = false;
+  try {
+    const probe = "timeline-probe";
+    sessionStorage.setItem(probe, "1");
+    sessionStorage.removeItem(probe);
+    canSave = typeof dialog.showModal === "function";
+  } catch {}
+  if (!canSave)
+    root
+      .querySelectorAll("[data-library]")
+      .forEach((button) => button.remove());
   const collections = new Map<string, Map<string, string>>();
-  for (const type of ["like", "bookmark"]) {
+  for (const type of ["favorite", "bookmark"]) {
     const store = new Map<string, string>();
     try {
       for (const [id, date] of JSON.parse(
-        sessionStorage.getItem("timeline-" + type) || "[]",
+        sessionStorage.getItem(storageKey(type)) || "[]",
       )) {
         if (
           typeof id === "string" &&
@@ -40,6 +54,23 @@ function enhance(root: HTMLElement) {
     for (const button of post.querySelectorAll<HTMLButtonElement>(
       "[data-social]",
     )) {
+      if (button.dataset.social === "share") {
+        if (typeof navigator.share === "function") {
+          button.querySelector(".si-copy")?.remove();
+        } else if (typeof navigator.clipboard?.writeText === "function") {
+          button.querySelector(".si-share")?.remove();
+          button.title = button.dataset.copyLabel!;
+          button.setAttribute("aria-label", button.title);
+          button.dataset.social = "copy";
+        } else {
+          button.remove();
+        }
+        continue;
+      }
+      if (!canSave) {
+        button.remove();
+        continue;
+      }
       const store = collections.get(button.dataset.social!);
       if (store)
         button.setAttribute(
@@ -50,12 +81,15 @@ function enhance(root: HTMLElement) {
   }
   function toggle(type: string, id: string, date: string) {
     const store = collections.get(type)!;
-    if (store.has(id)) store.delete(id);
-    else store.set(id, date);
+    const next = new Map(store);
+    if (next.has(id)) next.delete(id);
+    else next.set(id, date);
     try {
-      sessionStorage.setItem("timeline-" + type, JSON.stringify([...store]));
+      sessionStorage.setItem(storageKey(type), JSON.stringify([...next]));
+      collections.set(type, next);
     } catch {
       tell("error");
+      return;
     }
     const post = root.querySelector<HTMLElement>(
       `[data-post-id="${CSS.escape(id)}"]`,

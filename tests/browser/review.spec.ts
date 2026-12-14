@@ -750,6 +750,34 @@ test("classic and modern timelines support full and minimal layouts, private dra
       });
     }
     const themes = await call("list_themes");
+    const restricted = await guest.newPage();
+    const native = await guest.newPage();
+    await restricted.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", { value: undefined });
+      Object.defineProperty(window, "sessionStorage", {
+        get() {
+          throw new DOMException("Storage disabled", "SecurityError");
+        },
+      });
+    });
+    await native.addInitScript(() => {
+      Object.defineProperty(navigator, "share", {
+        value: async ({ url }: ShareData) => {
+          document.body.dataset.shared = url;
+        },
+      });
+    });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (url: string) => {
+            document.body.dataset.copied = url;
+          },
+        },
+      });
+    });
     for (const theme of [
       "twitter-classic",
       "x-dark",
@@ -771,7 +799,7 @@ test("classic and modern timelines support full and minimal layouts, private dra
       await expect(panel.locator("#composer textarea").first()).toBeVisible();
       const draft = panel.locator(".entry").filter({ hasText: "Hidden draft" });
       await expect(draft.locator(".edit")).toBeVisible();
-      await expect(draft.locator("[data-social]")).toHaveCount(0);
+      await expect(draft.locator("[data-social],.sa-reply")).toHaveCount(0);
       await panel.locator(".settings-launch button").click();
       await panel
         .getByRole("button", { name: "Appearance", exact: true })
@@ -788,16 +816,46 @@ test("classic and modern timelines support full and minimal layouts, private dra
       await expect(page.locator(".entry")).toHaveCount(2);
       await expect(page.locator("body")).not.toContainText("Hidden draft");
       const first = page.locator(".entry").first();
-      const like = first.locator(".sa-like");
-      await like.click();
-      await expect(like).toHaveAttribute("aria-pressed", "true");
-      await page.locator(".sn-like").click();
+      await expect(
+        page.locator(".sa-link,.si-link,.sn-follow,.social-follow,.sa-like"),
+      ).toHaveCount(0);
+      await expect(page.locator(".social-nav .sn-rss")).toHaveAttribute(
+        "href",
+        "/feed.xml?lang=en",
+      );
+      if (theme.endsWith("minimal"))
+        await expect(page.locator(".sn-profile")).toHaveCount(0);
+      const permalink =
+        site.baseURL +
+        "/?lang=en&post=" +
+        (await first.getAttribute("data-post-id"));
+      await first.getByRole("button", { name: "Copy post link" }).click();
+      await expect(page.locator("body")).toHaveAttribute(
+        "data-copied",
+        permalink,
+      );
+      await expect(first.locator(".si-share")).toHaveCount(0);
+      const favorite = first.locator(".sa-favorite");
+      await favorite.click();
+      await expect(favorite).toHaveAttribute("aria-pressed", "true");
+      await page.locator(".sn-favorite").click();
       await expect(page.locator(".social-library a")).toContainText(
         "Early walk",
       );
       await page.locator(".social-library p button").click();
       await page.keyboard.press("Escape");
-      await expect(like).toHaveAttribute("aria-pressed", "false");
+      await expect(favorite).toHaveAttribute("aria-pressed", "false");
+      if (theme === "twitter-classic") {
+        await expect(first.locator(".sa-bookmark")).toBeHidden();
+      } else {
+        await first.locator(".sa-bookmark").click();
+        await page.locator(".sn-bookmark").click();
+        await expect(page.locator(".social-library a")).toContainText(
+          "Early walk",
+        );
+        await page.locator(".social-library p button").click();
+        await page.keyboard.press("Escape");
+      }
       await page.locator(".social-tabs a").last().click();
       await expect(page.locator(".entry")).toHaveCount(1);
       await expect(page.locator(".entry .attachment")).toBeVisible();
@@ -811,6 +869,26 @@ test("classic and modern timelines support full and minimal layouts, private dra
       await page.locator("#social-search").press("Enter");
       await expect(page.locator(".entry")).toHaveCount(1);
       await expect(page.locator(".entry")).toContainText("Moonlit sea");
+      await call("save_settings", {
+        ...settings,
+        theme,
+        comments: { mode: "off" },
+      });
+      await restricted.goto("/?lang=en");
+      await expect(restricted.locator(".social-shell.ready")).toBeVisible();
+      await expect(
+        restricted.locator(".sa-reply,[data-social],[data-library]"),
+      ).toHaveCount(0);
+      await expect(
+        restricted.locator(".social-meta time").first(),
+      ).toBeVisible();
+      await native.goto(permalink);
+      await expect(native.locator(".sa-reply,.si-copy")).toHaveCount(0);
+      await native.getByRole("button", { name: "Share post" }).click();
+      await expect(native.locator("body")).toHaveAttribute(
+        "data-shared",
+        permalink,
+      );
       await page.setViewportSize({ width: 1280, height: 850 });
     }
     expect(errors).toEqual([]);

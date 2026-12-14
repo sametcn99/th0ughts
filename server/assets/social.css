@@ -14,8 +14,6 @@
 }
 .social-shell .si-more { stroke-width:3.4; }
 .social-shell .social-nav .social-logo {min-width:28px}
-.social-shell .social-nav .sn-follow .si-rss {display:none}
-.social-shell .social-nav .sn-follow[title] {white-space:nowrap}
 .social-shell .wordmark .social-avatar {flex-shrink:0}
 .x-rail .wordmark {overflow:hidden}
 .x-rail .language-picker {min-width:0}
@@ -41,8 +39,8 @@
 .social-shell.ready :is(.social-actions button[data-social],.social-nav button[data-library]) { display:inline-flex; }
 .social-shell .social-nav .sn-home {font-weight:700; color:var(--ink)}
 .social-nav .sn-home .si {fill:currentColor}
-.social-nav .sn-compose,.social-follow {border-radius:100px; font-weight:700; white-space:nowrap}
-.social-shell .social-nav .sn-compose:hover,.social-follow:hover {opacity:.88}
+.social-nav .sn-compose {border-radius:100px; font-weight:700; white-space:nowrap}
+.social-shell .social-nav .sn-compose:hover {opacity:.88}
 .social-shell .mast {padding:0; gap:4px; border:0; background:transparent}
 .social-shell .wordmark {flex:1; min-width:0; letter-spacing:0; font-size:15px; gap:9px}
 .social-shell .language-picker summary {padding:6px 8px; border-radius:50px; color:var(--muted); font-size:13px}
@@ -65,7 +63,6 @@
   background:linear-gradient(140deg,#2795b0,#4352a3 78%);
 }
 .social-shell .avatar {top:var(--row-pad);left:var(--inset)}
-.social-shell .social-follow {margin-left:auto; padding:6px 15px; font-size:14px; background:var(--ink); color:var(--surface)}
 .social-card p {margin:0; padding:0 16px 16px; font-size:14px}
 .social-card p:empty {display:none}
 .social-stats {justify-content:space-between;padding:0 16px 14px;font-size:13px;font-weight:bold}
@@ -115,8 +112,7 @@
 .social-actions :is(a,button) {min-width:34px;height:34px;border-radius:80px}
 .social-actions .edit {font-size:13px;padding:0 7px}
 .social-actions :is(a,button):hover,.social-menu summary:hover,.social-back a:hover {color:var(--accent);background:var(--accent-surface)}
-.social-actions .sa-link:hover {color:#00ba7c;background:#00ba7c1a}
-.social-actions .sa-like:is(:hover,[aria-pressed=true]) {color:#f91880;background:#f918801a}
+.social-actions .sa-favorite:is(:hover,[aria-pressed=true]) {color:#f5b942;background:#f5b9421a}
 .social-actions .sa-bookmark[aria-pressed=true] {color:var(--accent)}
 .social-actions [aria-pressed=true] svg {fill:currentColor}
 .social-shell .social-library {width:min(400px,92vw);padding:16px;border-radius:18px;color:var(--ink);background:var(--surface);border:1px solid var(--line);box-shadow:0 0 16px var(--panel-shadow)}
@@ -150,7 +146,7 @@
 @media(min-width:791px) {
   .tw-inner .social-logo {position:absolute;left:50%;transform:translateX(-50%)}
   .tw-inner .sn-compose {position:absolute;right:6px}
-  .tw-inner .mast {margin-right:106px}
+  .tw-inner:has(.sn-compose) .mast {margin-right:106px}
 }
 .x-rail {height:100dvh}
 .x-rail .language-picker nav {top:auto;bottom:100%;left:0;right:auto}
@@ -191,7 +187,8 @@
 .social-shell #settings {padding:8px var(--inset);border-bottom:1px solid var(--line)}
 .tw-classic .social-write {background:#1b3448}
 .social-main .social-back {font-weight:700}
-.social-main .entry .social-actions:empty {display:none}
+.social-main .entry .social-actions:empty,
+.social-shell:not(.ready) .social-actions:not(:has(a,.edit)) {display:none}
 @media(max-width:520px) {
   .social-shell .entry .social-meta:has(> span:not(.avatar,.social-handle)) {flex-wrap:wrap}
   .social-shell .entry .social-meta:has(> span:not(.avatar,.social-handle)) .social-handle {display:none}

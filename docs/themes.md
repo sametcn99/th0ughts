@@ -64,7 +64,9 @@ Each built-in is a single file in the `themes/` directory. For a contribution, u
 
 These four layouts stay dark regardless of system appearance. The media tab filters by attachments visible in the selected language and works with search, tags and pagination. Share the filtered HTML feed with `/?tab=media&lang=en`. RSS and Markdown ignore this tab. The full layouts use the current page of results for topic counts and suggested reading. The profile handle is derived from the author name or falls back to the site name.
 
-Follow opens the site's RSS feed. The two arrows copy a link. The heart and bookmark controls on public posts store post IDs and dates in this tab's session storage. They have no server-side counters or connection to Twitter or X. Classic uses the four-action row without bookmarks. The minimal variants keep the timeline and controls and omit the side panels.
+RSS opens the site's feed. The comments icon opens the discussion on a published post when comments are enabled. A single button shares the post through the browser or copies its link if only clipboard access is available. Browsers with neither feature omit that button. The date always links to the post.
+
+Stars mark favorites in the current tab. Bookmarks are a separate list available in X Dark and both Minimal layouts. Both lists store only public post IDs and dates in session storage. Their controls stay hidden when storage is unavailable. The Minimal layouts omit the side panels.
 
 These files use host-rendered social slots and require a build containing the social timeline components. A feed with `social-nav` enables the shared controls. Use `social-tabs`, `social-profile`, `social-topics` and `social-picks` on feed or post layouts, `social-search` for a permalink, and `social-handle` and `social-menu` inside an item. The host fills the standard filters slot with the timeline search form. Themes still contain no executable scripts.
 
