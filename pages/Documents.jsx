@@ -1,5 +1,5 @@
 import React from "react";
-import { Layout } from "./Layout.jsx";
+import { BenchmarkLink, Layout } from "./Layout.jsx";
 import { text } from "./content.js";
 
 export function Documents({ lang, prefix, route, documents, article, html }) {
@@ -43,6 +43,7 @@ export function Documents({ lang, prefix, route, documents, article, html }) {
               </li>
             ))}
           </ul>
+          <BenchmarkLink t={t} />
         </>
       )}
     </Layout>

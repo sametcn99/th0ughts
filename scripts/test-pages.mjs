@@ -5,6 +5,19 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, expect } from "@playwright/test";
+const releaseRuns =
+  "https://github.com/sametcn99/th0ughts/actions/workflows/release.yml?query=event%3Apush";
+for (const file of ["README.md", "scripts/benchmarks/README.md"]) {
+  const doc = await readFile(new URL("../" + file, import.meta.url), "utf8");
+  assert(doc.includes("(" + releaseRuns + ")"), file);
+  assert.doesNotMatch(doc, /\/actions\/runs\/\d+\/artifacts\//, file);
+}
+
+async function checkBenchmarkLink(page) {
+  await expect(page.locator(".benchmark-link a")).toHaveAttribute("href", releaseRuns);
+  await expect(page.locator('a[href*="/artifacts/"]')).toHaveCount(0);
+}
+
 const dist = fileURLToPath(new URL("../pages/dist/", import.meta.url));
 const mime = {
   ".css": "text/css",
@@ -157,10 +170,12 @@ try {
     const page = await ctx.newPage();
     const home = origin + "/th0ughts/" + (lang === "tr" ? "tr/" : "");
     await page.goto(home);
+    await checkBenchmarkLink(page);
     await page.locator("#installation a.text-link").click();
     await expect(page).toHaveURL(home + "docs/deployment/");
     await page.locator(".contents a").last().click();
     await expect(page).toHaveURL(home + "docs/");
+    await checkBenchmarkLink(page);
     const urls = await page
       .locator(".document-list a")
       .evaluateAll((links) => links.map((a) => a.href));

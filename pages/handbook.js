@@ -60,14 +60,4 @@ export const handbook = {
       "Erişim tokenları bölümünde token adını, kullanım amacını ve sorumlu kişi veya ekibi gir. Geçerlilik süresini 1–365 gün arasında belirle ve yalnızca gereken yetkileri seç. Üretilen değeri özel bir dosyada sakla. Gerek kalmadığında tokenı aynı bölümden iptal et.",
     ],
   },
-  "docs/performance.md": {
-    en: [
-      "The earlier SQLite and PostgreSQL comparison used 10,000 posts and 200 images. Each deployment had two CPU cores and 2 GiB of memory. After two minutes of warmup the client measured 15 minutes at 50 reads per second, with a write every five seconds.",
-      "SQLite and PostgreSQL each completed 45,000 measured reads and 180 writes. Timeline p95 was 0.95 ms for SQLite and 1.18 ms for PostgreSQL on loopback. The linked report includes cold search, cache hits and memory samples.",
-    ],
-    tr: [
-      "Önceki SQLite ve PostgreSQL karşılaştırmasında 10.000 gönderi ve 200 görsel kullanıldı. Her kuruluma iki çekirdek ve 2 GiB bellek ayrıldı. İstemci iki dakika ısındıktan sonra 15 dakika boyunca saniyede 50 okuma, beş saniyede bir yazma işlemi gerçekleştirdi.",
-      "SQLite ve PostgreSQL ayrı ayrı 45.000 okuma ve 180 yazmayı tamamladı. Yerel bağlantıda akışın p95 yanıt süresi SQLite için 0,95 ms, PostgreSQL için 1,18 ms oldu. Ayrıntılı raporda soğuk arama, önbellek ve bellek örnekleri yer alır.",
-    ],
-  },
 };

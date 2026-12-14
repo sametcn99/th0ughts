@@ -10,6 +10,8 @@ The [benchmark workflow](../../.github/workflows/release-benchmarks.yml) handles
 | Mobile | 8 clean Chromium contexts on each of the 8 HTTP fixtures. JS bytes, LCP, CLS and INP |
 | SQLite diagnostics | Additional route timings, transfer sizes, feed growth, mobile profile and 18 throttled page visits, six login-to-editor runs, manual and automatic scrolling through 1,000 posts and three search rounds on 10k and 100k posts |
 
+Select a build from [release runs on GitHub Actions](https://github.com/sametcn99/th0ughts/actions/workflows/release.yml?query=event%3Apush) and open its **Artifacts** section.
+
 The matrix continues after individual failures. Per-job JSON files last 3 days. The final `release-benchmarks-<sha>-<attempt>` artifact contains `benchmarks.md` for 30 days. Missing expected samples, failed budgets or failed jobs mark the report incomplete. No database, token, browser profile or full stdout stream belongs in the artifact. All database services are ephemeral and bound to the runner loopback interface.
 
 ## Local rehearsal
@@ -22,4 +24,4 @@ node scripts/audit/run.ts smoke
 
 The rehearsal covers five file-backed stores and three HTTP engines. It keeps all three heavy rounds, shortens the sustained run to 2 s warmup plus 10 s measured, and excludes external databases. It creates `.audit/smoke/benchmarks.md` and refreshes the HTML reports. Rebuild the Markdown alone with `node scripts/benchmarks/report.ts --smoke`. The rehearsal does not trigger GitHub Actions.
 
-See [the performance notes](../../docs/performance.md) for the workload definitions. CPU affinity, host caches and runner capacity vary across machines. Compare only like-for-like measurements.
+CPU affinity, host caches and runner capacity vary across machines. Compare only like-for-like measurements.

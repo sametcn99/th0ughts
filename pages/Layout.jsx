@@ -1,5 +1,15 @@
 import React from "react";
-import { repo, text } from "./content.js";
+import { releaseRuns, repo, text } from "./content.js";
+
+export function BenchmarkLink({ t }) {
+  return (
+    <p className="benchmark-link">
+      <a href={releaseRuns}>{t.benchmarkRuns}</a>
+      <br />
+      {t.benchmarkHint}
+    </p>
+  );
+}
 
 function Brand() {
   return (

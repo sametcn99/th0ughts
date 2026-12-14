@@ -1,4 +1,5 @@
 export const repo = "https://github.com/sametcn99/th0ughts";
+export const releaseRuns = repo + "/actions/workflows/release.yml?query=event%3Apush";
 export const site = "https://sametcn99.github.io/th0ughts/";
 export const install = "curl -fsSL " + site + "install.sh | bash";
 export const drivers = {
@@ -15,6 +16,8 @@ export const drivers = {
 export const text = {
   en: {
     documents: "Documentation",
+    benchmarkRuns: "Release benchmarks on GitHub Actions",
+    benchmarkHint: "Select a release to find its benchmark report under Artifacts for 30 days.",
     onPage: "On this page",
     contentLanguage: "",
     skip: "Skip to content",
@@ -112,15 +115,12 @@ export const text = {
         "Use a password, a passkey or an authenticator. Revoke individual access tokens from the timeline.",
         "docs/security.md",
       ],
-      [
-        "Performance",
-        "Compare nine storage drivers and inspect the 10,000-reader, sustained load and mobile results for SQLite, PostgreSQL, redb and LMDB.",
-        "docs/performance.md",
-      ],
     ],
   },
   tr: {
     documents: "Belgeler",
+    benchmarkRuns: "GitHub Actions’ta sürüm performans raporları",
+    benchmarkHint: "Bir sürüm seç. Performans raporu 30 gün boyunca Artifacts bölümünde kalır.",
     onPage: "Bu sayfada",
     contentLanguage: "Belgeler İngilizce yazılmıştır.",
     skip: "İçeriğe geç",
@@ -216,11 +216,6 @@ export const text = {
         "Sahip erişimi",
         "Parola, geçiş anahtarı veya doğrulama uygulamasıyla giriş yap. Erişim tokenlarını akıştan tek tek iptal et.",
         "docs/security.md",
-      ],
-      [
-        "Performans",
-        "Dokuz depolama sürücüsünü karşılaştır. SQLite, PostgreSQL, redb ve LMDB için 10.000 okuyucu, sürekli yük ve mobil tarayıcı ölçümlerini incele.",
-        "docs/performance.md",
       ],
     ],
   },

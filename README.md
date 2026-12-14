@@ -73,7 +73,8 @@ The language in a shared URL takes precedence over a saved reader preference, fo
 - Choose SQLite, redb, LMDB, PostgreSQL, MySQL, MariaDB, MongoDB, single-file JSON, or directory JSON. Each has a standalone Compose file. Platform-specific instructions cover repository builds, TLS routing, volumes, and secrets. [Deployment guide](docs/deployment.md)
 - Download a [passphrase-encrypted backup](docs/security.md#encrypted-retention-and-recovery-drill) from the storage panel and restore it on a fresh site. Legacy ZIP import remains available.
 - Automate with scoped bearer tokens, the CLI, WebMCP, or standalone MCP. [API and CLI guide](docs/interfaces.md)
-- Review security controls, tests, and load measurements. [Security verification](docs/security.md) · [Performance](docs/performance.md)
+- Review [security controls and verification tests](docs/security.md).
+- Find [release benchmarks on GitHub Actions](https://github.com/sametcn99/th0ughts/actions/workflows/release.yml?query=event%3Apush). Select a release and look under **Artifacts** for `release-benchmarks-*`. It contains `benchmarks.md` and is available for 30 days.
 
 ## Local development
 

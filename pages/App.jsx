@@ -1,5 +1,5 @@
 import { handbook } from "./handbook.js";
-import { Layout } from "./Layout.jsx";
+import { BenchmarkLink, Layout } from "./Layout.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { drivers, install, repo, text } from "./content.js";
 import shots from "./public/screenshots/manifest.json";
@@ -336,6 +336,7 @@ export function App({ lang }) {
             )}
           </details>
         ))}
+        <BenchmarkLink t={t} />
       </section>
     </Layout>
   );
