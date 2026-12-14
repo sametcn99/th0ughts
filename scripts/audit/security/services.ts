@@ -7,7 +7,7 @@ export const images = {
   mongodb: "mongo:8.0",
   mysql: "mysql:8.4",
   mariadb: "mariadb:11.8",
-  S3: "minio/minio:RELEASE.2025-09-07T16-13-09Z",
+  S3: "rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c",
 };
 type Driver = keyof typeof images;
 const drivers = Object.keys(images) as Driver[];
@@ -102,8 +102,8 @@ export async function withServices<T>(
       }
       if (driver === "S3")
         Object.assign(vars, {
-          MINIO_ROOT_USER: "fixture",
-          MINIO_ROOT_PASSWORD: password,
+          RUSTFS_ACCESS_KEY: "fixture",
+          RUSTFS_SECRET_KEY: password,
         });
       const id = docker(
         [
@@ -115,7 +115,6 @@ export async function withServices<T>(
           "127.0.0.1::" + port,
           ...Object.keys(vars).flatMap((k) => ["-e", k]),
           image,
-          ...(driver === "S3" ? ["server", "/data"] : []),
         ],
         vars,
       );
@@ -127,7 +126,7 @@ export async function withServices<T>(
       for (;;) {
         const ready =
           driver === "S3"
-            ? await fetch("http://" + addr + "/minio/health/ready", {
+            ? await fetch("http://" + addr + "/health/ready", {
                 redirect: "error",
                 signal: AbortSignal.timeout(2000),
               }).then(

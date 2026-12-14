@@ -23,7 +23,7 @@ Open `.audit/guvenlik.html` for the Turkish report. The inputs in `.audit/raw/se
 
 Use `node scripts/audit/security/run.ts services` to include available database and object-store images already cached on the local Docker daemon. The TypeScript runner uses the Unix socket, refuses pulls, binds temporary ports to 127.0.0.1 and removes its disposable containers and anonymous volumes. It ignores existing test connection strings. A missing image is recorded as a skipped test. The comment browser test builds a test-only Go server with synthetic DNS and uses a local TLS inbox and webhook receiver.
 
-For tagged releases and manual release builds, the release workflow fetches the required images and advisory data. It checks Go, Bun (high and above) and Rust dependencies and uses the packaged amd64 executable for the browser rollback test. It requires both storage tests for each of nine drivers, the S3 round trip, HTTPS and recovery tests. The release-security artifact contains Markdown with the revision, run identity, test results and checksums. A failed check stops publication. This record does not provide an independent publisher signature.
+For tagged releases and manual release builds, the release workflow fetches the required images and advisory data. It checks Go, Bun (high and above) and Rust dependencies and uses the packaged amd64 executable for the browser rollback test. It requires both storage tests for each of nine drivers, the S3 round trip against a digest-pinned RustFS container, HTTPS and recovery tests. The release-security artifact contains Markdown with the revision, run identity, test results and checksums. A failed check stops publication. This record does not provide an independent publisher signature.
 
 ## All built-in themes
 
