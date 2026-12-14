@@ -75,7 +75,7 @@ The language in a shared URL takes precedence over a saved reader preference, fo
 - Download a [passphrase-encrypted backup](docs/security.md#encrypted-retention-and-recovery-drill) from the storage panel and restore it on a fresh site. Legacy ZIP import remains available.
 - Automate with scoped bearer tokens, the CLI, WebMCP, or standalone MCP. [API and CLI guide](docs/interfaces.md)
 - Review [security controls and verification tests](docs/security.md).
-- Find [release benchmarks on GitHub Actions](https://github.com/sametcn99/th0ughts/actions/workflows/release.yml?query=event%3Apush). Select a release and look under **Artifacts** for `release-benchmarks-*`. It contains `benchmarks.md` and is available for 30 days.
+- Find [release benchmarks on GitHub Actions](https://github.com/sametcn99/th0ughts/actions/workflows/release.yml?query=event%3Apush). Open a run’s **Summary** to read the full report. The same `benchmarks.md` is available under **Artifacts** for 30 days.
 
 ## Local development
 

@@ -165,6 +165,16 @@ jobs:
           STORAGE_STATUS: ${{ needs.storage.result }}
           HTTP_STATUS: ${{ needs.http.result }}
         run: node scripts/benchmarks/report.ts
+      - name: Publish the full benchmark report in the run summary
+        if: always()
+        run: |
+          report=.audit/release/benchmarks.md
+          if [[ ! -s "$report" ]]; then
+            echo "Benchmark report unavailable. Check the report generation logs." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          echo "Wrote $(wc -c < "$report") bytes to the run summary."
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

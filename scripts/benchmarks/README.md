@@ -10,7 +10,7 @@ The [benchmark workflow](../../.github/workflows/release-benchmarks.yml) handles
 | Mobile | 8 clean Chromium contexts on each of the 8 HTTP fixtures. JS bytes, LCP, CLS and INP |
 | SQLite diagnostics | Additional route timings, transfer sizes, feed growth, mobile profile and 18 throttled page visits, six login-to-editor runs, manual and automatic scrolling through 1,000 posts and three search rounds on 10k and 100k posts |
 
-Select a build from [release runs on GitHub Actions](https://github.com/sametcn99/th0ughts/actions/workflows/release.yml?query=event%3Apush) and open its **Artifacts** section.
+Select a build from [release runs on GitHub Actions](https://github.com/sametcn99/th0ughts/actions/workflows/release.yml?query=event%3Apush) and open **Summary**. The report job publishes the full Markdown there, including individual measurements, limits, missing samples and reproduction details. Manual runs show the same report in their own **Summary**.
 
 The matrix continues after individual failures. Per-job JSON files last 3 days. The final `release-benchmarks-<sha>-<attempt>` artifact contains `benchmarks.md` for 30 days. Missing expected samples, failed budgets or failed jobs mark the report incomplete. No database, token, browser profile or full stdout stream belongs in the artifact. All database services are ephemeral and bound to the runner loopback interface.
 
