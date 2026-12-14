@@ -1,0 +1,150 @@
+<meta name="theme" content="geocities-shark" title="GeoCities Shark Tank">
+<script type="application/json" id="options">
+[
+  {"key":"reef","labels":{"en":"Reef color","tr":"Resif rengi"},"default":"#0095bf"},
+  {"key":"rim","labels":{"en":"Porthole rim","tr":"Lomboz çerçevesi"},"default":"#56dbf8"}
+]
+</script>
+<style>
+:root {
+  --scheme: light;
+  --canvas: #c8fffc;
+  --surface: #f3ffff;
+  --subtle: #d1f5fa;
+  --ink: #052947;
+  --muted: #28536b;
+  --line: #539dc1;
+  --accent: #004db0;
+  --on-accent: #ffffff;
+  --accent-surface: var(--subtle);
+  --focus: #992744;
+  --ui-font: Trebuchet MS, Verdana, sans-serif;
+}
+.shark .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.shark .mark { display: none; }
+.shark .search { border: 0; }
+.shark .search input { width: 100%; font-size: 16px; }
+.shark .filter-scope { max-width: 100%; }
+.shark .entries { background: transparent; }
+.shark .entry { padding: 0; }
+.shark .meta,.shark .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.shark .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.shark .links .thread-link,.shark .links .edit { margin: 2px 0; line-height: 26px; }
+.shark .links .tag { text-decoration: underline; }
+.shark .older,.shark .empty,.shark .secure-slot { background: var(--surface); }
+.shark .secure-slot,.shark .comment-thread { margin: 12px auto; }
+.shark .older { margin: 14px 0; border: 2px solid var(--accent); }
+.shark {
+  --tide: linear-gradient(145deg,#ffffff15 20%,transparent 20% 80%,#ffffff15 80%) 0 0 / 54px 32px;
+  --swell: linear-gradient(215deg,#ffffff15 20%,transparent 20% 80%,#ffffff15 80%) 27px 0 / 54px 32px;
+  background: var(--tide),var(--swell),linear-gradient(#27eee8,var(--reef) 390px,#00388b 1050px,#061841);
+  padding: 26px 18px 48px;
+}
+.laguna { max-width: 51rem; margin: auto; }
+.tank { border: 4px solid #02285b; border-width: 4px 4px 0; border-radius: 78px 78px 0 0; background: linear-gradient(#00b1cb,#00559a 50%,#003574); padding: 10px 30px; display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 26px; }
+.shoal { display: flex; gap: 10px; align-items: center; }
+.foam { width: 16px; padding: 6px 0; border-radius: 50%; border: 2px solid #b0ffff; box-shadow: 13px 14px 0 #61ccea,3px 31px 0 #c7ffff,0 0 6px #daffff; margin: 0 6px 32px 0; }
+.tank .wordmark { font-size: clamp(30px,5vw,54px); color: #fff795; font-weight: 900; font-style: italic; line-height: 1; }
+.tank summary,.diver .rss,.diver .search button { background: linear-gradient(#fff683,#ffb638); color: #002354; border: 2px solid #011f51; border-radius: 20px; font-weight: 700; }
+.tank .wordmark:focus-visible,.tank summary:focus-visible { outline-color: #ffffff; }
+.surf { padding: 8px 0; background: linear-gradient(135deg,#003574 9px,transparent 9px) 0 0 / 24px 16px,linear-gradient(225deg,#003574 9px,transparent 9px) 0 0 / 24px 16px,#fff693; }
+.warning { text-align: center; letter-spacing: 0.09em; font-weight: 800; color: #092957; font-family: monospace; background: #fff693; padding: 2px 6px 8px; border-radius: 0 0 16px 16px; }
+.diver { margin: 14px 0; background: var(--surface); border: 3px solid #043259; border-radius: 22px; box-shadow: 0 4px 0 #004570; }
+.diver .intro h1 { font-style: italic; color: #064896; }
+.diver .search input { border-radius: 22px; background: #d4f6ff; border: 2px inset #5db0d3; }
+.shark .entry { margin: 18px 0 0; border: 4px solid #052959; border-radius: 32px 12px 32px 12px; box-shadow: 0 4px 0 #042256; }
+.depth { display: grid; grid-template-columns: 9rem minmax(0,1fr); border: 4px solid var(--rim); border-radius: 28px 8px 28px 8px; }
+.logbook { background: #003b75; color: #ffed80; border-radius: 22px 0 0 5px; display: flex; flex-direction: column; align-items: center; padding: 14px 8px; gap: 5px; text-align: center; font-size: 14px; }
+.lifebuoy { width: 34px; padding: 8px 0; border: 9px solid; border-color: #ff6548 #fff9d3; border-radius: 50%; box-shadow: 0 0 0 2px #081c43,1px 3px 0 #021231; }
+.logbook a { color: #b5faff; font-size: 13px; line-height: 26px; }
+.logbook a:focus-visible { outline-color: #ffffff; }
+.logbook strong { font-size: 17px; color: #ffffff; }
+.coral { padding: 14px 18px; }
+.coral h2,.coral h1 { font-size: 25px; margin: 0; font-style: italic; color: #00448b; }
+.coral .tag { color: #a6321a; font-weight: 700; }
+.coral .attachment { border-radius: 18px; border: 3px solid #3398b9; }
+@media (max-width: 720px) {
+  .shark { padding: 10px 8px 22px; }
+  .tank { display: block; padding: 8px 14px; border-radius: 44px 44px 0 0; }
+  .shoal { justify-content: center; }
+  .warning { font-size: 13px; }
+  .depth { display: block; }
+  .logbook { flex-direction: row; flex-wrap: wrap; padding: 7px 10px; gap: 8px; border-radius: 21px 4px 0 0; }
+  .logbook a { margin: 0 0 0 auto; }
+  .lifebuoy { width: 24px; padding: 6px 0; border-width: 6px; }
+  .coral { padding: 8px 14px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.jaws {
+  width: 175px; min-width: 175px; padding: 45px 0;
+  --r0: linear-gradient(90deg,transparent 0 100px,#013 0 110px,transparent 0) 0 0px / 100% 5px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 90px,#013 0 100px,#6ad 0 105px,#013 0 110px,transparent 0) 0 5px / 100% 5px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 85px,#013 0 90px,#6ad 0 100px,#acf 0 105px,#013 0 110px,transparent 0) 0 10px / 100% 5px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 80px,#013 0 85px,#6ad 0 100px,#acf 0 105px,#013 0 110px,transparent 0 165px,#013 0 170px,transparent 0) 0 15px / 100% 5px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 70px,#013 0 80px,#6ad 0 95px,#acf 0 105px,#013 0 110px,transparent 0 160px,#013 0 170px,transparent 0) 0 20px / 100% 5px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 50px,#013 0 70px,#acf 0 100px,#6ad 0 105px,#013 0 120px,transparent 0 155px,#013 0 160px,#6ad 0 165px,#013 0 170px,transparent 0) 0 25px / 100% 5px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 30px,#013 0 50px,#acf 0 120px,#013 0 130px,transparent 0 150px,#013 0 155px,#6ad 0 165px,#013 0 170px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 15px,#013 0 30px,#acf 0 85px,#6ad 0 90px,#acf 0 130px,#013 0 140px,transparent 0 145px,#013 0 150px,#6ad 0 165px,#013 0 170px,transparent 0) 0 35px / 100% 5px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 5px,#013 0 15px,#acf 0 40px,#013 0 50px,#acf 0 90px,#6ad 0 95px,#acf 0 130px,#6ad 0 140px,#013 0 145px,#6ad 0 165px,#013 0 170px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --l9: linear-gradient(90deg,#013 0 5px,#acf 0 35px,#013 0 40px,#fff 0 45px,#ff8 0 50px,#013 0 55px,#acf 0 70px,#6ad 0 75px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --p9: linear-gradient(90deg,transparent 0 75px,#acf 0 80px,#6ad 0 85px,#acf 0 90px,#6ad 0 95px,#acf 0 115px,#6ad 0 160px,#013 0 170px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --r9: var(--l9),var(--p9);
+  --r10: linear-gradient(90deg,#013 0 5px,#6ad 0 40px,#013 0 50px,#acf 0 65px,#6ad 0 70px,#acf 0 75px,#6ad 0 80px,#acf 0 85px,#6ad 0 90px,#acf 0 105px,#6ad 0 150px,#013 0 160px,transparent 0) 0 50px / 100% 5px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 5px,#013 0 10px,#fff 0 55px,#6ad 0 85px,#acf 0 95px,#6ad 0 120px,#568 0 140px,#6ad 0 155px,#013 0 165px,transparent 0) 0 55px / 100% 5px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 10px,#013 0 20px,#fff 0 25px,#013 0 35px,#fff 0 40px,#013 0 45px,#fff 0 90px,#6ad 0 100px,#568 0 130px,#013 0 145px,#6ad 0 165px,#013 0 170px,transparent 0) 0 60px / 100% 5px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 20px,#013 0 30px,#e46 0 35px,#013 0 40px,#e46 0 45px,#013 0 55px,#fff 0 90px,#568 0 110px,#013 0 130px,transparent 0 145px,#013 0 160px,#6ad 0 170px,#013 0 175px) 0 65px / 100% 5px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,transparent 0 25px,#013 0 30px,#fff 0 35px,#013 0 40px,#fff 0 45px,#013 0 55px,#fff 0 90px,#6ad 0 95px,#013 0 110px,transparent 0 160px,#013 0 175px) 0 70px / 100% 5px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 20px,#013 0 25px,#fff 0 50px,#013 0 85px,#6ad 0 95px,#013 0 100px,transparent 0) 0 75px / 100% 5px no-repeat;
+  --r16: linear-gradient(90deg,transparent 0 25px,#013 0 50px,transparent 0 85px,#013 0 90px,#6ad 0 100px,#013 0 105px,transparent 0) 0 80px / 100% 5px no-repeat;
+  --r17: linear-gradient(90deg,transparent 0 90px,#013 0 105px,transparent 0) 0 85px / 100% 5px no-repeat;
+  --band1: var(--r14),var(--r15),var(--r16),var(--r17);
+  background: var(--band0),var(--band1);
+}
+</style>
+<template id="feed">
+  <div class="shark">
+    <main class="laguna">
+      <header class="tank">
+        <div class="shoal"><div class="jaws"></div><div class="foam"></div></div>
+        <slot name="header"></slot>
+      </header>
+      <div class="surf"></div>
+      <div class="warning"><theme-text en="☀  SWIM AT YOUR OWN RISK!  ☀" tr="☀  DİKKAT! KÖPEKBALIĞI VAR!  ☀"></theme-text></div>
+      <section class="diver"><slot name="filters"></slot></section>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="shark">
+    <main class="laguna">
+      <header class="tank">
+        <div class="shoal"><div class="jaws"></div><div class="foam"></div></div>
+        <slot name="header"></slot>
+      </header>
+      <div class="surf"></div>
+      <div class="warning"><theme-text en="☀  SWIM AT YOUR OWN RISK!  ☀" tr="☀  DİKKAT! KÖPEKBALIĞI VAR!  ☀"></theme-text></div>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="shark">
+    <main class="laguna">
+      <header class="tank">
+        <div class="shoal"><div class="jaws"></div><div class="foam"></div></div>
+        <slot name="header"></slot>
+      </header>
+      <div class="surf"></div>
+      <div class="warning"><theme-text en="☀  SWIM AT YOUR OWN RISK!  ☀" tr="☀  DİKKAT! KÖPEKBALIĞI VAR!  ☀"></theme-text></div>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <div class="depth">
+    <header class="logbook"><div class="lifebuoy"></div><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+    <section class="coral"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot><footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer></section>
+  </div>
+</template>

@@ -34,7 +34,7 @@ const tickets: [
     2,
     "Lagoon açıklamasını koyulaştır",
     "Tema CSS · 1–2 saat",
-    "themes/lagoon.html · .quay .intro p",
+    "themes/lagoon/index.html · .quay .intro p",
     "Varsayılan zeminde yalnızca açıklama için daha koyu bir metin rengi dene. Örneğin mevcut --ink değerini kullan. Özel kenar çubuğu renklerinin etkisini tema önizlemesinde göster.",
     "Dolu site açıklamasıyla normal metin kontrastı en az 4,5∶1 olsun. Açık ve koyu tercih, TR ve EN ile 320 px ve masaüstünü dene. Diğer sekiz temada yeni ihlal çıkmasın.",
     "Tek bir ön plan her özel arka plana uymaz. Özel renklerde editöre uyarı ver ve varsayılana dönüş sun.",

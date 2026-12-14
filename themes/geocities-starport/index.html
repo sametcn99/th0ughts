@@ -1,0 +1,124 @@
+<meta name="theme" content="geocities-starport" title="GeoCities Starport">
+<script type="application/json" id="options">
+[
+  {"key":"accent","labels":{"en":"Link color","tr":"Bağlantı rengi"},"default":"#63f8ff"},
+  {"key":"stardust","labels":{"en":"Star color","tr":"Yıldız rengi"},"default":"#eed5ff"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #060422;
+  --ink: #f8f4ff;
+  --surface: #100d34;
+  --subtle: #241858;
+  --muted: #c6bdeb;
+  --line: #6357ac;
+  --on-accent: #050625;
+  --accent-surface: #252457;
+  --focus: #fff470;
+  --ui-font: Verdana, Arial, sans-serif;
+  --shadow: #00000055;
+  --panel-shadow: #030019aa;
+  --backdrop: #060325cc;
+}
+.starfield {
+  --stars: linear-gradient(135deg,var(--stardust) 1px,transparent 2px) 7px 14px / 83px 63px;
+  --dust: linear-gradient(45deg,#797bda 1px,transparent 2px) 31px 0 / 53px 83px;
+  --ice: linear-gradient(225deg,#61e7fd 1px,transparent 2px) 0 17px / 131px 123px;
+  --spark: linear-gradient(315deg,#fa9add 1px,transparent 2px) 56px 43px / 109px 101px;
+  background: var(--stars),var(--dust),var(--ice),var(--spark),linear-gradient(130deg,#07051e,#190946 57%,#05011f);
+  padding: 24px 16px 44px;
+}
+.observatory { max-width: 49rem; margin: auto; }
+.orbit { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 16px; padding: 12px 0 20px; }
+.orbit .mast { background: transparent; border: 0; padding: 0; }
+.orbit .wordmark { font-family: Georgia,serif; font-size: clamp(29px,5vw,54px); color: #fff47c; font-style: italic; letter-spacing: -0.05em; }
+.orbit .mark { display: none; }
+.spectrum { padding: 2px 0; background: linear-gradient(90deg,#fa60de,#ab6bfd,#539eff,#65ffff,#88f976,#fff27e,#ff9366,#fa60de); }
+.welcome { color: #ffb1f2; text-align: center; letter-spacing: 0.11em; font-size: 14px; font-family: monospace; font-weight: 700; padding: 14px 4px; }
+.observatory .intro { background: var(--surface); border: 1px solid var(--line); border-width: 1px 1px 0; }
+.observatory .intro h1 { color: #ffea71; font-family: Georgia,serif; font-size: 24px; }
+.observatory .search,.observatory .filter-scope { max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-width: 0 1px 1px; }
+.observatory .search input { border: 2px inset #8375db; border-radius: 0; background: #060525; color: var(--ink); }
+.observatory .search button,.observatory .rss,.orbit summary,.observatory .edit {
+  color: #ffffff; background: linear-gradient(#5140a8,#2b207a); border: 2px outset #bcaaff; border-radius: 2px; font-family: monospace; font-weight: 700;
+}
+.observatory .search button:active,.observatory .rss:active { border-style: inset; }
+.observatory .entries { display: grid; gap: 14px; margin: 16px 0; background: transparent; grid-template-columns: minmax(0,1fr); }
+.observatory .entry { padding: 0; border: 1px solid #8370dc; box-shadow: 3px 3px 0 #030213; }
+.observatory .entry-detail { margin: 0; }
+.transmission { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; background: linear-gradient(90deg,#332179,#20144f); border: 0 solid var(--line); border-width: 0 0 1px; }
+.transmission strong { color: #72fff5; }
+.transmission a { color: #e4dcff; margin: 0 0 0 auto; font-family: monospace; font-size: 14px; }
+.transmission span { font-family: monospace; color: #fff274; }
+.starlight { padding: 10px 17px 14px; }
+.starlight h2,.starlight h1 { font-family: Georgia,serif; font-size: 26px; color: #fff386; }
+.starlight .tag { color: #fface9; font-family: monospace; font-size: 14px; text-decoration: underline; }
+.starlight .attachment { border-radius: 0; border: 3px ridge #9284cc; }
+.starlight footer { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.starlight .edit,.starlight .thread-link { margin: 4px 0; }
+.starlight .thread-link { line-height: 28px; }
+.observatory .secure-slot,.observatory .empty { background: var(--surface); }
+@media (max-width: 560px) {
+  .starfield { padding: 6px 10px 24px; }
+  .orbit { display: flex; flex-direction: column; gap: 0; padding: 10px 0; }
+  .orbit .mast { width: 100%; gap: 10px; }
+  .welcome { font-size: 12px; letter-spacing: 0.03em; }
+  .transmission,.starlight { padding-inline: 12px; }
+}
+/* Pixel art, one horizontal strip per row. */
+.saturn {
+  width: 108px; min-width: 108px; padding: 28px 0;
+  --r0: linear-gradient(90deg,transparent 0px 44px,#ffdc62 44px 68px,transparent 68px 108px) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0px 36px,#ffdc62 36px 44px,#fffce0 44px 64px,#ff9754 64px 68px,#ffdc62 68px 76px,transparent 76px 108px) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0px 32px,#ffdc62 32px 36px,#fffce0 36px 48px,#ffdc62 48px 64px,#ff9754 64px 76px,#ffdc62 76px 80px,transparent 80px 100px,#7a71fb 100px 108px) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0px 28px,#ffdc62 28px 32px,#fffce0 32px 40px,#ffdc62 40px 60px,#ff9754 60px 72px,#ea577e 72px 80px,#ffdc62 80px 84px,transparent 84px 92px,#7a71fb 92px 100px,#9ffcff 100px 108px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0px 24px,#ffdc62 24px 48px,#ff9754 48px 56px,#ea577e 56px 80px,#ffdc62 80px 84px,#7a71fb 84px 92px,#9ffcff 92px 100px,#7a71fb 100px 104px,transparent 104px 108px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0px 24px,#ff9754 24px 28px,#ffdc62 28px 32px,#ff9754 32px 44px,#ea577e 44px 68px,#7a71fb 68px 80px,#9ffcff 80px 92px,#7a71fb 92px 100px,transparent 100px 108px) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0px 20px,#7a71fb 20px 24px,#ff9754 24px 32px,#ea577e 32px 56px,#7a71fb 56px 68px,#9ffcff 68px 84px,#7a71fb 84px 92px,transparent 92px 108px) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0px 12px,#7a71fb 12px 24px,#ea577e 24px 40px,#7a71fb 40px 56px,#9ffcff 56px 72px,#7a71fb 72px 80px,#ea577e 80px 88px,transparent 88px 108px) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0px 4px,#7a71fb 4px 16px,#9ffcff 16px 24px,#7a71fb 24px 40px,#9ffcff 40px 56px,#7a71fb 56px 72px,#ea577e 72px 84px,#9944cb 84px 88px,transparent 88px 108px) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,#7a71fb 0px 8px,#9ffcff 8px 40px,#7a71fb 40px 56px,#ea577e 56px 84px,#9944cb 84px 88px,transparent 88px 108px) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,#7a71fb 0px 4px,#9ffcff 4px 8px,#7a71fb 8px 40px,#ea577e 40px 76px,#9944cb 76px 84px,transparent 84px 108px) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,#7a71fb 0px 8px,transparent 8px 28px,#9944cb 28px 32px,#ea577e 32px 56px,#9944cb 56px 80px,transparent 80px 108px) 0 44px / 100% 4px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0px 32px,#9944cb 32px 40px,#ea577e 40px 48px,#9944cb 48px 76px,transparent 76px 108px) 0 48px / 100% 4px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0px 40px,#9944cb 40px 68px,transparent 68px 108px) 0 52px / 100% 4px no-repeat;
+  background: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+}
+</style>
+<template id="feed">
+  <div class="starfield">
+    <main class="observatory">
+      <header class="orbit"><div class="saturn"></div><slot name="header"></slot></header>
+      <div class="spectrum"></div>
+      <div class="welcome"><theme-text en="✦ WELCOME TO MY HOMEPAGE ✦" tr="✦ SAYFAMA HOŞ GELDİN ✦"></theme-text></div>
+      <slot name="filters"></slot><slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="starfield">
+    <main class="observatory">
+      <header class="orbit"><div class="saturn"></div><slot name="header"></slot></header>
+      <div class="spectrum"></div>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="starfield">
+    <main class="observatory">
+      <header class="orbit"><div class="saturn"></div><slot name="header"></slot></header>
+      <div class="spectrum"></div>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="transmission"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="starlight">
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </section>
+</template>

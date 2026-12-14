@@ -1,0 +1,181 @@
+<meta name="theme" content="geocities-toad" title="GeoCities Toad FM">
+<script type="application/json" id="options">
+[
+  {"key":"skin","labels":{"en":"Frog color","tr":"Kurbağa rengi"},"default":"#8ced4b"},
+  {"key":"pad","labels":{"en":"Lily pads","tr":"Nilüfer yaprakları"},"default":"#39d5a3"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #150c2b;
+  --surface: #21143d;
+  --subtle: #392355;
+  --ink: #fffbeb;
+  --muted: #d7c2e9;
+  --line: #8b599f;
+  --accent: #d3ff67;
+  --on-accent: #202002;
+  --accent-surface: var(--subtle);
+  --focus: #ffb3df;
+  --ui-font: Verdana, sans-serif;
+}
+.toad .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.toad .mark { display: none; }
+.toad .search { border: 0; }
+.toad .search input { width: 100%; font-size: 16px; }
+.toad .filter-scope { max-width: 100%; }
+.toad .entries { background: transparent; }
+.toad .entry { padding: 0; }
+.toad .meta,.toad .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.toad .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.toad .links .thread-link,.toad .links .edit { margin: 2px 0; line-height: 26px; }
+.toad .links .tag { text-decoration: underline; }
+.toad .older,.toad .empty,.toad .secure-slot { background: var(--surface); }
+.toad .secure-slot,.toad .comment-thread { margin: 12px auto; }
+.toad .older { margin: 14px 0; border: 2px solid var(--accent); }
+.toad { padding: 24px 18px 48px; }
+.toad .deck { max-width: 50rem; margin: auto; }
+.toad .station { background: var(--surface); }
+.toad .entry { margin: 16px 0 0; }
+.toad .board { padding: 10px 18px 12px; }
+.toad .prose pre { font-size: 14px; }
+.toad .meta strong { font-size: 18px; }
+.toad .tag { font-weight: 700; }
+.toad .board h2,.toad .board h1 { font-size: 25px; }
+.toad .motion-art { display: flex; align-items: center; justify-content: center; }
+.toad .tune { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px; padding: 7px 10px; text-align: center; font-weight: 700; font-size: 14px; }
+.toad .search button,.toad .rss,.toad summary,.toad .edit { font-family: Verdana,sans-serif; font-size: 14px; font-weight: 700; background: var(--accent); color: var(--on-accent); }
+.toad {
+  --swamp: linear-gradient(45deg,#40225c 25%,transparent 25% 75%,#40225c 75%) 0 0 / 36px 36px;
+  --bog: linear-gradient(135deg,#512768 25%,transparent 25% 75%,#512768 75%) 0 0 / 36px 36px;
+  background: var(--swamp),var(--bog),#201033;
+}
+.toad .station { border: 3px double #ff88e9; border-radius: 24px 24px 4px 4px; }
+.toad .mast { padding: 8px 18px; }
+.toad .wordmark { color: #e0ff58; font-size: clamp(30px,5vw,48px); font-weight: 900; font-style: italic; }
+.toad .motion-art {
+  --stars: linear-gradient(45deg,#ffee9e 2px,transparent 2px) 0 0 / 37px 31px;
+  gap: 5%; padding: 48px 0 14px; background: var(--stars),linear-gradient(#23194d,#be52bc 40%,#ffb47c 72%,#17617b 72%,#162445);
+}
+.solo { display: grid; justify-content: center; }
+.singer { --skin: #ffe45f; }
+.pond { padding: 5px 0; width: 77px; background: var(--pad); border-radius: 50%; border: solid #11625b; border-width: 0 0 4px; box-shadow: 0 3px 0 #b1faff; }
+.note { margin: 0 0 42px; }
+.toad .tune { background: #f99ada; color: #250d47; font-family: monospace; }
+.toad .entry { border: 2px solid #87e7c8; border-radius: 4px 19px; box-shadow: 4px 4px 0 #0e1026; }
+.toad .meta { background: #27324a; border-radius: 2px 17px 0 0; padding: 7px 16px; color: #ffe694; }
+.toad .meta strong,.toad .tag { color: #8cffe5; }
+.toad .board h2,.toad .board h1 { color: #ffb0dc; font-style: italic; }
+@media (max-width: 570px) {
+  .toad .motion-art { gap: 3%; }
+  .toad .note { display: none; }
+}
+@media (max-width: 620px) {
+  .toad { padding: 12px 10px 28px; }
+  .toad .wordmark { font-size: 26px; }
+  .toad .board { padding-inline: 12px; }
+  .toad .intro { padding: 10px 12px 4px; }
+  .toad .search { padding: 6px 12px 12px; }
+  .toad .search button { padding-inline: 10px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.frog {
+  width: 72px; min-width: 72px; padding: 28px 0;
+  --r0: linear-gradient(90deg,transparent 0 12px,#113 0 28px,transparent 0 48px,#113 0 64px,transparent 0) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 8px,#113 0 12px,var(--skin) 0 28px,#113 0 44px,var(--skin) 0 64px,#113 0 68px,transparent 0) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 4px,#113 0 8px,var(--skin) 0 16px,#fff 0 24px,var(--skin) 0 40px,#113 0 44px,#fff 0 52px,var(--skin) 0 64px,#113 0 68px,transparent 0) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 4px,#113 0 8px,var(--skin) 0 12px,#fff 0 16px,#113 0 20px,#fff 0 24px,var(--skin) 0 44px,#fff 0 48px,#113 0 52px,#fff 0 56px,var(--skin) 0 64px,#113 0 68px,transparent 0) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 4px,#113 0 8px,var(--skin) 0 16px,#fff 0 24px,var(--skin) 0 44px,#fff 0 52px,var(--skin) 0 64px,#113 0 68px,transparent 0) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 4px,#113 0 8px,var(--skin) 0 64px,#113 0 68px,transparent 0) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 4px,#113 0 8px,var(--skin) 0 12px,#f79 0 20px,var(--skin) 0 24px,#113 0 48px,var(--skin) 0 52px,#f79 0 60px,var(--skin) 0 64px,#113 0 68px,transparent 0) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 8px,#113 0 12px,var(--skin) 0 24px,#113 0 28px,#f79 0 44px,#113 0 48px,var(--skin) 0 60px,#113 0 64px,transparent 0) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 4px,#113 0 12px,#492 0 16px,var(--skin) 0 28px,#113 0 44px,var(--skin) 0 56px,#492 0 60px,#113 0 68px,transparent 0) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,#113 0 4px,var(--skin) 0 12px,#492 0 16px,var(--skin) 0 28px,#ffb 0 44px,var(--skin) 0 56px,#492 0 60px,var(--skin) 0 68px,#113 0 72px) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,#113 0 4px,var(--skin) 0 8px,#492 0 16px,var(--skin) 0 24px,#ffb 0 48px,var(--skin) 0 56px,#492 0 64px,var(--skin) 0 68px,#113 0 72px) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 4px,#113 0 16px,var(--skin) 0 24px,#ffb 0 48px,var(--skin) 0 56px,#113 0 68px,transparent 0) 0 44px / 100% 4px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 8px,#113 0 12px,var(--skin) 0 28px,#113 0 44px,var(--skin) 0 60px,#113 0 64px,transparent 0) 0 48px / 100% 4px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 8px,#113 0 28px,transparent 0 44px,#113 0 64px,transparent 0) 0 52px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  background: var(--band0);
+}
+.note {
+  width: 24px; min-width: 24px; padding: 13.5px 0;
+  --r0: linear-gradient(90deg,transparent 0 12px,#ff5 0 24px) 0 0px / 100% 3px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 12px,#ff5 0 15px,#fff 0 21px,#ff5 0 24px) 0 3px / 100% 3px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 12px,#ff5 0 15px,transparent 0) 0 6px / 100% 3px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 12px,#ff5 0 15px,transparent 0) 0 9px / 100% 3px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 12px,#ff5 0 15px,transparent 0) 0 12px / 100% 3px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 3px,#ff5 0 15px,transparent 0) 0 15px / 100% 3px no-repeat;
+  --r6: linear-gradient(90deg,#ff5 0 15px,transparent 0) 0 18px / 100% 3px no-repeat;
+  --r7: linear-gradient(90deg,#ff5 0 15px,transparent 0) 0 21px / 100% 3px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 3px,#ff5 0 12px,transparent 0) 0 24px / 100% 3px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8);
+  background: var(--band0);
+}
+</style>
+<template id="feed">
+  <div class="toad">
+    <main class="deck">
+      <header class="station">
+        <slot name="header"></slot>
+        <div class="motion-art">
+          <div class="note"></div>
+          <div class="solo"><div class="frog late"></div><div class="pond late"></div></div>
+          <div class="note late"></div>
+          <div class="solo singer"><div class="frog"></div><div class="pond"></div></div>
+          <div class="note later"></div>
+          <div class="solo"><div class="frog later"></div><div class="pond later"></div></div>
+          <div class="note"></div>
+        </div>
+        <div class="tune"><div><theme-text en="♫ TOAD FM • 99.9 MHz • ALL CROAK, NO TALK" tr="♫ KURBAĞA FM • 99.9 MHz • SADECE VRAK"></theme-text></div><slot name="motion"></slot></div>
+        <slot name="filters"></slot>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="toad">
+    <main class="deck">
+      <header class="station">
+        <slot name="header"></slot>
+        <div class="motion-art">
+          <div class="note"></div>
+          <div class="solo"><div class="frog late"></div><div class="pond late"></div></div>
+          <div class="note late"></div>
+          <div class="solo singer"><div class="frog"></div><div class="pond"></div></div>
+          <div class="note later"></div>
+          <div class="solo"><div class="frog later"></div><div class="pond later"></div></div>
+          <div class="note"></div>
+        </div>
+        <div class="tune"><div><theme-text en="♫ TOAD FM • 99.9 MHz • ALL CROAK, NO TALK" tr="♫ KURBAĞA FM • 99.9 MHz • SADECE VRAK"></theme-text></div><slot name="motion"></slot></div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="toad">
+    <main class="deck">
+      <header class="station">
+        <slot name="header"></slot>
+        <div class="motion-art">
+          <div class="note"></div>
+          <div class="solo"><div class="frog late"></div><div class="pond late"></div></div>
+          <div class="note late"></div>
+          <div class="solo singer"><div class="frog"></div><div class="pond"></div></div>
+          <div class="note later"></div>
+          <div class="solo"><div class="frog later"></div><div class="pond later"></div></div>
+          <div class="note"></div>
+        </div>
+        <div class="tune"><div><theme-text en="♫ TOAD FM • 99.9 MHz • ALL CROAK, NO TALK" tr="♫ KURBAĞA FM • 99.9 MHz • SADECE VRAK"></theme-text></div><slot name="motion"></slot></div>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="board"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot><footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer></section>
+</template>

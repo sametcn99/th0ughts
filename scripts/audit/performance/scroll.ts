@@ -1,11 +1,11 @@
 import { strict as assert } from "node:assert";
 import { chromium } from "playwright";
 import { local, pct, save } from "../common.ts";
-await local(1100, async (base) => {
-  const browser = await chromium.launch();
-  const samples = [];
-  try {
-    for (const manual of [false, true]) {
+const browser = await chromium.launch();
+const samples = [];
+try {
+  for (const manual of [false, true]) {
+    await local(1100, async (base) => {
       const page = await browser.newPage({
         viewport: { width: 390, height: 844 },
         isMobile: true,
@@ -21,10 +21,7 @@ await local(1100, async (base) => {
         }).observe({ type: "longtask", buffered: true });
       });
       await page.goto(base + "/?lang=tr");
-      if (manual)
-        await page
-          .locator(".page-mode")
-          .evaluate((b: HTMLElement) => b.click());
+
       const cards = page.locator("[data-post-id]");
       for (let target of [20, 200, 1000]) {
         while ((await cards.count()) < target) {
@@ -94,9 +91,9 @@ await local(1100, async (base) => {
         });
       }
       await page.close();
-    }
-    save("long-feed", samples);
-  } finally {
-    await browser.close();
+    }, { autoLoadPosts: !manual });
   }
-});
+  save("long-feed", samples);
+} finally {
+  await browser.close();
+}

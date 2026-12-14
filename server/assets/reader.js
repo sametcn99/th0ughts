@@ -78,31 +78,16 @@ function enableFeedScroll(list, link) {
   const seen = new Set(Array.from(list.children, (item) => item.dataset.postId));
   const mediaType = "application/vnd.th0ughts.timeline+json";
   let loading = false;
-  let manual = false;
-  try { manual = sessionStorage.getItem("manual-pages") === "1"; } catch {}
-  const mode = document.createElement("button");
-  mode.type = "button";
-  mode.className = "page-mode";
-  if (list.closest(".social-main")) status.after(mode);
-  else list.before(mode);
-  function syncMode() {
-    mode.textContent = manual ? link.dataset.auto : link.dataset.manual;
-    if (manual) observer.disconnect();
-    else if (!loading) observer.observe(list.lastElementChild);
-  }
-  mode.addEventListener("click", () => {
-    manual = !manual;
-    try { sessionStorage.setItem("manual-pages", manual ? "1" : "0"); } catch {}
-    syncMode();
-  });
-  const observer = new IntersectionObserver((entries) => {
-    if (!manual && entries.some((entry) => entry.isIntersecting && entry.target === list.lastElementChild)) load();
-  }, { rootMargin: "0px 0px 400px" });
+  const observer = readerState.site.autoLoadPosts && "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting && entry.target === list.lastElementChild)) load();
+      }, { rootMargin: "0px 0px 400px" })
+    : null;
 
   async function load() {
     if (loading || !link.isConnected) return;
     loading = true;
-    observer.disconnect();
+    observer?.disconnect();
     list.setAttribute("aria-busy", "true");
     link.textContent = link.dataset.loading;
     status.textContent = link.dataset.loading;
@@ -117,7 +102,6 @@ function enableFeedScroll(list, link) {
       if (page.owner !== readerState.owner || page.lang !== readerLocale || page.theme !== list.dataset.feedTheme) {
         // A session, language or theme change requires a fresh document.
         link.removeEventListener("click", follow);
-        mode.remove();
         link.textContent = label;
         status.textContent = "";
         return;
@@ -144,13 +128,12 @@ function enableFeedScroll(list, link) {
       }
       status.textContent = link.dataset.loaded.replace("{n}", count);
       if (!page.next) {
-        mode.remove();
         link.remove();
         return;
       }
       link.href = page.next;
       link.textContent = label;
-      if (!manual) observer.observe(list.lastElementChild);
+      observer?.observe(list.lastElementChild);
     } catch {
       // Keep the cursor for an explicit retry. Do not loop on service failures.
       link.textContent = link.dataset.retry;
@@ -167,11 +150,11 @@ function enableFeedScroll(list, link) {
     load();
   }
   link.addEventListener("click", follow);
-  syncMode();
+  observer?.observe(list.lastElementChild);
 }
 
 const timeline = document.querySelector("[data-feed-theme]");
 const nextPage = document.querySelector("a[data-feed-next]");
-if (nextPage && timeline?.lastElementChild && "IntersectionObserver" in window) {
+if (nextPage && timeline?.lastElementChild) {
   enableFeedScroll(timeline, nextPage);
 }

@@ -13,6 +13,9 @@ import { site, text } from "./content.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = path.join(root, "pages/dist");
+const release = process.env.PAGES_LATEST_RELEASE ??
+  (await readFile(path.join(root, "updates/VERSION"), "utf8")).trim();
+if (!/^v\d+\.\d+\.\d+$/.test(release)) throw Error("Invalid Pages release tag");
 const ref = execFileSync("git", ["rev-parse", "HEAD"], {
   cwd: root,
   encoding: "utf8",
@@ -62,18 +65,19 @@ for (const lang of ["en", "tr"]) {
       route
         ? React.createElement(Documents, {
             lang,
+            release,
             prefix,
             route,
             documents,
             article,
             html: article && renderDocument(article, routes, prefix, lang),
           })
-        : React.createElement(App, { lang }),
+        : React.createElement(App, { lang, release }),
     );
     const script = route
       ? ""
       : `<script type="module" src="${prefix}app.js?v=${ref}"></script>`;
-    const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${site}${route}"><link rel="alternate" hreflang="tr" href="${site}tr/${route}"><link rel="alternate" hreflang="x-default" href="${site}${route}"><meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${site}screenshots/timeline.webp"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#fafaf7"><link rel="stylesheet" href="${prefix}styles.css?v=${ref}"></head><body><div id="root">${markup}</div>${script}</body></html>\n`;
+    const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${site}${route}"><link rel="alternate" hreflang="tr" href="${site}tr/${route}"><link rel="alternate" hreflang="x-default" href="${site}${route}"><meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:image" content="${site}screenshots/timeline.webp"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#fafaf7"><link rel="stylesheet" href="${prefix}styles.css?v=${ref}"></head><body><div id="root" data-release="${release}">${markup}</div>${script}</body></html>\n`;
     const dir = path.join(dist, decodeURIComponent(localRoute));
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, "index.html"), html);

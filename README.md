@@ -2,7 +2,7 @@
 
 A single-owner microblog with two pages. Readers open the timeline at `/`. The owner opens `/login` directly, signs in, and writes, translates, uploads media, changes themes, and manages the site on the same timeline.
 
-Go serves the initial HTML and the embedded React application. Reading, searching, pagination, per-post links, RSS, and Markdown work without JavaScript. The timeline loads 20 posts at a time and appends the next page as you scroll. Select **Load older posts manually** to switch to button-controlled loading for this tab. Search keeps the current tag. Select **Remove tag filter** to search the entire timeline. One server process owns the data store. On managed installations, a launcher restarts the server during updates.
+Go serves the initial HTML and the embedded React application. Reading, searching, pagination, per-post links, RSS, and Markdown work without JavaScript. The timeline shows up to 20 posts at a time. By default, select **Older posts** or **More results** to continue. The owner can enable automatic loading on scroll for all themes under **Settings → Appearance**. Search keeps the current tag. Select **Remove tag filter** to search the entire timeline. One server process owns the data store. On managed installations, a launcher restarts the server during updates.
 
 ## Install on a VPS
 
@@ -68,8 +68,9 @@ The language in a shared URL takes precedence over a saved reader preference, fo
 - Check **Settings → Updates** for stable GitHub releases. The Linux launcher can install a verified update and restart the server from this panel. [Updating an installation](docs/deployment.md#application-updates) · [GitHub Releases](https://github.com/sametcn99/th0ughts/releases)
 - Send [signed comment webhooks](docs/interfaces.md#signed-comment-webhooks) to your own HTTPS receiver when guests comment or the owner approves or deletes a comment.
 - Enable guest discussions in **Settings → Comments**. Readers can reply with text, Markdown, and images with a required, DNS-checked email address. Inbox codes are optional. The owner can review submissions, delete comments, or lock individual threads. [Comment verification settings](docs/deployment.md#guest-comments-and-verification-mail)
+- Choose from 14 **GeoCities** layouts for a 1990s personal homepage. Six feature animated pixel art, from the frog chorus in **Toad FM** to the zombie popping out of a coffin in **Mansion Outbreak**. Pause the animations or use your system’s reduced motion setting. [Built-in layouts](docs/themes.md#built-in-layouts)
 - Choose **Twitter Classic** or **X Dark** under **Settings → Appearance** for a dark social timeline. Both include a single-column Minimal edition. [Layout and interaction guide](docs/themes.md#social-timelines)
-- Upload a single HTML file from **Settings → Appearance**. Start with [Starter](themes/starter.html) and change its ID. Keep all four templates. The server validates structure and styles, and the editor checks sample screens at three widths before publishing. Preview the result, select its options, and save. Browse community themes and leave feedback in Discussions, or start a thread for your own theme. [Community themes](https://github.com/sametcn99/th0ughts/discussions/categories/show-and-tell) · [Share a theme](https://github.com/sametcn99/th0ughts/discussions/new?category=show-and-tell) · [Theme authoring guide](docs/themes.md)
+- Upload a single HTML file from **Settings → Appearance**. Start with [Starter](themes/starter/index.html) and change its ID. Keep all four templates. The server validates structure and styles, and the editor checks sample screens at three widths before publishing. Preview the result, select its options, and save. Browse community themes and leave feedback in Discussions, or start a thread for your own theme. [Community themes](https://github.com/sametcn99/th0ughts/discussions/categories/show-and-tell) · [Share a theme](https://github.com/sametcn99/th0ughts/discussions/new?category=show-and-tell) · [Theme authoring guide](docs/themes.md)
 - Choose SQLite, redb, LMDB, PostgreSQL, MySQL, MariaDB, MongoDB, single-file JSON, or directory JSON. Each has a standalone Compose file. Platform-specific instructions cover repository builds, TLS routing, volumes, and secrets. [Deployment guide](docs/deployment.md)
 - Download a [passphrase-encrypted backup](docs/security.md#encrypted-retention-and-recovery-drill) from the storage panel and restore it on a fresh site. Legacy ZIP import remains available.
 - Automate with scoped bearer tokens, the CLI, WebMCP, or standalone MCP. [API and CLI guide](docs/interfaces.md)
@@ -107,7 +108,7 @@ Run `bun run build:pages` to render the English and Turkish React site into `pag
 
 <!-- gallery:start -->
 <details>
-<summary>Application screenshots (64)</summary>
+<summary>Application screenshots (78)</summary>
 
 Build the Go binary (see Local development), install Chromium with `bun run --bun playwright install chromium`, and run `bun run screenshots` to refresh this gallery. The script creates and removes its own demo instance.
 
@@ -274,6 +275,62 @@ Build the Go binary (see Local development), install Chromium with `bun run --bu
 **Dusk theme**
 
 ![Dusk theme](https://sametcn99.github.io/th0ughts/screenshots/theme-dusk.webp)
+
+**GeoCities Alien Hotline theme**
+
+![GeoCities Alien Hotline theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-alien.webp)
+
+**GeoCities Banana Eclipse theme**
+
+![GeoCities Banana Eclipse theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-banana.webp)
+
+**GeoCities Cherry Diary theme**
+
+![GeoCities Cherry Diary theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-cherry.webp)
+
+**GeoCities Desktop 98 theme**
+
+![GeoCities Desktop 98 theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-desktop.webp)
+
+**GeoCities Doom Disco theme**
+
+![GeoCities Doom Disco theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-disco.webp)
+
+**GeoCities Dragon Keep theme**
+
+![GeoCities Dragon Keep theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-dragon.webp)
+
+**GeoCities Ghost Laundry theme**
+
+![GeoCities Ghost Laundry theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-haunt.webp)
+
+**GeoCities Mansion Outbreak theme**
+
+![GeoCities Mansion Outbreak theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-mansion.webp)
+
+**GeoCities Pizza Panic theme**
+
+![GeoCities Pizza Panic theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-pizza.webp)
+
+**GeoCities Shark Tank theme**
+
+![GeoCities Shark Tank theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-shark.webp)
+
+**GeoCities Starport theme**
+
+![GeoCities Starport theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-starport.webp)
+
+**GeoCities Toad FM theme**
+
+![GeoCities Toad FM theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-toad.webp)
+
+**GeoCities Toast Patrol theme**
+
+![GeoCities Toast Patrol theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-toast.webp)
+
+**GeoCities Turbo Snail theme**
+
+![GeoCities Turbo Snail theme](https://sametcn99.github.io/th0ughts/screenshots/theme-geocities-turbo.webp)
 
 **Index theme**
 

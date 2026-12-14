@@ -500,7 +500,7 @@ async function captureSettings(owner, shot) {
   for (const title of ["Notebook One", "Notebook Two", "Notebook Three"]) {
     await owner.request.post("/api/v1/install_theme", {
       headers: {"X-Th0ughts-Request":"1"},
-      data: {source:(await readFile(path.join(root,"themes/starter.html"),"utf8")).replace('content="starter" title="Starter"', `content="notebook" title="${title}"`)},
+      data: {source:(await readFile(path.join(root,"themes/starter/index.html"),"utf8")).replace('content="starter" title="Starter"', `content="notebook" title="${title}"`)},
       failOnStatusCode:true,
     });
   }

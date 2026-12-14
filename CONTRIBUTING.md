@@ -1,6 +1,6 @@
 # Contributing
 
-For a new theme, copy `themes/starter.html` to `themes/<id>.html` and use the same unique ID in the metadata. The Go embed declaration discovers it automatically. Run `go test ./themes` and `bun run test:themes`. Update the [built-in layout table](docs/themes.md#built-in-layouts) and refresh the screenshot gallery below.
+For a new theme, copy `themes/starter/index.html` to `themes/<id>/index.html` and use the same unique ID in the metadata. The Go embed declaration discovers it automatically. Run `go test ./themes` and `bun run test:themes`. Update the [built-in layout table](docs/themes.md#built-in-layouts) and refresh the screenshot gallery below.
 
 To share a theme directly with other owners, start a thread in Show and tell. Use a pull request if you would also like it bundled with th0ughts. [Share a theme](https://github.com/sametcn99/th0ughts/discussions/new?category=show-and-tell)
 
@@ -35,6 +35,8 @@ TEST_COMMENT_BINARY="$PWD/.audit/bin/gallery" bun run screenshots
 ```
 
 Review `pages/public/screenshots/`, its manifest and the generated README gallery together. Verify that credentials and recovery codes are masked. The Pages workflow uses the application executable for capture and checks that the README gallery is up to date. Rerun the documentation checks after capture.
+
+The Pages workflow reads the latest published release from GitHub when building the site. It refreshes the site after the release workflow completes. Local previews use `updates/VERSION` by default. Set `PAGES_LATEST_RELEASE` to preview a different stable tag.
 
 ## Publishing a GitHub Release
 

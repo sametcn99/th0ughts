@@ -453,6 +453,174 @@
     "height": 860
   },
   {
+    "id": "theme-geocities-alien",
+    "group": "appearance",
+    "theme": "GeoCities Alien Hotline",
+    "title": {
+      "en": "GeoCities Alien Hotline theme",
+      "tr": "GeoCities Alien Hotline teması"
+    },
+    "file": "theme-geocities-alien.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-banana",
+    "group": "appearance",
+    "theme": "GeoCities Banana Eclipse",
+    "title": {
+      "en": "GeoCities Banana Eclipse theme",
+      "tr": "GeoCities Banana Eclipse teması"
+    },
+    "file": "theme-geocities-banana.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-cherry",
+    "group": "appearance",
+    "theme": "GeoCities Cherry Diary",
+    "title": {
+      "en": "GeoCities Cherry Diary theme",
+      "tr": "GeoCities Cherry Diary teması"
+    },
+    "file": "theme-geocities-cherry.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-desktop",
+    "group": "appearance",
+    "theme": "GeoCities Desktop 98",
+    "title": {
+      "en": "GeoCities Desktop 98 theme",
+      "tr": "GeoCities Desktop 98 teması"
+    },
+    "file": "theme-geocities-desktop.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-disco",
+    "group": "appearance",
+    "theme": "GeoCities Doom Disco",
+    "title": {
+      "en": "GeoCities Doom Disco theme",
+      "tr": "GeoCities Doom Disco teması"
+    },
+    "file": "theme-geocities-disco.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-dragon",
+    "group": "appearance",
+    "theme": "GeoCities Dragon Keep",
+    "title": {
+      "en": "GeoCities Dragon Keep theme",
+      "tr": "GeoCities Dragon Keep teması"
+    },
+    "file": "theme-geocities-dragon.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-haunt",
+    "group": "appearance",
+    "theme": "GeoCities Ghost Laundry",
+    "title": {
+      "en": "GeoCities Ghost Laundry theme",
+      "tr": "GeoCities Ghost Laundry teması"
+    },
+    "file": "theme-geocities-haunt.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-mansion",
+    "group": "appearance",
+    "theme": "GeoCities Mansion Outbreak",
+    "title": {
+      "en": "GeoCities Mansion Outbreak theme",
+      "tr": "GeoCities Mansion Outbreak teması"
+    },
+    "file": "theme-geocities-mansion.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-pizza",
+    "group": "appearance",
+    "theme": "GeoCities Pizza Panic",
+    "title": {
+      "en": "GeoCities Pizza Panic theme",
+      "tr": "GeoCities Pizza Panic teması"
+    },
+    "file": "theme-geocities-pizza.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-shark",
+    "group": "appearance",
+    "theme": "GeoCities Shark Tank",
+    "title": {
+      "en": "GeoCities Shark Tank theme",
+      "tr": "GeoCities Shark Tank teması"
+    },
+    "file": "theme-geocities-shark.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-starport",
+    "group": "appearance",
+    "theme": "GeoCities Starport",
+    "title": {
+      "en": "GeoCities Starport theme",
+      "tr": "GeoCities Starport teması"
+    },
+    "file": "theme-geocities-starport.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-toad",
+    "group": "appearance",
+    "theme": "GeoCities Toad FM",
+    "title": {
+      "en": "GeoCities Toad FM theme",
+      "tr": "GeoCities Toad FM teması"
+    },
+    "file": "theme-geocities-toad.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-toast",
+    "group": "appearance",
+    "theme": "GeoCities Toast Patrol",
+    "title": {
+      "en": "GeoCities Toast Patrol theme",
+      "tr": "GeoCities Toast Patrol teması"
+    },
+    "file": "theme-geocities-toast.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-turbo",
+    "group": "appearance",
+    "theme": "GeoCities Turbo Snail",
+    "title": {
+      "en": "GeoCities Turbo Snail theme",
+      "tr": "GeoCities Turbo Snail teması"
+    },
+    "file": "theme-geocities-turbo.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
     "id": "theme-index",
     "group": "appearance",
     "theme": "Index",

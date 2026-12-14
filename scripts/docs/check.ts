@@ -1,6 +1,6 @@
 // Offline consistency checks for the working tree, including new, untracked docs.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, globSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, normalize, resolve } from "node:path";
 import GithubSlugger from "github-slugger";
 import MarkdownIt from "markdown-it";
@@ -169,17 +169,17 @@ for (const shot of shots) {
     "README gallery missing " + shot.file,
   );
 }
-const themes = readdirSync("themes").filter((f) => f.endsWith(".html"));
+const themes = globSync("*/index.html", { cwd: "themes" }).map(dirname);
 const guide = read("docs/themes.md");
-for (const file of themes) {
-  const id = file.slice(0, -5);
-  const meta = read("themes/" + file).match(
+for (const id of themes) {
+  const file = join("themes", id, "index.html");
+  const meta = read(file).match(
     /<meta\b[^>]*\bname="theme"[^>]*>/i,
   )?.[0];
   const title = meta?.match(/\btitle="([^"]+)"/)?.[1];
   check(
     meta?.match(/\bcontent="([^"]+)"/)?.[1] === id,
-    "Theme filename and ID differ: " + file,
+    "Theme directory and ID differ: " + file,
   );
   check(
     Boolean(title && guide.includes("| " + title + " |")),
@@ -197,7 +197,7 @@ for (const file of themes) {
 }
 for (const s of shots.filter((s) => s.theme))
   check(
-    themes.includes(s.id.slice(6) + ".html"),
+    themes.includes(s.id.slice(6)),
     "Unknown gallery theme " + s.id,
   );
 console.log(

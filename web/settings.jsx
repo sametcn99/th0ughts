@@ -495,6 +495,17 @@ export default function Settings({ previewSection } = {}) {
                       ))}
                     </select>
                   </label>
+                  <label>
+                    {t("feed_loading")}
+                    <select
+                      value={prefs.autoLoadPosts ? "auto" : "manual"}
+                      disabled={a.busy}
+                      onChange={(e) => set("autoLoadPosts", e.target.value === "auto")}
+                    >
+                      <option value="manual">{t("feed_manual")}</option>
+                      <option value="auto">{t("feed_auto")}</option>
+                    </select>
+                  </label>
                   {themes.some((item) => item.blocked) && (
                     <p role="status">{t("theme_blocked_help")}</p>
                   )}

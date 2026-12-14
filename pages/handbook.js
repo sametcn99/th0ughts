@@ -17,12 +17,20 @@ export const handbook = {
   "docs/themes.md": {
     en: [
       "Choose a built-in theme under Settings → Appearance → Active theme. Twitter Classic and X Dark each have a Minimal edition with a single column. All four stay dark regardless of the system setting.",
+      "For a 1990s personal homepage, try GeoCities Starport for a star field, GeoCities Desktop 98 for classic windows or GeoCities Cherry Diary for lined paper. Each theme includes its own pixel art.",
+      "For a wilder homepage, try Alien Hotline’s flying saucer, Doom Disco’s neon speakers, Dragon Keep’s castle, Pizza Panic’s menu or Shark Tank’s underwater log.",
+      "Watch the frog chorus in Toad FM, flying toast in Toast Patrol, the race in Turbo Snail, a haunted wash cycle in Ghost Laundry, orbiting fruit in Banana Eclipse or a zombie peeking out of a coffin in Mansion Outbreak. Select Pause animations to freeze the scene. Reduced motion keeps it still automatically.",
+      "By default, readers select Older posts or More results to continue. In Settings → Appearance, choose Automatically on scroll and save to enable it for all readers and themes.",
       "Built-in themes use the search box for filters and sorting. In a custom feed template, add search-chips for removable terms or search-sort for ordering links. Both slots are optional.",
       "Save the complete example below as violet.html. Include feed, post, item and login. Uploads are checked for missing components, unsafe markup and layout problems at three widths. In Settings → Appearance, upload the file, open Preview, and switch between sample content and the real timeline. Save when you are ready to publish.",
       "Use the same theme ID to replace a version. Restore previous theme version rolls it back. To contribute a theme, add the same file to the repository’s themes directory.",
     ],
     tr: [
       "Ayarlar → Görünüm → Etkin tema bölümünden yerleşik bir tema seç. Twitter Classic ve X Dark temalarının tek sütunlu Minimal sürümleri de var. Dördü de sistem tercihinden bağımsız olarak koyu kalır.",
+      "90’ların kişisel siteleri için yıldızlı GeoCities Starport, klasik pencereli GeoCities Desktop 98 veya çizgili defter görünümlü GeoCities Cherry Diary temalarını deneyebilirsin. Piksel çizimleri tema dosyalarına gömülüdür.",
+      "Daha çılgın bir ana sayfa için Alien Hotline’ın uçan dairesini, Doom Disco’nun neon hoparlörlerini, Dragon Keep’in kalesini, Pizza Panic’in menüsünü veya Shark Tank’in su altı günlüğünü dene.",
+      "Toad FM’de kurbağalar zıplıyor, Toast Patrol’de ekmekler uçuyor, Turbo Snail’de bir salyangoz yarışıyor. Ghost Laundry’de hayaletler çamaşır yıkıyor, Banana Eclipse’te muzlar güneşin etrafında dönüyor. Mansion Outbreak’te bir zombi tabuttan kafasını uzatıyor. Animasyonları duraklat seçeneği hareketi durdurur. Cihazında hareketi azaltmayı açtıysan çizimler sabit kalır.",
+      "Varsayılan olarak okurlar Önceki gönderiler veya Diğer sonuçlar bağlantısıyla devam eder. Tüm temalarda otomatik yükleme için Ayarlar → Görünüm bölümünde Kaydırırken otomatik seçeneğini seçip kaydet.",
       "Yerleşik temalarda arama kutusundan filtreleyip sıralayabilirsin. Özel temanın feed şablonunda terimleri tek tek kaldırmak için search-chips, sıralama bağlantıları için search-sort yuvasını ekleyebilirsin. İkisi de isteğe bağlı.",
       "Aşağıdaki örneği eksiksiz olarak violet.html adıyla kaydet. feed, post, item ve login şablonları zorunlu. Yükleme sırasında eksik bileşenler, güvenli olmayan HTML ve üç genişlikte yerleşim sorunları denetlenir. Ayarlar → Görünüm bölümünde dosyayı yükle. Önizlemede örnek içerik ve gerçek akış arasında geçiş yap. Yeni görünümü yayımlamaya hazır olduğunda kaydet.",
       "Yeni sürümde aynı tema kimliğini kullan. Önceki tema sürümünü geri yükleyebilirsin. Temayı projeye katmak için aynı dosyayı reponun themes dizinine ekle.",

@@ -1,12 +1,19 @@
 package theme
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
 func TestCatalog(t *testing.T) {
+	if flat, err := filepath.Glob("*.html"); err != nil || len(flat) > 0 {
+		t.Fatalf("built-in themes belong in <id>/index.html: %v (error: %v)", flat, err)
+	}
 	for id, source := range Builtins() {
+		if _, err := CompileUpload(source); err == nil {
+			t.Fatalf("accepted a built-in theme as an upload: %s", id)
+		}
 		design, e := Compile(source)
 		if e != nil || design.ID != id {
 			t.Fatal(id, e)

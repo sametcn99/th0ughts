@@ -16,7 +16,7 @@ Repo kökünde çalış. Aktif çalışma ağacını esas al. `git status --shor
 | Kurulum, sürücü, güncelleme | `cmd/th0ughts/`, `deploy/`, `Dockerfile`, `storage/`, `updates/` | README, deployment, Pages kurulum örnekleri |
 | Gönderiler, yorumlar, kimlik ve yedekleme | `feed/`, `server/`, `web/`, iki dil kataloğu, tarayıcı testleri | README, interfaces, security, deployment, handbook |
 | CLI, REST, MCP ve WebMCP | `server/api.go`, sunucu yönlendirmeleri, CLI bayrakları, protokol testleri | interfaces ve çağrı örnekleri |
-| Tema ve arayüz | `themes/*.html`, tema derleyicisi, `server/page.go`, `server/social_layout.go`, `web/` | themes, README, ekran görüntüleri ve iki dildeki açıklamalar |
+| Tema ve arayüz | `themes/*/index.html`, tema derleyicisi, `server/page.go`, `server/social_layout.go`, `web/` | themes, README, ekran görüntüleri ve iki dildeki açıklamalar |
 | Derleme, test, sürüm ve ölçüm | `package.json`, Go ve Rust sürüm dosyaları, `.github/workflows/`, `scripts/` | CONTRIBUTING, README, [benchmark rehberi](../../../scripts/benchmarks/README.md), Pages üzerindeki GitHub Actions rapor bağlantıları |
 
 ## Düzelt ve doğrula

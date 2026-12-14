@@ -1,0 +1,192 @@
+<meta name="theme" content="geocities-turbo" title="GeoCities Turbo Snail">
+<script type="application/json" id="options">
+[
+  {"key":"track","labels":{"en":"Racing stripe","tr":"Yarış şeridi"},"default":"#ff481d"},
+  {"key":"shell","labels":{"en":"Snail shell","tr":"Salyangoz kabuğu"},"default":"#f53838"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #121116;
+  --surface: #18181d;
+  --subtle: #342f26;
+  --ink: #fcfaf6;
+  --muted: #d1c6bd;
+  --line: #736760;
+  --accent: #ffde20;
+  --on-accent: #201707;
+  --accent-surface: var(--subtle);
+  --focus: #66e4ff;
+  --ui-font: Arial, sans-serif;
+}
+.turbo .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.turbo .mark { display: none; }
+.turbo .search { border: 0; }
+.turbo .search input { width: 100%; font-size: 16px; }
+.turbo .filter-scope { max-width: 100%; }
+.turbo .entries { background: transparent; }
+.turbo .entry { padding: 0; }
+.turbo .meta,.turbo .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.turbo .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.turbo .links .thread-link,.turbo .links .edit { margin: 2px 0; line-height: 26px; }
+.turbo .links .tag { text-decoration: underline; }
+.turbo .older,.turbo .empty,.turbo .secure-slot { background: var(--surface); }
+.turbo .secure-slot,.turbo .comment-thread { margin: 12px auto; }
+.turbo .older { margin: 14px 0; border: 2px solid var(--accent); }
+.turbo { padding: 24px 18px 48px; }
+.turbo .deck { max-width: 50rem; margin: auto; }
+.turbo .station { background: var(--surface); }
+.turbo .entry { margin: 16px 0 0; }
+.turbo .board { padding: 10px 18px 12px; }
+.turbo .prose pre { font-size: 14px; }
+.turbo .meta strong { font-size: 18px; }
+.turbo .tag { font-weight: 700; }
+.turbo .board h2,.turbo .board h1 { font-size: 25px; }
+.turbo .motion-art { display: flex; align-items: center; justify-content: center; }
+.turbo .tune { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px; padding: 7px 10px; text-align: center; font-weight: 700; font-size: 14px; }
+.turbo .search button,.turbo .rss,.turbo summary,.turbo .edit { font-family: Verdana,sans-serif; font-size: 14px; font-weight: 700; background: var(--accent); color: var(--on-accent); }
+.turbo {
+  --checks: linear-gradient(45deg,#35353e 25%,transparent 25% 75%,#35353e 75%) 0 0 / 46px 46px;
+  --flag: linear-gradient(45deg,#35353e 25%,transparent 25% 75%,#35353e 75%) 23px 23px / 46px 46px;
+  background: var(--checks),var(--flag),#15151b;
+}
+.turbo .deck { max-width: 54rem; border: 4px solid #000000; box-shadow: 0 0 0 3px var(--track); background: #07070b; }
+.turbo .mast { padding: 12px 18px; }
+.turbo .wordmark { font-size: clamp(32px,6vw,60px); color: var(--accent); font-weight: 900; letter-spacing: -0.065em; text-transform: uppercase; font-style: italic; }
+.turbo .motion-art {
+  --sun: linear-gradient(transparent 78%,#3d3a46 78%);
+  --zip: linear-gradient(150deg,transparent 20%,#fff6aa55 20% 25%,transparent 25% 70%,#ff782077 70%) 0 0 / 148px 148px;
+  background: var(--sun),var(--zip),linear-gradient(#ff6724,#ffbc20 50%,#fff296 78%);
+  flex-direction: column; gap: 8px; padding: 16px 0 10px;
+}
+.snail { display: flex; align-items: end; }
+.exhaust { margin: 0 -8px 6px 0; }
+.asphalt { padding: 4px 0; align-self: start; background: linear-gradient(90deg,#fff 40%,transparent 40%) 0 0 / 10% 100%; }
+.turbo .tune { background: #17161a; color: #ffde20; font-family: monospace; font-style: italic; font-size: 16px; border: 4px solid var(--track); border-width: 0 0 4px; }
+.turbo .intro h1 { font-style: italic; text-transform: uppercase; }
+.turbo .search button,.turbo .search input,.turbo .rss,.turbo summary,.turbo .edit { border-radius: 0; border: 2px outset #b69964; }
+.turbo .entry { margin: 12px 0 0; border: solid var(--track); border-width: 0 0 0 6px; }
+.standings { display: grid; grid-template-columns: 10rem minmax(0,1fr); }
+.standings .meta { flex-direction: column; padding: 15px 10px; color: #ffecaf; background: linear-gradient(145deg,#692213,#27191a 65%); align-items: start; gap: 8px; }
+.standings .meta strong { font-style: italic; font-weight: 900; font-size: 21px; }
+.standings .meta a { margin: 0; color: #fff7eb; font-family: monospace; }
+.standings .board h2,.standings .board h1 { color: var(--accent); font-weight: 900; font-style: italic; }
+.standings .tag { color: #ffb192; font-family: monospace; }
+.standings .attachment { border-radius: 0; border: 2px solid #e48c50; }
+@media (max-width: 620px) {
+  .standings { display: block; }
+  .standings .meta { flex-direction: row; padding: 7px 12px; }
+  .standings .meta a { margin: 0 0 0 auto; }
+  .turbo .mast { padding: 6px 10px; }
+}
+@media (max-width: 620px) {
+  .turbo { padding: 12px 10px 28px; }
+  .turbo .wordmark { font-size: 26px; }
+  .turbo .board { padding-inline: 12px; }
+  .turbo .intro { padding: 10px 12px 4px; }
+  .turbo .search { padding: 6px 12px 12px; }
+  .turbo .search button { padding-inline: 10px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.speedster {
+  width: 140px; min-width: 140px; padding: 40px 0;
+  --r0: linear-gradient(90deg,transparent 0 95px,#111 0 105px,transparent 0 125px,#111 0 135px,transparent 0) 0 0px / 100% 5px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 90px,#111 0 95px,#fff 0 105px,#111 0 110px,transparent 0 120px,#111 0 125px,#fff 0 135px,#111 0 140px) 0 5px / 100% 5px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 35px,#111 0 70px,transparent 0 90px,#111 0 95px,#fff 0 100px,#111 0 110px,transparent 0 120px,#111 0 125px,#fff 0 130px,#111 0 140px) 0 10px / 100% 5px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 25px,#111 0 35px,var(--shell) 0 70px,#111 0 80px,transparent 0 95px,#111 0 105px,transparent 0 125px,#111 0 135px,transparent 0) 0 15px / 100% 5px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 20px,#111 0 25px,var(--shell) 0 35px,#ffb 0 50px,var(--shell) 0 80px,#111 0 85px,transparent 0 100px,#111 0 105px,transparent 0 120px,#111 0 125px,transparent 0) 0 20px / 100% 5px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 15px,#111 0 20px,var(--shell) 0 30px,#ffb 0 35px,var(--shell) 0 45px,#111 0 65px,var(--shell) 0 80px,#912 0 85px,#111 0 90px,transparent 0 100px,#111 0 125px,transparent 0) 0 25px / 100% 5px no-repeat;
+  --l6: linear-gradient(90deg,transparent 0 15px,#111 0 20px,var(--shell) 0 25px,#ffb 0 30px,var(--shell) 0 40px,#111 0 45px,var(--shell) 0 65px,#111 0 70px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --p6: linear-gradient(90deg,transparent 0 70px,var(--shell) 0 80px,#912 0 85px,#111 0 90px,transparent 0 95px,#111 0 100px,#fd4 0 125px,#111 0 130px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --r6: var(--l6),var(--p6);
+  --l7: linear-gradient(90deg,transparent 0 10px,#111 0 15px,var(--shell) 0 25px,#ffb 0 30px,var(--shell) 0 35px,#111 0 40px,var(--shell) 0 50px,#111 0 60px,transparent 0) 0 35px / 100% 5px no-repeat;
+  --p7: linear-gradient(90deg,transparent 0 60px,var(--shell) 0 70px,#111 0 75px,var(--shell) 0 80px,#912 0 85px,#111 0 95px,#fd4 0 100px,#111 0 135px,transparent 0) 0 35px / 100% 5px no-repeat;
+  --r7: var(--l7),var(--p7);
+  --l8: linear-gradient(90deg,transparent 0 10px,#111 0 15px,var(--shell) 0 35px,#111 0 40px,var(--shell) 0 45px,#111 0 50px,var(--shell) 0 60px,#111 0 65px,var(--shell) 0 70px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --p8: linear-gradient(90deg,transparent 0 70px,#111 0 75px,var(--shell) 0 80px,#912 0 85px,#111 0 100px,#6ff 0 105px,#111 0 120px,#6ff 0 125px,#111 0 135px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --r8: var(--l8),var(--p8);
+  --l9: linear-gradient(90deg,transparent 0 10px,#111 0 15px,var(--shell) 0 35px,#111 0 40px,var(--shell) 0 45px,#111 0 50px,var(--shell) 0 60px,#111 0 65px,var(--shell) 0 70px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --p9: linear-gradient(90deg,transparent 0 70px,#111 0 75px,var(--shell) 0 80px,#912 0 85px,#111 0 95px,#fd4 0 100px,#111 0 115px,#fd4 0 120px,#111 0 130px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --r9: var(--l9),var(--p9);
+  --l10: linear-gradient(90deg,transparent 0 10px,#111 0 15px,#912 0 20px,var(--shell) 0 35px,#111 0 40px,var(--shell) 0 45px,#111 0 60px,transparent 0) 0 50px / 100% 5px no-repeat;
+  --p10: linear-gradient(90deg,transparent 0 60px,var(--shell) 0 70px,#111 0 75px,var(--shell) 0 80px,#912 0 85px,#111 0 95px,#fd4 0 125px,#111 0 130px,transparent 0) 0 50px / 100% 5px no-repeat;
+  --r10: var(--l10),var(--p10);
+  --l11: linear-gradient(90deg,transparent 0 15px,#111 0 20px,#912 0 25px,var(--shell) 0 40px,#111 0 45px,var(--shell) 0 65px,#111 0 70px,transparent 0) 0 55px / 100% 5px no-repeat;
+  --p11: linear-gradient(90deg,transparent 0 70px,var(--shell) 0 75px,#912 0 80px,#111 0 90px,#fd4 0 110px,#111 0 125px,#fd4 0 130px,#111 0 135px,transparent 0) 0 55px / 100% 5px no-repeat;
+  --r11: var(--l11),var(--p11);
+  --r12: linear-gradient(90deg,transparent 0 20px,#111 0 25px,#912 0 35px,var(--shell) 0 45px,#111 0 65px,#912 0 80px,#111 0 90px,#fd4 0 125px,#111 0 130px,transparent 0) 0 60px / 100% 5px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 10px,#111 0 30px,#fd4 0 35px,#912 0 75px,#111 0 80px,#fd4 0 120px,#111 0 125px,transparent 0) 0 65px / 100% 5px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,#111 0 15px,#fd4 0 115px,#111 0 125px,transparent 0) 0 70px / 100% 5px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 5px,#111 0 120px,transparent 0) 0 75px / 100% 5px no-repeat;
+  --band1: var(--r14),var(--r15);
+  background: var(--band0),var(--band1);
+}
+.exhaust {
+  width: 64px; min-width: 64px; padding: 18px 0;
+  --r0: linear-gradient(90deg,#d21 0 12px,transparent 0) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 8px,#d21 0 12px,#f81 0 16px,#d21 0 32px,transparent 0 52px,#d21 0 60px,transparent 0) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 12px,#d21 0 16px,#f81 0 20px,#ff2 0 28px,#f81 0 32px,#d21 0 40px,transparent 0 48px,#d21 0 52px,#f81 0 56px,#d21 0 64px) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 4px,#d21 0 16px,#f81 0 20px,#ff2 0 40px,#d21 0 48px,#ff2 0 56px,#f81 0 60px,#d21 0 64px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 12px,#d21 0 16px,#f81 0 24px,#ff2 0 36px,#ffc 0 48px,#ff2 0 56px,#f81 0 60px,#d21 0 64px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 20px,#d21 0 24px,#f81 0 28px,#ff2 0 40px,#ffc 0 52px,#ff2 0 56px,#f81 0 60px,#d21 0 64px) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 12px,#d21 0 20px,#f81 0 28px,#ff2 0 52px,#f81 0 60px,#d21 0 64px) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 4px,#d21 0 16px,#f81 0 28px,#d21 0 48px,#f81 0 56px,#d21 0 64px) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,#d21 0 12px,transparent 0 52px,#d21 0 60px,transparent 0) 0 32px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8);
+  background: var(--band0);
+}
+</style>
+<template id="feed">
+  <div class="turbo">
+    <main class="deck">
+      <header class="station">
+        <slot name="header"></slot>
+        <div class="motion-art">
+          <div class="snail"><div class="exhaust"></div><div class="speedster"></div></div>
+          <div class="asphalt"></div>
+        </div>
+        <div class="tune"><div><theme-text en="⚡ TOP SPEED • 0.003 KM/H ⚡" tr="⚡ SON SÜRAT • 0,003 KM/SA ⚡"></theme-text></div><slot name="motion"></slot></div>
+        <slot name="filters"></slot>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="turbo">
+    <main class="deck">
+      <header class="station">
+        <slot name="header"></slot>
+        <div class="motion-art">
+          <div class="snail"><div class="exhaust"></div><div class="speedster"></div></div>
+          <div class="asphalt"></div>
+        </div>
+        <div class="tune"><div><theme-text en="⚡ TOP SPEED • 0.003 KM/H ⚡" tr="⚡ SON SÜRAT • 0,003 KM/SA ⚡"></theme-text></div><slot name="motion"></slot></div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="turbo">
+    <main class="deck">
+      <header class="station">
+        <slot name="header"></slot>
+        <div class="motion-art">
+          <div class="snail"><div class="exhaust"></div><div class="speedster"></div></div>
+          <div class="asphalt"></div>
+        </div>
+        <div class="tune"><div><theme-text en="⚡ TOP SPEED • 0.003 KM/H ⚡" tr="⚡ SON SÜRAT • 0,003 KM/SA ⚡"></theme-text></div><slot name="motion"></slot></div>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <div class="standings">
+    <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+    <section class="board"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot><footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer></section>
+  </div>
+</template>

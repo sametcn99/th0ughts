@@ -1,0 +1,139 @@
+<meta name="theme" content="geocities-desktop" title="GeoCities Desktop 98">
+<script type="application/json" id="options">
+[
+  {"key":"wallpaper","labels":{"en":"Desktop color","tr":"Masaüstü rengi"},"default":"#008080"},
+  {"key":"gap","type":"range","labels":{"en":"Window spacing","tr":"Pencere aralığı"},"min":8,"max":28,"unit":"px","default":"16"}
+]
+</script>
+<style>
+:root {
+  --canvas: #c5c5c5;
+  --surface: #ffffff;
+  --ink: #151420;
+  --subtle: #e3e3e3;
+  --muted: #42404a;
+  --line: #787878;
+  --accent: #0000aa;
+  --on-accent: #ffffff;
+  --accent-surface: #e1e6ff;
+  --focus: #a52e00;
+  --ui-font: Tahoma, Verdana, Arial, sans-serif;
+  --footer-surface: #c4c4c4;
+  --footer-ink: #141414;
+}
+.desktop { background: var(--wallpaper); padding: 26px 18px 48px; }
+.workbench {
+  max-width: 47rem; margin: auto;
+  --silver: #c6c6c6;
+  --raised: inset 1px 1px #ffffff,inset 0 0 0 2px #dedede;
+  --bevel: #eeeeee #181818 #181818 #eeeeee;
+  --inset: #545454 #ffffff #ffffff #545454;
+}
+.window,.desktop .entry,.desktop .comment-thread,.desktop .secure-slot,.desktop .empty {
+  border: 2px solid; border-color: var(--bevel); background: var(--silver); box-shadow: 2px 2px 0 #004340; padding: 3px; border-radius: 0;
+}
+.window .mast,.window-title {
+  background: linear-gradient(90deg,#000080,#0954a4 82%,#1264a4);
+  padding: 6px 9px; color: #ffffff; border: 0; gap: 10px;
+}
+.window .wordmark { color: #ffffff; font-size: 22px; letter-spacing: -0.02em; }
+.window .mark { font-size: 20px; color: #fff679; }
+.window .mast .language-picker nav { color: var(--ink); border-radius: 0; background: var(--silver); border: 2px outset #eeeeee; }
+.desktop .search button,.desktop .language-picker summary,.desktop .rss,.desktop .edit,.desktop .older {
+  border: 1px solid; border-color: var(--bevel); box-shadow: var(--raised); color: #000000; background: var(--silver); border-radius: 0; font-size: 14px;
+}
+.desktop .rss,.desktop .older { padding: 6px 12px; }
+.window .wordmark:focus-visible,.window-title a:focus-visible { outline-color: #fff590; }
+.desktop .search button:active,.desktop .rss:active,.desktop summary:active,.desktop .edit:active { border-color: var(--inset); box-shadow: none; }
+.control-panel { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 18px; align-items: center; padding: 12px 14px; }
+.control-panel .intro { padding: 0; gap: 12px; }
+.control-panel .intro h1 { font-size: 18px; letter-spacing: 0; }
+.control-panel .intro p { color: #222222; }
+.control-panel .search { padding: 8px 0 0; border: 0; }
+.control-panel input,.file-content,.desktop .comment-thread { border: 2px solid; border-color: var(--inset); border-radius: 0; background: #ffffff; }
+.desktop .search input { padding: 6px; font-size: 16px; }
+.desktop .entries { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--gap); background: transparent; margin: var(--gap) 0; }
+.desktop .entry-detail { margin: 0; }
+.window-title { display: flex; flex-wrap: wrap; align-items: center; font-size: 14px; font-weight: 700; }
+.window-title span { color: #fff590; }
+.window-title a { color: #ffffff; margin: 0 0 0 auto; font-size: 13px; font-weight: 400; }
+.file-icon {
+  width: 14px; padding: 8px 0; border: 1px solid #171717;
+  background: linear-gradient(135deg,transparent 65%,#94b7eb 65%) right bottom / 6px 6px no-repeat, linear-gradient(#6f92c1 1px,transparent 1px) center / 8px 4px repeat-y,#ffffff;
+}
+.file-content { margin: 4px 0 0; padding: 8px 14px; }
+.file-content .attachment { border-radius: 0; }
+.file-content h2 a,.desktop .tag { color: #0000bb; text-decoration: underline; }
+.file-content h2,.file-content h1 { font-size: 23px; font-family: Georgia,serif; }
+.file-content .read-post { margin: 0 0 6px; }
+.file-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 6px; }
+.file-tools .tag,.file-tools .thread-link,.file-tools .edit { margin: 5px 4px 2px 0; }
+.file-tools .tag,.file-tools .thread-link { color: #000074; }
+.file-tools .thread-link { line-height: 28px; }
+.file-tools .edit { padding: 4px 14px; }
+.desktop .secure-slot { margin: 12px auto; background: var(--surface); }
+.desktop .comment-thread { padding: 14px; }
+@media (max-width: 560px) {
+  .desktop { padding: 10px 7px 24px; }
+  .window .wordmark { font-size: 18px; }
+  .control-panel { display: block; padding: 8px; }
+  .control-panel .micro { margin: 0 auto 8px; }
+  .window-title { gap: 6px; }
+  .file-content { padding: 5px 10px; }
+}
+/* Pixel art, one horizontal strip per row. */
+.micro {
+  width: 54px; min-width: 54px; padding: 25.5px 0;
+  --r0: linear-gradient(90deg,transparent 0 6px,#131632 0 48px,transparent 0 54px) 0 0px / 100% 3px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#ffffff 0 9px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 3px / 100% 3px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 9px,#848299 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 6px / 100% 3px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 9px,#848299 0 12px,#131632 0 42px,#ffffff 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 9px / 100% 3px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 9px,#848299 0 12px,#131632 0 15px,#264ecf 0 36px,#39d0c1 0 39px,#131632 0 42px,#ffffff 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 12px / 100% 3px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 9px,#848299 0 12px,#131632 0 15px,#264ecf 0 27px,#39d0c1 0 39px,#131632 0 42px,#ffffff 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 15px / 100% 3px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 9px,#848299 0 12px,#131632 0 15px,#264ecf 0 21px,#39d0c1 0 39px,#131632 0 42px,#ffffff 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 18px / 100% 3px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 9px,#848299 0 12px,#131632 0 15px,#39d0c1 0 39px,#131632 0 42px,#ffffff 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 21px / 100% 3px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 9px,#848299 0 12px,#ffffff 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 24px / 100% 3px no-repeat;
+  --r9: linear-gradient(90deg,transparent 0 3px,#131632 0 6px,#e6e3d9 0 39px,#000048 0 42px,#39d0c1 0 45px,#e6e3d9 0 48px,#131632 0 51px,transparent 0 54px) 0 27px / 100% 3px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 6px,#131632 0 48px,transparent 0 54px) 0 30px / 100% 3px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 18px,#131632 0 21px,#848299 0 30px,#e6e3d9 0 33px,#131632 0 36px,transparent 0 54px) 0 33px / 100% 3px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 3px,#131632 0 51px,transparent 0 54px) 0 36px / 100% 3px no-repeat;
+  --r13: linear-gradient(90deg,#131632 0 3px,#ffffff 0 6px,#e6e3d9 0 45px,#000048 0 48px,#e6e3d9 0 51px,#131632 0 54px) 0 39px / 100% 3px no-repeat;
+  --r14: linear-gradient(90deg,#131632 0 3px,#e6e3d9 0 24px,#131632 0 39px,#e6e3d9 0 48px,#39d0c1 0 51px,#131632 0 54px) 0 42px / 100% 3px no-repeat;
+  --r15: linear-gradient(90deg,#131632 0 3px,#848299 0 51px,#131632 0 54px) 0 45px / 100% 3px no-repeat;
+  --r16: linear-gradient(90deg,transparent 0 3px,#131632 0 51px,transparent 0 54px) 0 48px / 100% 3px no-repeat;
+  background: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13),var(--r14),var(--r15),var(--r16);
+}
+</style>
+<template id="feed">
+  <div class="desktop">
+    <main class="workbench">
+      <div class="window"><slot name="header"></slot>
+        <div class="control-panel"><div class="micro"></div><section><slot name="filters"></slot></section></div>
+      </div>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="desktop">
+    <main class="workbench">
+      <div class="window"><slot name="header"></slot>
+      </div>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="desktop">
+    <main class="workbench">
+      <div class="window"><slot name="header"></slot>
+      </div>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="window-title"><div class="file-icon"></div><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="file-content"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot></section>
+  <footer class="file-tools"><slot name="tags"></slot><slot name="actions"></slot></footer>
+</template>

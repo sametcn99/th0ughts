@@ -535,17 +535,6 @@ a[data-view-media] { cursor:zoom-in; }
 }
 .media-viewer button { touch-action: manipulation; }
 
-.page-mode {
-  padding: 10px 12px;
-  font: inherit;
-  font-size: .875rem;
-  color: var(--muted);
-  background: transparent;
-  border: none;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .theme-check-frame {
   position: fixed;
   top: 0;

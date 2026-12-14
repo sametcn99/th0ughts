@@ -1,7 +1,8 @@
 import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import { App } from "./App.jsx";
+const root = document.querySelector("#root");
 hydrateRoot(
-  document.querySelector("#root"),
-  <App lang={document.documentElement.lang} />,
+  root,
+  <App lang={document.documentElement.lang} release={root.dataset.release} />,
 );

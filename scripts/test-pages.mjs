@@ -13,6 +13,22 @@ for (const file of ["README.md", "scripts/benchmarks/README.md"]) {
   assert.doesNotMatch(doc, /\/actions\/runs\/\d+\/artifacts\//, file);
 }
 
+const release = process.env.PAGES_LATEST_RELEASE ??
+  (await readFile(new URL("../updates/VERSION", import.meta.url), "utf8")).trim();
+
+async function checkRelease(page, lang) {
+  const link = page.locator(".sidebar .release");
+  await expect(link).toBeVisible();
+  await expect(link).toHaveText(release);
+  await expect(link).toHaveAccessibleName(
+    (lang === "tr" ? "Son sürüm " : "Latest release ") + release,
+  );
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://github.com/sametcn99/th0ughts/releases/tag/" + release,
+  );
+}
+
 async function checkBenchmarkLink(page) {
   await expect(page.locator(".benchmark-link a")).toHaveAttribute("href", releaseRuns);
   await expect(page.locator('a[href*="/artifacts/"]')).toHaveCount(0);
@@ -67,6 +83,7 @@ try {
     await page.goto(origin + "/th0ughts/" + (lang === "tr" ? "tr/" : ""), {
       waitUntil: "networkidle",
     });
+    await checkRelease(page, lang);
     await page.locator("#top .shell button").click();
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
@@ -170,6 +187,7 @@ try {
     const page = await ctx.newPage();
     const home = origin + "/th0ughts/" + (lang === "tr" ? "tr/" : "");
     await page.goto(home);
+    await checkRelease(page, lang);
     await checkBenchmarkLink(page);
     await page.locator("#installation a.text-link").click();
     await expect(page).toHaveURL(home + "docs/deployment/");
@@ -193,6 +211,7 @@ try {
     );
     for (const url of urls) {
       assert((await page.goto(url)).ok());
+      await checkRelease(page, lang);
       await expect(page.locator("article")).toHaveAttribute("lang", "en");
       await expect(page.locator("main h1").first()).toBeVisible();
       assert.equal(

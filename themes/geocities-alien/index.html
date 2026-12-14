@@ -1,0 +1,185 @@
+<meta name="theme" content="geocities-alien" title="GeoCities Alien Hotline">
+<script type="application/json" id="options">
+[
+  {"key":"beam","labels":{"en":"Tractor beam","tr":"Işın rengi"},"default":"#81ff45"},
+  {"key":"signal-gap","labels":{"en":"Signal spacing","tr":"Sinyal aralığı"},"type":"range","min":10,"max":28,"unit":"px","default":"17"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #030811;
+  --surface: #06131b;
+  --subtle: #132e35;
+  --ink: #ecfff7;
+  --muted: #99cbbd;
+  --line: #29665c;
+  --accent: #aaff55;
+  --on-accent: #102308;
+  --accent-surface: var(--subtle);
+  --focus: #ffef68;
+  --ui-font: Courier New, monospace;
+}
+.alien .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.alien .mark { display: none; }
+.alien .search { border: 0; }
+.alien .search input { width: 100%; font-size: 16px; }
+.alien .filter-scope { max-width: 100%; }
+.alien .entries { background: transparent; }
+.alien .entry { padding: 0; }
+.alien .meta,.alien .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.alien .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.alien .links .thread-link,.alien .links .edit { margin: 2px 0; line-height: 26px; }
+.alien .links .tag { text-decoration: underline; }
+.alien .older,.alien .empty,.alien .secure-slot { background: var(--surface); }
+.alien .secure-slot,.alien .comment-thread { margin: 12px auto; }
+.alien .older { margin: 14px 0; border: 2px solid var(--accent); }
+.alien {
+  --wire: linear-gradient(90deg,#17313b 1px,transparent 1px) 0 0 / 34px 34px;
+  --wave: linear-gradient(#17313b 1px,transparent 1px) 0 0 / 34px 34px;
+  background: var(--wire),var(--wave),linear-gradient(120deg,#081824,#02030e);
+  padding: 28px 18px 58px;
+}
+.base { max-width: 61rem; margin: auto; display: grid; grid-template-columns: 17rem minmax(0,1fr); gap: 26px; align-items: start; }
+.antenna { background: #040714; border: 3px ridge #97d8a2; box-shadow: 5px 5px 0 #061315; text-align: center; }
+.sky {
+  --far: linear-gradient(45deg,#ccfffc 2px,transparent 2px) 2px 0 / 43px 37px;
+  --near: linear-gradient(135deg,#fa89ff 2px,transparent 2px) 17px 2px / 65px 51px;
+  background: var(--far),var(--near),linear-gradient(#03041c 5%,#32166e 70%,#bf6cdc 94%,#17423a 94%);
+  padding: 16px 0 0; border: solid var(--beam); border-width: 0 0 3px;
+}
+.saucer { margin: auto; }
+.antenna .mast { flex-direction: column; padding: 14px 9px; }
+.antenna .wordmark { font-size: 33px; font-style: italic; color: var(--accent); line-height: 1; text-transform: uppercase; }
+.antenna summary,.antenna .rss,.alien .edit { color: #8cf5ff; background: #0a2535; border: 1px solid #4ecfd3; border-radius: 0; }
+.frequency { background: var(--accent); color: #101622; font-size: 13px; font-weight: 700; padding: 6px; }
+.antenna .intro { display: block; padding: 15px 12px 8px; }
+.antenna .intro p { font-size: 15px; margin: 6px 0 10px; }
+.antenna .rss { display: inline-block; }
+.antenna .search { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; padding: 8px 10px 16px; }
+.antenna .search input { border-radius: 0; border: 2px inset #53724f; color: var(--accent); }
+.antenna .search button { background: var(--accent); color: var(--on-accent); font-weight: 700; padding-inline: 9px; border: 2px outset #92ab76; border-radius: 0; }
+.call { text-align: center; font-weight: 700; letter-spacing: 0.13em; color: #89fff5; padding: 12px 6px; background: linear-gradient(#09202c 50%,#060f1c 50%) 0 0 / 100% 4px; border: 3px double #5bd1c7; }
+.radio .entries { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--signal-gap); margin: var(--signal-gap) 0 0; }
+.radio .entry { border: 1px solid #4b947d; box-shadow: 4px 4px 0 #001303; }
+.alien .meta { background: linear-gradient(90deg,#163b35,#0e232b); color: #ffd276; padding: 5px 14px; border: solid var(--beam); border-width: 0 0 0 5px; }
+.alien .meta strong { color: var(--accent); font-size: 18px; }
+.alien .meta a,.alien .tag { color: #86f6f8; }
+.printout { padding: 8px 16px 4px; }
+.printout .prose { font-family: Verdana,sans-serif; }
+.printout .attachment { border: 2px solid #59aca3; border-radius: 0; }
+.printout h2,.printout h1 { color: #eab3ff; font-family: monospace; font-size: 23px; }
+.alien .links { padding: 0 16px 10px; }
+@media (max-width: 760px) {
+  .alien { padding: 10px; }
+  .base { display: block; }
+  .antenna { margin: 0 0 14px; }
+  .antenna .mast { flex-direction: row; padding: 6px 10px; }
+  .antenna .wordmark { font-size: 24px; text-align: left; }
+  .antenna .search { display: flex; }
+  .antenna .intro { display: flex; text-align: left; padding: 8px 12px 0; }
+  .call { font-size: 13px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.saucer {
+  width: 145px; min-width: 145px; padding: 72.5px 0;
+  --r0: linear-gradient(90deg,transparent 0 65px,var(--beam) 0 80px,transparent 0) 0 0px / 100% 5px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 60px,var(--beam) 0 65px,#df9 0 80px,var(--beam) 0 85px,transparent 0) 0 5px / 100% 5px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 65px,var(--beam) 0 80px,transparent 0) 0 10px / 100% 5px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 70px,#fff 0 75px,transparent 0) 0 15px / 100% 5px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 50px,#fff 0 95px,transparent 0) 0 20px / 100% 5px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 40px,#fff 0 50px,#3bd 0 60px,#6fa 0 90px,#3bd 0 95px,#fff 0 105px,transparent 0) 0 25px / 100% 5px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 35px,#fff 0 40px,#3bd 0 50px,#6fa 0 55px,#287 0 95px,#6fa 0 100px,#3bd 0 105px,#fff 0 110px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 30px,#fff 0 35px,#3bd 0 45px,#6fa 0 50px,#287 0 60px,var(--beam) 0 90px,#287 0 100px,#6fa 0 105px,#3bd 0 110px,#fff 0 115px,transparent 0) 0 35px / 100% 5px no-repeat;
+  --l8: linear-gradient(90deg,transparent 0 25px,#fff 0 30px,#3bd 0 40px,#6fa 0 45px,#287 0 50px,var(--beam) 0 60px,#112 0 65px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --p8: linear-gradient(90deg,transparent 0 65px,var(--beam) 0 85px,#112 0 90px,var(--beam) 0 100px,#287 0 105px,#6fa 0 110px,#3bd 0 115px,#fff 0 120px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --r8: var(--l8),var(--p8);
+  --l9: linear-gradient(90deg,transparent 0 25px,#fff 0 30px,#3bd 0 35px,#6fa 0 40px,#287 0 50px,var(--beam) 0 60px,#112 0 65px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --p9: linear-gradient(90deg,transparent 0 65px,var(--beam) 0 85px,#112 0 90px,var(--beam) 0 100px,#287 0 110px,#6fa 0 115px,#fff 0 120px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --r9: var(--l9),var(--p9);
+  --r10: linear-gradient(90deg,transparent 0 20px,#fff 0 30px,#6fa 0 45px,#287 0 55px,var(--beam) 0 95px,#287 0 110px,#6fa 0 120px,#fff 0 125px,transparent 0) 0 50px / 100% 5px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 10px,#fff 0 135px,transparent 0) 0 55px / 100% 5px no-repeat;
+  --l12: linear-gradient(90deg,transparent 0 5px,#add 0 15px,#f8e 0 25px,#add 0 35px,var(--beam) 0 45px,#add 0 55px,#f8e 0 65px,transparent 0) 0 60px / 100% 5px no-repeat;
+  --p12: linear-gradient(90deg,transparent 0 65px,#add 0 75px,var(--beam) 0 85px,#add 0 95px,#f8e 0 105px,#add 0 115px,var(--beam) 0 125px,#add 0 140px,transparent 0) 0 60px / 100% 5px no-repeat;
+  --r12: var(--l12),var(--p12);
+  --r13: linear-gradient(90deg,#657 0 145px) 0 65px / 100% 5px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,transparent 0 10px,#112 0 30px,#add 0 115px,#112 0 135px,transparent 0) 0 70px / 100% 5px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 30px,#342354 0 50px,#657 0 55px,#fff 0 90px,#657 0 95px,#342354 0 115px,transparent 0) 0 75px / 100% 5px no-repeat;
+  --r16: linear-gradient(90deg,transparent 0 40px,#342354 0 45px,var(--beam) 0 60px,#df9 0 85px,var(--beam) 0 100px,#342354 0 105px,transparent 0) 0 80px / 100% 5px no-repeat;
+  --r17: linear-gradient(90deg,transparent 0 45px,var(--beam) 0 50px,#287 0 65px,var(--beam) 0 80px,#287 0 95px,var(--beam) 0 100px,transparent 0) 0 85px / 100% 5px no-repeat;
+  --r18: linear-gradient(90deg,transparent 0 40px,var(--beam) 0 45px,#287 0 60px,var(--beam) 0 85px,#287 0 100px,var(--beam) 0 105px,transparent 0) 0 90px / 100% 5px no-repeat;
+  --r19: linear-gradient(90deg,transparent 0 40px,var(--beam) 0 45px,#287 0 55px,var(--beam) 0 60px,#112 0 65px,var(--beam) 0 80px,#112 0 85px,var(--beam) 0 90px,#287 0 100px,var(--beam) 0 105px,transparent 0) 0 95px / 100% 5px no-repeat;
+  --r20: linear-gradient(90deg,transparent 0 35px,var(--beam) 0 40px,#287 0 50px,var(--beam) 0 55px,#112 0 60px,#fff 0 80px,#112 0 95px,var(--beam) 0 100px,#287 0 110px,var(--beam) 0 115px,transparent 0) 0 100px / 100% 5px no-repeat;
+  --l21: linear-gradient(90deg,transparent 0 35px,var(--beam) 0 40px,#287 0 45px,var(--beam) 0 50px,#112 0 60px,#fff 0 70px,transparent 0) 0 105px / 100% 5px no-repeat;
+  --p21: linear-gradient(90deg,transparent 0 70px,#112 0 80px,#fff 0 90px,#112 0 100px,var(--beam) 0 105px,#287 0 110px,var(--beam) 0 115px,transparent 0) 0 105px / 100% 5px no-repeat;
+  --r21: var(--l21),var(--p21);
+  --l22: linear-gradient(90deg,transparent 0 30px,var(--beam) 0 35px,#287 0 45px,var(--beam) 0 50px,#112 0 55px,#fff 0 60px,#112 0 70px,transparent 0) 0 110px / 100% 5px no-repeat;
+  --p22: linear-gradient(90deg,transparent 0 70px,#fff 0 75px,#112 0 80px,#fff 0 95px,#112 0 100px,var(--beam) 0 105px,#287 0 115px,var(--beam) 0 120px,transparent 0) 0 110px / 100% 5px no-repeat;
+  --r22: var(--l22),var(--p22);
+  --l23: linear-gradient(90deg,transparent 0 30px,var(--beam) 0 35px,#287 0 40px,var(--beam) 0 45px,#112 0 50px,#f8e 0 65px,#fff 0 80px,transparent 0) 0 115px / 100% 5px no-repeat;
+  --p23: linear-gradient(90deg,transparent 0 80px,#112 0 90px,#fff 0 95px,#112 0 100px,var(--beam) 0 110px,#287 0 115px,var(--beam) 0 120px,transparent 0) 0 115px / 100% 5px no-repeat;
+  --r23: var(--l23),var(--p23);
+  --r24: linear-gradient(90deg,transparent 0 25px,var(--beam) 0 30px,#287 0 40px,var(--beam) 0 45px,#112 0 50px,#e58 0 65px,#fff 0 90px,#112 0 100px,var(--beam) 0 110px,#287 0 120px,var(--beam) 0 125px,transparent 0) 0 120px / 100% 5px no-repeat;
+  --l25: linear-gradient(90deg,transparent 0 25px,var(--beam) 0 30px,#287 0 35px,var(--beam) 0 50px,#112 0 65px,var(--beam) 0 70px,#112 0 75px,transparent 0) 0 125px / 100% 5px no-repeat;
+  --p25: linear-gradient(90deg,transparent 0 75px,var(--beam) 0 85px,#112 0 90px,var(--beam) 0 95px,#112 0 100px,var(--beam) 0 115px,#287 0 120px,var(--beam) 0 125px,transparent 0) 0 125px / 100% 5px no-repeat;
+  --r25: var(--l25),var(--p25);
+  --r26: linear-gradient(90deg,transparent 0 20px,var(--beam) 0 25px,#287 0 35px,var(--beam) 0 65px,#112 0 75px,var(--beam) 0 85px,#112 0 95px,var(--beam) 0 115px,#287 0 125px,var(--beam) 0 130px,transparent 0) 0 130px / 100% 5px no-repeat;
+  --r27: linear-gradient(90deg,transparent 0 20px,var(--beam) 0 25px,#287 0 30px,var(--beam) 0 120px,#287 0 125px,var(--beam) 0 130px,transparent 0) 0 135px / 100% 5px no-repeat;
+  --band1: var(--r14),var(--r15),var(--r16),var(--r17),var(--r18),var(--r19),var(--r20),var(--r21),var(--r22),var(--r23),var(--r24),var(--r25),var(--r26),var(--r27);
+  --r28: linear-gradient(90deg,transparent 0 15px,var(--beam) 0 20px,#287 0 35px,var(--beam) 0 115px,#287 0 130px,var(--beam) 0 135px,transparent 0) 0 140px / 100% 5px no-repeat;
+  --band2: var(--r28);
+  background: var(--band0),var(--band1),var(--band2);
+}
+</style>
+<template id="feed">
+  <div class="alien">
+    <main class="base">
+      <aside class="antenna">
+        <div class="sky"><div class="saucer"></div></div>
+        <slot name="header"></slot>
+        <div class="frequency"><theme-text en="✦ AREA 51 • PIRATE RADIO ✦" tr="✦ 51. BÖLGE • KORSAN RADYO ✦"></theme-text></div>
+        <slot name="filters"></slot>
+      </aside>
+      <section class="radio">
+        <div class="call"><theme-text en="*** WE ARE NOT ALONE ***" tr="*** YALNIZ DEĞİLİZ ***"></theme-text></div>
+        <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+      </section>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="alien">
+    <main class="base">
+      <aside class="antenna">
+        <div class="sky"><div class="saucer"></div></div>
+        <slot name="header"></slot>
+        <div class="frequency"><theme-text en="✦ AREA 51 • PIRATE RADIO ✦" tr="✦ 51. BÖLGE • KORSAN RADYO ✦"></theme-text></div>
+      </aside>
+      <section class="radio">
+        <div class="call"><theme-text en="*** WE ARE NOT ALONE ***" tr="*** YALNIZ DEĞİLİZ ***"></theme-text></div>
+        <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+      </section>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="alien">
+    <main class="base">
+      <aside class="antenna">
+        <div class="sky"><div class="saucer"></div></div>
+        <slot name="header"></slot>
+        <div class="frequency"><theme-text en="✦ AREA 51 • PIRATE RADIO ✦" tr="✦ 51. BÖLGE • KORSAN RADYO ✦"></theme-text></div>
+      </aside>
+      <section class="radio">
+        <div class="call"><theme-text en="*** WE ARE NOT ALONE ***" tr="*** YALNIZ DEĞİLİZ ***"></theme-text></div>
+        <slot name="login"></slot>
+      </section>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="printout"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot></section>
+  <footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer>
+</template>

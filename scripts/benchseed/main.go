@@ -21,6 +21,7 @@ func main() {
 	driver := flag.String("driver", "sqlite", "Storage driver")
 	addr := flag.String("address", "", "Dedicated benchmark database")
 	posts := flag.Int("posts", 10000, "Number of posts")
+	autoLoad := flag.Bool("auto-load-posts", false, "Enable automatic timeline loading")
 	image := flag.String("image", "", "Image fixture to attach")
 	every := flag.Int("image-every", 50, "Attach an image to every Nth post")
 	flag.Parse()
@@ -49,6 +50,12 @@ func main() {
 	}
 	must(s.A.Setup(ctx, feed.ID(24), false))
 	owner := feed.Actor{Owner: true, Fresh: time.Now()}
+	if *autoLoad {
+		site, err := s.S.Settings(ctx)
+		must(err)
+		site.AutoLoadPosts = true
+		must(s.S.SaveSettings(ctx, owner, site))
+	}
 	token, e := s.A.Token(ctx, owner, feed.Access{Name: "Benchmark", Purpose: "Local Benchmark fixture", Responsible: "Test runner", Scopes: []string{"posts:write", "posts:read"}, Expires: time.Now().Add(2 * time.Hour)})
 	must(e)
 	must(storage.Atomic(filepath.Join(*dir, "bench-token"), []byte(token)))

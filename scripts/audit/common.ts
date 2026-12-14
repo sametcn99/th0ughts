@@ -22,7 +22,7 @@ export const pct = (values: number[], p: number) =>
 export async function local<T>(
   posts: number,
   run: (url: string, key: string, pid: number, round: number) => Promise<T>,
-  options: { binary?: string; rounds?: number; imageEvery?: number } = {},
+  options: { binary?: string; rounds?: number; imageEvery?: number; autoLoadPosts?: boolean } = {},
 ) {
   const dir = mkdtempSync(resolve(".audit/tmp/site-"));
   const key = randomBytes(32).toString("hex");
@@ -45,6 +45,7 @@ export async function local<T>(
           "scripts/fixtures/great-wave.jpg",
           "-image-every",
           String(options.imageEvery ?? 50),
+          ...(options.autoLoadPosts ? ["-auto-load-posts"] : []),
         ],
         { env },
       );

@@ -390,7 +390,7 @@ test(
     await page.goto(baseURL);
     const anchor = page.locator("a[data-feed-next]");
     await expect(anchor).toHaveCount(1);
-    await anchor.scrollIntoViewIfNeeded();
+    await anchor.click();
     const card = page.locator(
       `[data-scroll-item][data-post-id="${article.id}"]`,
     );

@@ -228,7 +228,7 @@ for (const [lang, mobile] of [
       expect(overflow).toBe(false);
       if (!mobile) {
         // Upload the exact format accepted from a repository contributor.
-        const layouts = (await readFile("themes/starter.html","utf8")).split('<template id="item">')[0].split('<template id="feed">')[1];
+        const layouts = (await readFile("themes/starter/index.html","utf8")).split('<template id="item">')[0].split('<template id="feed">')[1];
         const source = (version) =>
           '<meta name="theme" content="folio" title="Folio">' +
           '<style>:root { --surface:#faf3ed; --footer-surface:#deeedd; } @media (prefers-color-scheme: dark) { :root { --surface:#203040; --ink:#f5f7f8; --canvas:#101820; --focus:#ffdd77; } }</style>' +
@@ -398,7 +398,7 @@ test("themed timeline appends cursor pages and retains crawlable links", async (
     await api("/auth/bootstrap", { master });
     await api("/auth/setup", { password: "scroll-test-password" });
     const settings = await api("/api/v1/get_settings", {});
-    await api("/api/v1/save_settings", {...settings, theme: "index"});
+    await api("/api/v1/save_settings", {...settings, theme: "index", autoLoadPosts: true});
     const published = [];
     let pinned, draft;
     for (let i = 0; i < 47; i++) {

@@ -18,7 +18,7 @@ function Brand() {
     </span>
   );
 }
-export function Layout({ lang, prefix, route = "", children }) {
+export function Layout({ lang, prefix, release, route = "", children }) {
   const t = text[lang];
   const home = route ? prefix + (lang === "tr" ? "tr/" : "") : "";
   const links = [
@@ -35,9 +35,19 @@ export function Layout({ lang, prefix, route = "", children }) {
       </a>
       <div className="manual">
         <header className="sidebar">
-          <a className="home" href={home + "#top"} aria-label="th0ughts">
-            <Brand />
-          </a>
+          <div className="identity">
+            <a className="home" href={home + "#top"} aria-label="th0ughts">
+              <Brand />
+            </a>
+            <a
+              className="release"
+              href={repo + "/releases/tag/" + release}
+              aria-label={t.latestRelease + " " + release}
+              title={t.latestRelease}
+            >
+              {release}
+            </a>
+          </div>
           <nav className="contents" aria-label={t.docs}>
             {links.map(([id, name]) => (
               <a key={id} href={home + "#" + id}>

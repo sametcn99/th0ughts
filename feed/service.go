@@ -78,6 +78,8 @@ type Settings struct {
 	Lang        string                       `json:"lang"`
 	Theme       string                       `json:"theme"`
 	Options     map[string]map[string]string `json:"options"`
+
+	AutoLoadPosts bool `json:"autoLoadPosts"`
 }
 type Service struct {
 	Themes       *Themes

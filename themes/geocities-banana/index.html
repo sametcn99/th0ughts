@@ -1,0 +1,206 @@
+<meta name="theme" content="geocities-banana" title="GeoCities Banana Eclipse">
+<script type="application/json" id="options">
+[
+  {"key":"peel","labels":{"en":"Banana peel","tr":"Muz kabuğu"},"default":"#ffe237"},
+  {"key":"comet","labels":{"en":"Solar corona","tr":"Güneş tacı"},"default":"#ff8b2e"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #030d30;
+  --surface: #07153b;
+  --subtle: #172c60;
+  --ink: #fffce3;
+  --muted: #c3cefa;
+  --line: #6a8dda;
+  --accent: #ffdf42;
+  --on-accent: #341610;
+  --accent-surface: var(--subtle);
+  --focus: #73ffff;
+  --ui-font: Verdana, sans-serif;
+}
+.banana .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.banana .mark { display: none; }
+.banana .search { border: 0; }
+.banana .search input { width: 100%; font-size: 16px; }
+.banana .filter-scope { max-width: 100%; }
+.banana .entries { background: transparent; }
+.banana .entry { padding: 0; }
+.banana .meta,.banana .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.banana .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.banana .links .thread-link,.banana .links .edit { margin: 2px 0; line-height: 26px; }
+.banana .links .tag { text-decoration: underline; }
+.banana .older,.banana .empty,.banana .secure-slot { background: var(--surface); }
+.banana .secure-slot,.banana .comment-thread { margin: 12px auto; }
+.banana .older { margin: 14px 0; border: 2px solid var(--accent); }
+.banana { padding: 24px 18px 48px; }
+.banana .deck { max-width: 50rem; margin: auto; }
+.banana .station { background: var(--surface); }
+.banana .entry { margin: 16px 0 0; }
+.banana .board { padding: 10px 18px 12px; }
+.banana .prose pre { font-size: 14px; }
+.banana .meta strong { font-size: 18px; }
+.banana .tag { font-weight: 700; }
+.banana .board h2,.banana .board h1 { font-size: 25px; }
+.banana .motion-art { display: flex; align-items: center; justify-content: center; }
+.banana .tune { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px; padding: 7px 10px; text-align: center; font-weight: 700; font-size: 14px; }
+.banana .search button,.banana .rss,.banana summary,.banana .edit { font-family: Verdana,sans-serif; font-size: 14px; font-weight: 700; background: var(--accent); color: var(--on-accent); }
+.banana {
+  --a: linear-gradient(45deg,#ffffff 2px,transparent 2px) 0 0 / 61px 43px;
+  --b: linear-gradient(135deg,#ffbb6c 2px,transparent 2px) 15px 18px / 117px 72px;
+  --c: linear-gradient(60deg,transparent 43%,#4e48ac 43% 44%,transparent 44%) 0 0 / 90px 84px;
+  background: var(--a),var(--b),var(--c),linear-gradient(#43167d,#040c3d 520px);
+}
+.universe { max-width: 47rem; margin: auto; }
+.banana .station { border: 3px ridge #7eaaff; }
+.banana .motion-art { background: var(--a),var(--b),linear-gradient(#020d37,#372183 72%,#7c46c2); padding: 15px 0; gap: 7%; }
+.orbit { display: grid; grid-template-columns: 248px; grid-template-rows: 162px; align-items: center; }
+.orbit > div { grid-column: 1; grid-row: 1; margin: auto; }
+.orbit .rays { width: 132px; padding: 66px 0; background: var(--comet); border: 5px dashed #fff582; border-radius: 50%; box-shadow: 0 0 0 5px #ff6332,0 0 24px 6px #ff8c3a; }
+.banana .mast { padding: 10px 20px; }
+.banana .wordmark { color: #ffed68; font-size: clamp(32px,5vw,52px); font-family: Georgia,serif; font-weight: 700; font-style: italic; }
+.banana .tune { color: #afffff; letter-spacing: 0.06em; font-family: monospace; border: dashed #7b78d7; border-width: 2px 0; }
+.banana .entry { border: 2px solid #4e7edf; border-radius: 28px 4px; box-shadow: 4px 4px 0 #331576; }
+.banana .meta { padding: 7px 16px; border-radius: 26px 2px 0 0; background: linear-gradient(90deg,#372087,#211157); color: #ffeb82; }
+.banana .meta a { color: #8cffff; }
+.moon { width: 24px; padding: 12px 0; border-radius: 50%; background: #261b69; box-shadow: 6px 2px 0 #ffde37; margin: 0 4px 0 0; }
+.banana .board h2,.banana .board h1 { color: #fff1aa; font-family: Georgia,serif; }
+.banana .tag { color: #99f7ff; }
+.banana .attachment { border-radius: 0; border: 4px ridge #ad8dff; }
+@media (max-width: 610px) {
+  .banana .spark { display: none; }
+  .banana .mast { padding-inline: 12px; }
+}
+@media (max-width: 620px) {
+  .banana { padding: 12px 10px 28px; }
+  .banana .wordmark { font-size: 26px; }
+  .banana .board { padding-inline: 12px; }
+  .banana .intro { padding: 10px 12px 4px; }
+  .banana .search { padding: 6px 12px 12px; }
+  .banana .search button { padding-inline: 10px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.sun {
+  width: 105px; min-width: 105px; padding: 50px 0;
+  --r0: linear-gradient(90deg,transparent 0 35px,#421 0 70px,transparent 0) 0 0px / 100% 5px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 25px,#421 0 35px,#ff4 0 70px,#421 0 80px,transparent 0) 0 5px / 100% 5px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 20px,#421 0 25px,#ff4 0 80px,#421 0 85px,transparent 0) 0 10px / 100% 5px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 15px,#421 0 20px,#ff4 0 30px,#fff 0 40px,#ff4 0 85px,#421 0 90px,transparent 0) 0 15px / 100% 5px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 10px,#421 0 15px,#ff4 0 25px,#fff 0 35px,#ff4 0 90px,#421 0 95px,transparent 0) 0 20px / 100% 5px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 5px,#421 0 10px,#ff4 0 95px,#421 0 100px,transparent 0) 0 25px / 100% 5px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 5px,#421 0 10px,#ff4 0 95px,#421 0 100px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --r7: linear-gradient(90deg,#421 0 5px,#102 0 100px,#421 0 105px) 0 35px / 100% 5px no-repeat;
+  --r8: linear-gradient(90deg,#421 0 5px,#102 0 15px,#fff 0 20px,#102 0 50px,#ff4 0 55px,#102 0 70px,#fff 0 75px,#102 0 100px,#421 0 105px) 0 40px / 100% 5px no-repeat;
+  --r9: linear-gradient(90deg,#421 0 5px,#ff4 0 10px,#102 0 15px,#fff 0 20px,#102 0 45px,#ff4 0 60px,#102 0 70px,#fff 0 75px,#102 0 95px,#ff4 0 100px,#421 0 105px) 0 45px / 100% 5px no-repeat;
+  --r10: linear-gradient(90deg,#421 0 5px,#ff4 0 15px,#102 0 40px,#ff4 0 65px,#102 0 90px,#ff4 0 100px,#421 0 105px) 0 50px / 100% 5px no-repeat;
+  --r11: linear-gradient(90deg,#421 0 5px,#ff4 0 100px,#421 0 105px) 0 55px / 100% 5px no-repeat;
+  --r12: linear-gradient(90deg,#421 0 5px,#ff4 0 100px,#421 0 105px) 0 60px / 100% 5px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 5px,#421 0 10px,#ff4 0 30px,#421 0 35px,#ff4 0 70px,#421 0 75px,#ff4 0 90px,#fa1 0 95px,#421 0 100px,transparent 0) 0 65px / 100% 5px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,transparent 0 5px,#421 0 10px,#ff4 0 35px,#421 0 70px,#ff4 0 90px,#fa1 0 95px,#421 0 100px,transparent 0) 0 70px / 100% 5px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 10px,#421 0 15px,#ff4 0 85px,#fa1 0 90px,#421 0 95px,transparent 0) 0 75px / 100% 5px no-repeat;
+  --r16: linear-gradient(90deg,transparent 0 15px,#421 0 20px,#ff4 0 80px,#fa1 0 85px,#421 0 90px,transparent 0) 0 80px / 100% 5px no-repeat;
+  --r17: linear-gradient(90deg,transparent 0 20px,#421 0 25px,#fa1 0 30px,#ff4 0 75px,#fa1 0 80px,#421 0 85px,transparent 0) 0 85px / 100% 5px no-repeat;
+  --r18: linear-gradient(90deg,transparent 0 25px,#421 0 35px,#fa1 0 70px,#421 0 80px,transparent 0) 0 90px / 100% 5px no-repeat;
+  --r19: linear-gradient(90deg,transparent 0 35px,#421 0 70px,transparent 0) 0 95px / 100% 5px no-repeat;
+  --band1: var(--r14),var(--r15),var(--r16),var(--r17),var(--r18),var(--r19);
+  background: var(--band0),var(--band1);
+}
+.fruit {
+  width: 42px; min-width: 42px; padding: 21px 0;
+  --r0: linear-gradient(90deg,transparent 0 30px,#421 0 39px,transparent 0) 0 0px / 100% 3px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 30px,#421 0 33px,var(--peel) 0 36px,#421 0 39px,transparent 0) 0 3px / 100% 3px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 30px,#421 0 33px,var(--peel) 0 36px,#421 0 39px,transparent 0) 0 6px / 100% 3px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 30px,#421 0 33px,#ffd 0 39px,#421 0 42px) 0 9px / 100% 3px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 27px,#421 0 30px,var(--peel) 0 33px,#ffd 0 36px,var(--peel) 0 39px,#421 0 42px) 0 12px / 100% 3px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 27px,#421 0 30px,var(--peel) 0 33px,#ffd 0 36px,var(--peel) 0 39px,#421 0 42px) 0 15px / 100% 3px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 24px,#421 0 27px,var(--peel) 0 30px,#ffd 0 33px,var(--peel) 0 36px,#ea1 0 39px,#421 0 42px) 0 18px / 100% 3px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 21px,#421 0 24px,var(--peel) 0 27px,#ffd 0 30px,var(--peel) 0 36px,#ea1 0 39px,#421 0 42px) 0 21px / 100% 3px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 18px,#421 0 21px,var(--peel) 0 24px,#ffd 0 27px,var(--peel) 0 33px,#ea1 0 36px,#421 0 39px,transparent 0) 0 24px / 100% 3px no-repeat;
+  --r9: linear-gradient(90deg,transparent 0 12px,#421 0 18px,var(--peel) 0 21px,#ffd 0 24px,var(--peel) 0 33px,#ea1 0 36px,#421 0 39px,transparent 0) 0 27px / 100% 3px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 3px,#421 0 12px,#ffd 0 15px,var(--peel) 0 18px,#ffd 0 21px,var(--peel) 0 30px,#ea1 0 33px,#421 0 36px,transparent 0) 0 30px / 100% 3px no-repeat;
+  --r11: linear-gradient(90deg,#421 0 6px,var(--peel) 0 21px,#ea1 0 30px,#421 0 33px,transparent 0) 0 33px / 100% 3px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 3px,#421 0 6px,#ea1 0 24px,#421 0 30px,transparent 0) 0 36px / 100% 3px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 6px,#421 0 24px,transparent 0) 0 39px / 100% 3px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  background: var(--band0);
+}
+.spark {
+  width: 28px; min-width: 28px; padding: 14px 0;
+  --r0: linear-gradient(90deg,transparent 0 12px,#3ef 0 16px,transparent 0) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 12px,#fff 0 16px,transparent 0) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 8px,#3ef 0 12px,#fff 0 16px,#3ef 0 20px,transparent 0) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,#3ef 0 4px,#fff 0 24px,#3ef 0 28px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 8px,#3ef 0 12px,#fff 0 16px,#3ef 0 20px,transparent 0) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 12px,#fff 0 16px,transparent 0) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 12px,#3ef 0 16px,transparent 0) 0 24px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6);
+  background: var(--band0);
+}
+</style>
+<template id="feed">
+  <div class="banana">
+    <main class="universe">
+      <header class="station">
+        <div class="motion-art">
+          <div class="spark"></div><div class="spark late"></div>
+          <div class="orbit">
+            <div class="rays"></div>
+            <div class="sun"></div>
+            <div class="fruit"></div><div class="fruit opposite"></div>
+          </div>
+          <div class="spark later"></div><div class="spark"></div>
+        </div>
+        <slot name="header"></slot>
+        <div class="tune"><div><theme-text en="★ SLIPPERY WHEN IN ORBIT ★" tr="★ DİKKAT! KAYGAN YÖRÜNGE ★"></theme-text></div><slot name="motion"></slot></div>
+        <slot name="filters"></slot>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="banana">
+    <main class="universe">
+      <header class="station">
+        <div class="motion-art">
+          <div class="spark"></div><div class="spark late"></div>
+          <div class="orbit">
+            <div class="rays"></div>
+            <div class="sun"></div>
+            <div class="fruit"></div><div class="fruit opposite"></div>
+          </div>
+          <div class="spark later"></div><div class="spark"></div>
+        </div>
+        <slot name="header"></slot>
+        <div class="tune"><div><theme-text en="★ SLIPPERY WHEN IN ORBIT ★" tr="★ DİKKAT! KAYGAN YÖRÜNGE ★"></theme-text></div><slot name="motion"></slot></div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="banana">
+    <main class="universe">
+      <header class="station">
+        <div class="motion-art">
+          <div class="spark"></div><div class="spark late"></div>
+          <div class="orbit">
+            <div class="rays"></div>
+            <div class="sun"></div>
+            <div class="fruit"></div><div class="fruit opposite"></div>
+          </div>
+          <div class="spark later"></div><div class="spark"></div>
+        </div>
+        <slot name="header"></slot>
+        <div class="tune"><div><theme-text en="★ SLIPPERY WHEN IN ORBIT ★" tr="★ DİKKAT! KAYGAN YÖRÜNGE ★"></theme-text></div><slot name="motion"></slot></div>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><div class="moon"></div><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="board"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot><footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer></section>
+</template>

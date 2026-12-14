@@ -1,0 +1,166 @@
+<meta name="theme" content="geocities-disco" title="GeoCities Doom Disco">
+<script type="application/json" id="options">
+[
+  {"key":"laser","labels":{"en":"Laser stripes","tr":"Lazer çizgileri"},"default":"#c30c77"},
+  {"key":"vinyl","labels":{"en":"Record sleeves","tr":"Plak kapakları"},"default":"#ff54ba"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #100519;
+  --surface: #130e21;
+  --subtle: #332144;
+  --ink: #fff6ff;
+  --muted: #dcbbe6;
+  --line: #825484;
+  --accent: #65fff2;
+  --on-accent: #071535;
+  --accent-surface: var(--subtle);
+  --focus: #fff369;
+  --ui-font: Arial, sans-serif;
+}
+.disco .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.disco .mark { display: none; }
+.disco .search { border: 0; }
+.disco .search input { width: 100%; font-size: 16px; }
+.disco .filter-scope { max-width: 100%; }
+.disco .entries { background: transparent; }
+.disco .entry { padding: 0; }
+.disco .meta,.disco .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.disco .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.disco .links .thread-link,.disco .links .edit { margin: 2px 0; line-height: 26px; }
+.disco .links .tag { text-decoration: underline; }
+.disco .older,.disco .empty,.disco .secure-slot { background: var(--surface); }
+.disco .secure-slot,.disco .comment-thread { margin: 12px auto; }
+.disco .older { margin: 14px 0; border: 2px solid var(--accent); }
+.disco {
+  --zig: linear-gradient(125deg,transparent 35%,#180221 35% 68%,transparent 68%) 0 0 / 75px 126px;
+  --zag: linear-gradient(55deg,#180221 13%,transparent 13% 58%,#180221 58% 81%,transparent 81%) 0 0 / 75px 88px;
+  background: var(--zig),var(--zag),var(--laser);
+  padding: 15px 12px 48px;
+}
+.club { max-width: 46rem; background: #06000b; margin: auto; padding: 12px 22px 24px; border: 4px solid #1d0824; outline: 2px solid #ff82e0; box-shadow: 0 0 0 8px #0d0116; }
+.booth { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 5%; background: linear-gradient(60deg,transparent 42%,#692076 42% 43%,transparent 43% 46%,#29f7e6 46% 47%,transparent 47%) 0 0 / 44px 100%; }
+.stack { display: flex; gap: 12px; padding: 9px 12px; background: #181526; border: 4px ridge #c0afec; }
+.woofer { width: 52px; padding: 10px 0; border-radius: 50%; border: 16px double #635179; background: linear-gradient(#ff96ec,#dc107e); box-shadow: 0 0 0 3px #070212,0 0 0 5px #64ffe9; }
+.marquee .mast { padding: 0 4px; }
+.marquee .wordmark { font-size: clamp(35px,6vw,63px); font-style: italic; font-weight: 900; letter-spacing: -0.075em; text-transform: uppercase; color: #fff143; line-height: 1; }
+.equalizer { margin: 10px 0 0; padding: 9px 0; background: linear-gradient(90deg,#0b0214 3px,transparent 3px) 0 0 / 10px 100%,linear-gradient(#0b0214 1px,transparent 1px) 0 0 / 100% 6px,linear-gradient(90deg,#4fffea,#7dff38,#fff959,#ff751a,#ff1ebc); }
+.rave { font-family: monospace; font-size: 14px; color: #ff9fe9; padding: 10px 0; text-align: center; font-weight: 700; letter-spacing: 0.1em; }
+.marquee .intro { padding: 6px; }
+.marquee .intro h1 { text-transform: uppercase; font-style: italic; }
+.marquee .search { padding: 4px 6px; }
+.marquee .search input { background: #240a33; border: 2px solid #fb84e1; border-radius: 0; }
+.marquee .search button,.marquee .rss,.marquee summary,.disco .edit { color: #0b0211; background: var(--accent); font-weight: 800; border-radius: 0; border: 2px outset #abfffb; }
+.club .entry { border: 2px solid var(--vinyl); margin: 20px 4px 0 0; box-shadow: 5px 5px 0 var(--vinyl); }
+.track .meta { padding: 7px 14px; background: linear-gradient(100deg,#4a065d,#2d0d40); border: solid var(--vinyl); border-width: 0 0 1px; color: #fff477; font-family: monospace; }
+.track .meta strong { font-size: 17px; color: #ff9bde; text-transform: uppercase; }
+.disc { width: 26px; border-radius: 50%; border: 9px double #11001b; padding: 4px 0; background: linear-gradient(45deg,#e0ff43,#34dfef,#ff6ce4); outline: 2px solid #ff8eda; }
+.sleeve { padding: 8px 16px 9px; }
+.sleeve h2,.sleeve h1 { font-size: 28px; font-weight: 900; color: #fff477; font-style: italic; }
+.sleeve .tag { font-family: monospace; font-size: 15px; color: #ff9bde; }
+.sleeve .attachment { border: 3px solid #61ffef; border-radius: 0; }
+@media (max-width: 650px) {
+  .club { padding: 6px 9px 20px; }
+  .booth { padding-inline: 2px; gap: 4px; }
+  .stack { flex-direction: column; padding: 7px; }
+  .woofer { width: 26px; padding: 4px 0; border-width: 9px; }
+  .marquee .wordmark { font-size: 28px; }
+  .rave { font-size: 12px; letter-spacing: 0; }
+  .sleeve { padding-inline: 10px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.headphones {
+  width: 115px; min-width: 115px; padding: 50px 0;
+  --r0: linear-gradient(90deg,transparent 0 35px,#f1a 0 80px,transparent 0) 0 0px / 100% 5px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 25px,#f1a 0 35px,#ff9fdb 0 80px,#f1a 0 90px,transparent 0) 0 5px / 100% 5px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 20px,#f1a 0 25px,#ff9fdb 0 30px,#f1a 0 85px,#ff9fdb 0 90px,#f1a 0 95px,transparent 0) 0 10px / 100% 5px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 15px,#f1a 0 20px,#ff9fdb 0 25px,#f1a 0 30px,#10001b 0 85px,#f1a 0 90px,#ff9fdb 0 95px,#f1a 0 100px,transparent 0) 0 15px / 100% 5px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 10px,#f1a 0 15px,#ff9fdb 0 20px,#f1a 0 25px,#10001b 0 30px,#a9c 0 85px,#10001b 0 90px,#f1a 0 95px,#ff9fdb 0 100px,#f1a 0 105px,transparent 0) 0 20px / 100% 5px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 10px,#f1a 0 15px,#ff9fdb 0 20px,#10001b 0 25px,#a9c 0 30px,#fff 0 85px,#a9c 0 90px,#10001b 0 95px,#ff9fdb 0 100px,#f1a 0 105px,transparent 0) 0 25px / 100% 5px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 5px,#f1a 0 10px,#ff9fdb 0 15px,#10001b 0 20px,#a9c 0 25px,#fff 0 90px,#a9c 0 95px,#10001b 0 100px,#ff9fdb 0 105px,#f1a 0 110px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 5px,#f1a 0 10px,#ff9fdb 0 15px,#10001b 0 20px,#fff 0 95px,#10001b 0 100px,#ff9fdb 0 105px,#f1a 0 110px,transparent 0) 0 35px / 100% 5px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 5px,#f1a 0 10px,#ff9fdb 0 15px,#10001b 0 20px,#fff 0 30px,#10001b 0 50px,#fff 0 65px,#10001b 0 85px,#fff 0 95px,#10001b 0 100px,#ff9fdb 0 105px,#f1a 0 110px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --l9: linear-gradient(90deg,#f1a 0 10px,#ff9fdb 0 15px,#10001b 0 20px,#fff 0 25px,#10001b 0 30px,#ff4 0 50px,#10001b 0 55px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --p9: linear-gradient(90deg,transparent 0 55px,#fff 0 60px,#10001b 0 65px,#ff4 0 85px,#10001b 0 90px,#fff 0 95px,#10001b 0 100px,#ff9fdb 0 105px,#f1a 0 115px) 0 45px / 100% 5px no-repeat;
+  --r9: var(--l9),var(--p9);
+  --l10: linear-gradient(90deg,#f1a 0 5px,#ff9fdb 0 10px,#f1a 0 15px,#10001b 0 20px,#fff 0 25px,#10001b 0 30px,#ff4 0 35px,#10001b 0 40px,#ff4 0 50px,#10001b 0 55px,transparent 0) 0 50px / 100% 5px no-repeat;
+  --p10: linear-gradient(90deg,transparent 0 55px,#fff 0 60px,#10001b 0 65px,#ff4 0 75px,#10001b 0 80px,#ff4 0 85px,#10001b 0 90px,#fff 0 95px,#10001b 0 100px,#ff9fdb 0 105px,#f1a 0 110px,#ff9fdb 0 115px) 0 50px / 100% 5px no-repeat;
+  --r10: var(--l10),var(--p10);
+  --l11: linear-gradient(90deg,#f1a 0 5px,#ff9fdb 0 10px,#f1a 0 15px,#10001b 0 20px,#fff 0 25px,#10001b 0 30px,#ff4 0 50px,#10001b 0 55px,transparent 0) 0 55px / 100% 5px no-repeat;
+  --p11: linear-gradient(90deg,transparent 0 55px,#fff 0 60px,#10001b 0 65px,#ff4 0 85px,#10001b 0 90px,#fff 0 95px,#10001b 0 100px,#f1a 0 105px,#ff9fdb 0 110px,#f1a 0 115px) 0 55px / 100% 5px no-repeat;
+  --r11: var(--l11),var(--p11);
+  --r12: linear-gradient(90deg,#f1a 0 5px,#ff9fdb 0 10px,#f1a 0 15px,#10001b 0 20px,#fff 0 30px,#10001b 0 50px,#fff 0 65px,#10001b 0 85px,#fff 0 95px,#10001b 0 100px,#f1a 0 105px,#ff9fdb 0 110px,#f1a 0 115px) 0 60px / 100% 5px no-repeat;
+  --l13: linear-gradient(90deg,#f1a 0 5px,#ff9fdb 0 10px,#f1a 0 15px,#10001b 0 20px,#fff 0 25px,#a9c 0 30px,#fff 0 45px,#10001b 0 55px,transparent 0) 0 65px / 100% 5px no-repeat;
+  --p13: linear-gradient(90deg,transparent 0 55px,#fff 0 60px,#10001b 0 70px,#fff 0 85px,#a9c 0 90px,#fff 0 95px,#10001b 0 100px,#f1a 0 105px,#ff9fdb 0 110px,#f1a 0 115px) 0 65px / 100% 5px no-repeat;
+  --r13: var(--l13),var(--p13);
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,#f1a 0 10px,#ff9fdb 0 15px,#10001b 0 25px,#a9c 0 30px,#fff 0 45px,#10001b 0 70px,#fff 0 85px,#a9c 0 90px,#10001b 0 100px,#ff9fdb 0 105px,#f1a 0 115px) 0 70px / 100% 5px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 5px,#f1a 0 15px,#10001b 0 30px,#a9c 0 35px,#fff 0 80px,#a9c 0 85px,#10001b 0 100px,#f1a 0 110px,transparent 0) 0 75px / 100% 5px no-repeat;
+  --r16: linear-gradient(90deg,transparent 0 30px,#10001b 0 35px,#a9c 0 80px,#10001b 0 85px,transparent 0) 0 80px / 100% 5px no-repeat;
+  --r17: linear-gradient(90deg,transparent 0 35px,#10001b 0 40px,#fff 0 45px,#a9c 0 50px,#fff 0 55px,#a9c 0 60px,#fff 0 65px,#a9c 0 70px,#fff 0 75px,#10001b 0 80px,transparent 0) 0 85px / 100% 5px no-repeat;
+  --r18: linear-gradient(90deg,transparent 0 35px,#10001b 0 40px,#fff 0 45px,#a9c 0 50px,#fff 0 55px,#a9c 0 60px,#fff 0 65px,#a9c 0 70px,#fff 0 75px,#10001b 0 80px,transparent 0) 0 90px / 100% 5px no-repeat;
+  --r19: linear-gradient(90deg,transparent 0 40px,#10001b 0 75px,transparent 0) 0 95px / 100% 5px no-repeat;
+  --band1: var(--r14),var(--r15),var(--r16),var(--r17),var(--r18),var(--r19);
+  background: var(--band0),var(--band1);
+}
+</style>
+<template id="feed">
+  <div class="disco">
+    <main class="club">
+      <header class="booth">
+        <div class="stack"><div class="woofer"></div><div class="woofer"></div></div>
+        <div class="headphones"></div>
+        <div class="stack"><div class="woofer"></div><div class="woofer"></div></div>
+      </header>
+      <section class="marquee">
+        <slot name="header"></slot>
+        <div class="equalizer"></div>
+        <div class="rave"><theme-text en="★  DIAL-UP DANCE FLOOR  •  56K BPM  ★" tr="★  ÇEVİRMELİ DANS PİSTİ  •  56K BPM  ★"></theme-text></div>
+        <slot name="filters"></slot>
+      </section>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="disco">
+    <main class="club">
+      <header class="booth">
+        <div class="stack"><div class="woofer"></div><div class="woofer"></div></div>
+        <div class="headphones"></div>
+        <div class="stack"><div class="woofer"></div><div class="woofer"></div></div>
+      </header>
+      <section class="marquee">
+        <slot name="header"></slot>
+        <div class="equalizer"></div>
+        <div class="rave"><theme-text en="★  DIAL-UP DANCE FLOOR  •  56K BPM  ★" tr="★  ÇEVİRMELİ DANS PİSTİ  •  56K BPM  ★"></theme-text></div>
+      </section>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="disco">
+    <main class="club">
+      <header class="booth">
+        <div class="stack"><div class="woofer"></div><div class="woofer"></div></div>
+        <div class="headphones"></div>
+        <div class="stack"><div class="woofer"></div><div class="woofer"></div></div>
+      </header>
+      <section class="marquee">
+        <slot name="header"></slot>
+        <div class="equalizer"></div>
+        <div class="rave"><theme-text en="★  DIAL-UP DANCE FLOOR  •  56K BPM  ★" tr="★  ÇEVİRMELİ DANS PİSTİ  •  56K BPM  ★"></theme-text></div>
+      </section>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <div class="track">
+    <header class="meta"><div class="disc"></div><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+    <section class="sleeve"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot><footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer></section>
+  </div>
+</template>

@@ -1,0 +1,221 @@
+<meta name="theme" content="geocities-dragon" title="GeoCities Dragon Keep">
+<script type="application/json" id="options">
+[
+  {"key":"dusk","labels":{"en":"Sunset glow","tr":"Gün batımı"},"default":"#fa794c"},
+  {"key":"mortar","labels":{"en":"Castle mortar","tr":"Kale duvarı harcı"},"default":"#130f25"}
+]
+</script>
+<style>
+:root {
+  --scheme: light;
+  --canvas: #eee0bd;
+  --surface: #fff2cd;
+  --subtle: #efdbac;
+  --ink: #361f28;
+  --muted: #675033;
+  --line: #c39959;
+  --accent: #763052;
+  --on-accent: #ffffff;
+  --accent-surface: var(--subtle);
+  --focus: #205338;
+  --ui-font: Georgia, serif;
+}
+.dragon .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.dragon .mark { display: none; }
+.dragon .search { border: 0; }
+.dragon .search input { width: 100%; font-size: 16px; }
+.dragon .filter-scope { max-width: 100%; }
+.dragon .entries { background: transparent; }
+.dragon .entry { padding: 0; }
+.dragon .meta,.dragon .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.dragon .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.dragon .links .thread-link,.dragon .links .edit { margin: 2px 0; line-height: 26px; }
+.dragon .links .tag { text-decoration: underline; }
+.dragon .older,.dragon .empty,.dragon .secure-slot { background: var(--surface); }
+.dragon .secure-slot,.dragon .comment-thread { margin: 12px auto; }
+.dragon .older { margin: 14px 0; border: 2px solid var(--accent); }
+.dragon {
+  --brick: linear-gradient(90deg,var(--mortar) 3px,transparent 3px) 0 0 / 78px 26px;
+  --joint: linear-gradient(90deg,var(--mortar) 3px,transparent 3px) 39px 0 / 78px 26px;
+  --stone: linear-gradient(var(--mortar) 3px,#413456 3px,#2b253e 12px,#211931) 0 0 / 100% 26px;
+  --block: linear-gradient(transparent 26px,var(--mortar) 26px 29px,#493b61 29px,#29253c 40px,#241a36) 0 0 / 100% 52px;
+  background: var(--joint),var(--block),var(--brick),var(--stone);
+  padding: 18px 20px 52px;
+}
+.citadel { max-width: 60rem; margin: auto; border: 5px ridge #dbad65; background: #171126; box-shadow: 0 0 0 5px #120d1f,0 15px 25px #12081c; }
+.horizon { display: flex; justify-content: space-between; align-items: end; padding: 8px 3% 0; background: linear-gradient(#391879,#a82b86 35%,var(--dusk) 74%,#ffe68a); }
+.wyvern { margin: 0 0 6px; }
+.castle { display: flex; align-items: end; gap: 0; }
+.spire { width: 34px; padding: 46px 0; background: linear-gradient(55deg,#19112e 49%,transparent 50%) 17px 0 / 17px 32px no-repeat,linear-gradient(305deg,#19112e 49%,transparent 50%) 0 0 / 17px 32px no-repeat,linear-gradient(transparent 31px,#19112e 31px); }
+.tower { width: 42px; padding: 27px 0; background: linear-gradient(90deg,#19112e 50%,transparent 50%) 0 0 / 14px 12px repeat-x,linear-gradient(transparent 12px,#19112e 12px); }
+.wall { background: linear-gradient(90deg,#19112e 52%,#ffdd80 52%) 0 0 / 42px 12px repeat-x,#19112e; padding: 12px 0; }
+.crest { padding: 0 24px 12px; background: #19112e; border: double #edc578; border-width: 0 0 5px; }
+.crest .wordmark { color: #ffe798; font-size: clamp(32px,5vw,50px); font-style: italic; line-height: 1; }
+.crest summary,.banner .rss { background: #572141; border: 3px ridge #fdce7f; color: #ffedbb; border-radius: 2px; }
+.crest .wordmark:focus-visible,.crest summary:focus-visible,.banner .rss:focus-visible { outline-color: #fff5b2; }
+.court { display: grid; grid-template-columns: minmax(0,1fr) 15rem; align-items: start; gap: 24px; padding: 0 24px 28px; }
+.banner { grid-column: 2; grid-row: 1; background: linear-gradient(90deg,#541330,#791e3f 47%,#571134); border: 5px double #dcb963; border-width: 0 5px 5px; color: #fff2cd; text-align: center; }
+.motto { color: #ffe59a; font-weight: 700; font-size: 19px; font-style: italic; padding: 20px 4px 10px; }
+.shield { margin: 6px auto 18px; width: 80px; padding: 20px 0 31px; border-radius: 4px 4px 55px 55px; border: 5px ridge #ffcf73; box-shadow: 0 4px 0 #450c28; background: linear-gradient(90deg,#291751 45%,#e6bc6e 45% 55%,#3b245d 55%); }
+.gem { background: linear-gradient(40deg,#005d59 50%,#51ffcc 50%); border: 4px ridge #ffdc7d; margin: auto; border-radius: 50%; width: 32px; padding: 12px 0; }
+.banner .intro { display: block; padding: 10px; border: double #d5a957; border-width: 4px 0 0; }
+.banner .intro p,.banner .filter-scope a { color: #fff2cd; font-size: 16px; margin: 7px 0; }
+.banner .rss { display: inline-block; }
+.banner .search { display: grid; grid-template-columns: minmax(0,1fr); padding-inline: 12px; }
+.banner .search input { background: #fff1c6; color: #34132a; border-radius: 0; border: 3px inset #f6c675; }
+.banner .search button,.dragon .edit { border: 3px outset #f1be70; background: #ffe6a8; color: #571134; border-radius: 2px; font-weight: 700; }
+.ornament { color: #ffdc7d; font-size: 25px; padding: 0 0 12px; }
+.library { grid-row: 1; grid-column: 1; min-width: 0; }
+.library .entry { margin: 19px 0 0; border: 0; background: transparent; }
+.rod { padding: 5px 0; border: solid #ffd678; border-width: 0 12px; border-radius: 5px; background: linear-gradient(#6c3f23,#ffdc8b 28%,#a66935 55%,#4b201a); }
+.scroll { margin: 0 10px; padding: 12px 24px; background: linear-gradient(90deg,#e0b878,#fff2cd 5% 95%,#deb675); }
+.scroll .meta { border: dotted #a4723f; border-width: 0 0 1px; color: #7b2a37; padding: 0 0 4px; }
+.scroll strong { font-size: 20px; font-style: italic; }
+.scroll .meta a { color: var(--muted); }
+.scroll .prose { font-size: 18px; }
+.scroll .prose pre { font-size: 14px; }
+.scroll h2,.scroll h1 { color: #682041; font-size: 26px; }
+.scroll .attachment { border-radius: 0; border: 4px ridge #844c22; }
+.scroll .tag { font-size: 15px; color: #614117; }
+@media (max-width: 790px) {
+  .dragon { padding: 10px; }
+  .court { display: block; padding: 0 10px 16px; }
+  .crest { padding-inline: 12px; }
+  .banner .intro { display: flex; text-align: left; }
+  .motto { padding: 8px; }
+  .shield,.ornament { display: none; }
+  .banner .search { display: flex; }
+  .scroll { padding: 10px 14px; margin: 0 4px; }
+}
+@media (max-width: 465px) {
+  .tower { display: none; }
+  .spire { width: 24px; padding: 30px 0; background: linear-gradient(58deg,#19112e 50%,transparent 50%) 12px 0 / 12px 22px no-repeat,linear-gradient(302deg,#19112e 50%,transparent 50%) 0 0 / 12px 22px no-repeat,linear-gradient(transparent 21px,#19112e 21px); }
+  .horizon { padding-inline: 0; }
+}
+/* Pixel art drawn in horizontal strips. */
+.wyvern {
+  width: 170px; min-width: 170px; padding: 50px 0;
+  --r0: linear-gradient(90deg,transparent 0 95px,#213 0 115px,transparent 0 155px,#213 0 165px,transparent 0) 0 0px / 100% 5px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 85px,#213 0 95px,#f43 0 105px,#213 0 115px,transparent 0 150px,#213 0 155px,#b25 0 160px,#213 0 165px,transparent 0) 0 5px / 100% 5px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 75px,#213 0 85px,#f43 0 95px,#b25 0 100px,#213 0 110px,transparent 0 140px,#213 0 150px,#b25 0 160px,#213 0 165px,transparent 0) 0 10px / 100% 5px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 70px,#213 0 75px,#f43 0 85px,#b25 0 95px,#213 0 100px,transparent 0 135px,#213 0 140px,#b25 0 150px,#428 0 155px,#b25 0 160px,#213 0 165px,transparent 0) 0 15px / 100% 5px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 65px,#213 0 70px,#f43 0 80px,#b25 0 90px,#213 0 100px,transparent 0 125px,#213 0 135px,#b25 0 145px,#428 0 155px,#b25 0 160px,#213 0 165px,transparent 0) 0 20px / 100% 5px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 65px,#213 0 70px,#f43 0 75px,#b25 0 90px,#213 0 100px,transparent 0 120px,#213 0 125px,#b25 0 135px,#428 0 155px,#b25 0 160px,#213 0 165px,transparent 0) 0 25px / 100% 5px no-repeat;
+  --l6: linear-gradient(90deg,transparent 0 30px,#213 0 40px,transparent 0 60px,#213 0 65px,#f43 0 75px,#b25 0 90px,#428 0 95px,#213 0 100px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --p6: linear-gradient(90deg,transparent 0 100px,transparent 0 115px,#213 0 120px,#b25 0 130px,#428 0 135px,#213 0 140px,#428 0 155px,#b25 0 160px,#213 0 165px,transparent 0) 0 30px / 100% 5px no-repeat;
+  --r6: var(--l6),var(--p6);
+  --l7: linear-gradient(90deg,transparent 0 35px,#213 0 50px,transparent 0 55px,#213 0 60px,#f43 0 70px,#b25 0 80px,#428 0 95px,#213 0 100px,transparent 0 110px,transparent 0) 0 35px / 100% 5px no-repeat;
+  --p7: linear-gradient(90deg,transparent 0 110px,#213 0 115px,#b25 0 125px,#428 0 130px,#213 0 135px,transparent 0 140px,#213 0 145px,#428 0 155px,#b25 0 160px,#213 0 165px,transparent 0) 0 35px / 100% 5px no-repeat;
+  --r7: var(--l7),var(--p7);
+  --l8: linear-gradient(90deg,transparent 0 25px,#213 0 40px,#f43 0 45px,#b25 0 50px,#213 0 60px,#f43 0 70px,#b25 0 75px,#428 0 80px,#213 0 90px,#428 0 95px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --p8: linear-gradient(90deg,transparent 0 95px,#213 0 100px,transparent 0 105px,#213 0 110px,#b25 0 120px,#428 0 125px,#213 0 130px,transparent 0 145px,#213 0 155px,#b25 0 160px,#213 0 165px,transparent 0) 0 40px / 100% 5px no-repeat;
+  --r8: var(--l8),var(--p8);
+  --l9: linear-gradient(90deg,transparent 0 25px,#213 0 30px,#f43 0 35px,#b25 0 55px,#213 0 60px,#f43 0 70px,#428 0 75px,#213 0 80px,transparent 0 85px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --p9: linear-gradient(90deg,transparent 0 85px,#213 0 90px,#428 0 95px,#213 0 105px,#b25 0 115px,#428 0 120px,#213 0 125px,transparent 0 155px,#213 0 165px,transparent 0) 0 45px / 100% 5px no-repeat;
+  --r9: var(--l9),var(--p9);
+  --l10: linear-gradient(90deg,transparent 0 15px,#213 0 35px,#ff5 0 40px,#b25 0 55px,#213 0 60px,#b25 0 65px,#428 0 70px,transparent 0) 0 50px / 100% 5px no-repeat;
+  --p10: linear-gradient(90deg,transparent 0 70px,#213 0 75px,transparent 0 85px,#213 0 95px,#b25 0 110px,#428 0 115px,#213 0 120px,transparent 0) 0 50px / 100% 5px no-repeat;
+  --r10: var(--l10),var(--p10);
+  --l11: linear-gradient(90deg,transparent 0 10px,#213 0 15px,#f43 0 35px,#b25 0 55px,#213 0 60px,#428 0 65px,#213 0 70px,transparent 0) 0 55px / 100% 5px no-repeat;
+  --p11: linear-gradient(90deg,transparent 0 70px,transparent 0 80px,#213 0 90px,#f43 0 100px,#b25 0 105px,#428 0 110px,#213 0 115px,transparent 0 160px,#213 0 170px) 0 55px / 100% 5px no-repeat;
+  --r11: var(--l11),var(--p11);
+  --l12: linear-gradient(90deg,transparent 0 15px,#213 0 45px,#b25 0 50px,#428 0 55px,#213 0 65px,transparent 0 75px,#213 0 85px,transparent 0) 0 60px / 100% 5px no-repeat;
+  --p12: linear-gradient(90deg,transparent 0 85px,#f43 0 95px,#b25 0 105px,#428 0 110px,#213 0 115px,transparent 0 155px,#213 0 160px,#f43 0 165px,#213 0 170px) 0 60px / 100% 5px no-repeat;
+  --r12: var(--l12),var(--p12);
+  --l13: linear-gradient(90deg,transparent 0 5px,#ff5 0 15px,transparent 0 35px,#213 0 40px,#f43 0 45px,#b25 0 50px,#428 0 55px,#213 0 75px,transparent 0) 0 65px / 100% 5px no-repeat;
+  --p13: linear-gradient(90deg,transparent 0 75px,#f43 0 80px,#b25 0 100px,#428 0 110px,#213 0 120px,transparent 0 150px,#213 0 155px,#f43 0 160px,#b25 0 165px,#213 0 170px) 0 65px / 100% 5px no-repeat;
+  --r13: var(--l13),var(--p13);
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --l14: linear-gradient(90deg,#f93 0 10px,#ff5 0 25px,transparent 0 30px,#213 0 35px,#f43 0 45px,#428 0 55px,#f43 0 70px,#b25 0 95px,transparent 0) 0 70px / 100% 5px no-repeat;
+  --p14: linear-gradient(90deg,transparent 0 95px,#428 0 105px,#b25 0 110px,#213 0 120px,transparent 0 145px,#213 0 150px,#f43 0 155px,#b25 0 160px,#428 0 165px,#213 0 170px) 0 70px / 100% 5px no-repeat;
+  --r14: var(--l14),var(--p14);
+  --l15: linear-gradient(90deg,transparent 0 5px,#f93 0 15px,transparent 0 25px,#213 0 30px,#f43 0 40px,#b25 0 50px,#428 0 55px,#b25 0 85px,#428 0 110px,transparent 0) 0 75px / 100% 5px no-repeat;
+  --p15: linear-gradient(90deg,transparent 0 110px,#b25 0 120px,#213 0 130px,transparent 0 140px,#213 0 145px,#f43 0 150px,#b25 0 155px,#428 0 160px,#213 0 165px,transparent 0) 0 75px / 100% 5px no-repeat;
+  --r15: var(--l15),var(--p15);
+  --l16: linear-gradient(90deg,transparent 0 25px,#213 0 30px,#b25 0 40px,#428 0 55px,#213 0 60px,#428 0 70px,#b25 0 80px,#428 0 95px,transparent 0) 0 80px / 100% 5px no-repeat;
+  --p16: linear-gradient(90deg,transparent 0 95px,#213 0 100px,#428 0 115px,#b25 0 130px,#213 0 140px,#b25 0 150px,#428 0 155px,#213 0 160px,transparent 0) 0 80px / 100% 5px no-repeat;
+  --r16: var(--l16),var(--p16);
+  --l17: linear-gradient(90deg,transparent 0 25px,#213 0 30px,#428 0 40px,#213 0 55px,transparent 0 60px,#213 0 65px,#428 0 80px,#213 0 95px,transparent 0) 0 85px / 100% 5px no-repeat;
+  --p17: linear-gradient(90deg,transparent 0 95px,transparent 0 100px,#213 0 105px,#428 0 120px,#213 0 125px,#b25 0 145px,#428 0 150px,#213 0 155px,transparent 0) 0 85px / 100% 5px no-repeat;
+  --r17: var(--l17),var(--p17);
+  --l18: linear-gradient(90deg,transparent 0 20px,#213 0 25px,#428 0 35px,#213 0 40px,transparent 0 55px,#213 0 60px,#428 0 65px,#b25 0 70px,#428 0 75px,transparent 0) 0 90px / 100% 5px no-repeat;
+  --p18: linear-gradient(90deg,transparent 0 75px,#213 0 80px,transparent 0 100px,#213 0 105px,#428 0 110px,#b25 0 115px,#213 0 120px,transparent 0 125px,#213 0 150px,transparent 0) 0 90px / 100% 5px no-repeat;
+  --r18: var(--l18),var(--p18);
+  --r19: linear-gradient(90deg,transparent 0 15px,#213 0 35px,transparent 0 50px,#213 0 75px,transparent 0 95px,#213 0 115px,transparent 0) 0 95px / 100% 5px no-repeat;
+  --band1: var(--r14),var(--r15),var(--r16),var(--r17),var(--r18),var(--r19);
+  background: var(--band0),var(--band1);
+}
+</style>
+<template id="feed">
+  <div class="dragon">
+    <main class="citadel">
+      <header class="horizon">
+        <div class="castle"><div class="spire"></div><div class="tower"></div><div class="spire"></div></div>
+        <div class="wyvern"></div>
+        <div class="castle"><div class="spire"></div><div class="tower"></div><div class="spire"></div></div>
+      </header>
+      <div class="wall"></div>
+      <div class="crest"><slot name="header"></slot></div>
+      <div class="court">
+        <aside class="banner">
+          <div class="motto"><theme-text en="✦ Here Be Dragons ✦" tr="✦ Ejderha Diyarı ✦"></theme-text></div>
+          <div class="shield"><div class="gem"></div></div>
+          <slot name="filters"></slot>
+          <div class="ornament"><theme-text en="❧ ✧ ❧" tr="❧ ✧ ❧"></theme-text></div>
+        </aside>
+        <section class="library"><slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot></section>
+      </div>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="dragon">
+    <main class="citadel">
+      <header class="horizon">
+        <div class="castle"><div class="spire"></div><div class="tower"></div><div class="spire"></div></div>
+        <div class="wyvern"></div>
+        <div class="castle"><div class="spire"></div><div class="tower"></div><div class="spire"></div></div>
+      </header>
+      <div class="wall"></div>
+      <div class="crest"><slot name="header"></slot></div>
+      <div class="court">
+        <aside class="banner">
+          <div class="motto"><theme-text en="✦ Here Be Dragons ✦" tr="✦ Ejderha Diyarı ✦"></theme-text></div>
+          <div class="shield"><div class="gem"></div></div>
+          <div class="ornament"><theme-text en="❧ ✧ ❧" tr="❧ ✧ ❧"></theme-text></div>
+        </aside>
+        <section class="library"><slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot></section>
+      </div>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="dragon">
+    <main class="citadel">
+      <header class="horizon">
+        <div class="castle"><div class="spire"></div><div class="tower"></div><div class="spire"></div></div>
+        <div class="wyvern"></div>
+        <div class="castle"><div class="spire"></div><div class="tower"></div><div class="spire"></div></div>
+      </header>
+      <div class="wall"></div>
+      <div class="crest"><slot name="header"></slot></div>
+      <div class="court">
+        <aside class="banner">
+          <div class="motto"><theme-text en="✦ Here Be Dragons ✦" tr="✦ Ejderha Diyarı ✦"></theme-text></div>
+          <div class="shield"><div class="gem"></div></div>
+          <div class="ornament"><theme-text en="❧ ✧ ❧" tr="❧ ✧ ❧"></theme-text></div>
+        </aside>
+        <section class="library"><slot name="login"></slot></section>
+      </div>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <div class="rod"></div>
+  <div class="scroll">
+    <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </div>
+  <div class="rod"></div>
+</template>

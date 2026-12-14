@@ -299,7 +299,7 @@ test("theme validation rejects inaccessible files before changing the active the
       .getByRole("button", { name: "Appearance", exact: true })
       .click();
     const original = (await api("get_settings")).theme;
-    const source = (await readFile("themes/starter.html", "utf8")).replace(
+    const source = (await readFile("themes/starter/index.html", "utf8")).replace(
       'content="starter"',
       'content="candidate"',
     );
@@ -356,7 +356,7 @@ test("optional theme controls edit advanced queries without JavaScript", async (
   try {
     await api("publish_theme", {
       settings: { ...settings, theme: "custom-search" },
-      source: (await readFile("themes/starter.html", "utf8"))
+      source: (await readFile("themes/starter/index.html", "utf8"))
         .replace('content="starter"', 'content="custom-search"')
         .replace(
           /<template id="feed">[\s\S]*?<\/template>/,
@@ -464,15 +464,9 @@ test("login remains usable after an interrupted request and keeps secrets out of
   await submit.click();
   await expect(page.locator("#composer textarea")).toBeVisible();
 });
-test("manual pagination keeps the cursor link, session preference and keyboard focus", async ({
-  page,
-}) => {
-  await page.goto(baseURL + "/?lang=en");
-  await page.locator(".page-mode").click();
-  await page.reload();
-  await expect(page.locator(".page-mode")).toHaveText(
-    "Load older posts automatically",
-  );
+test("manual pagination is the default and preserves keyboard focus", async ({ page }) => {
+  await page.goto(baseURL + "/?lang=en&autoLoadPosts=true");
+  await expect(page.locator(".page-mode")).toHaveCount(0);
   const next = page.locator("[data-feed-next]");
   await next.focus();
   await page.waitForLoadState("networkidle");
@@ -480,6 +474,40 @@ test("manual pagination keeps the cursor link, session preference and keyboard f
   await page.keyboard.press("Enter");
   await expect(page.locator("article")).toHaveCount(23);
   await expect(page.locator("article").nth(20)).toBeFocused();
+});
+test("only the owner controls automatic loading for every reader", async ({ page }) => {
+  const site = await api("get_settings");
+  expect(site.autoLoadPosts).toBe(false);
+  const denied = await page.request.post(baseURL + "/api/v1/save_settings", {
+    data: { ...site, autoLoadPosts: true },
+    headers: { "X-Th0ughts-Request": "1" },
+  });
+  expect(denied.status()).toBe(403);
+  const panel = await owner.newPage();
+  try {
+    await panel.goto("/?lang=en");
+    await panel.locator(".settings-launch button").click();
+    await panel.getByRole("button", { name: "Appearance", exact: true }).click();
+    const mode = panel.getByLabel("Loading more posts and search results");
+    await expect(mode).toHaveValue("manual");
+    await page.addInitScript(() => sessionStorage.setItem("manual-pages", "1"));
+    for (const value of ["auto", "manual"]) {
+      await mode.selectOption(value);
+      await panel.locator("#settings").getByRole("button", { name: "Save", exact: true }).click();
+      await expect(panel.locator("#settings .notice")).toHaveText("Saved.");
+      await expect(mode).toHaveValue(value);
+      expect((await api("get_settings")).autoLoadPosts).toBe(value === "auto");
+      await page.goto(baseURL + "/?lang=en");
+      await expect(page.locator(".page-mode")).toHaveCount(0);
+      await expect(page.getByLabel("Loading more posts and search results")).toHaveCount(0);
+      await page.locator("article").nth(19).scrollIntoViewIfNeeded();
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("article")).toHaveCount(value === "auto" ? 23 : 20);
+    }
+  } finally {
+    await panel.close();
+    await api("save_settings", site);
+  }
 });
 test("photo tags and populated Lagoon pass the focused accessibility checks", async ({
   browser,

@@ -2,11 +2,11 @@ import React from "react";
 import { BenchmarkLink, Layout } from "./Layout.jsx";
 import { text } from "./content.js";
 
-export function Documents({ lang, prefix, route, documents, article, html }) {
+export function Documents({ lang, prefix, release, route, documents, article, html }) {
   const t = text[lang];
   const index = prefix + (lang === "tr" ? "tr/" : "") + "docs/";
   return (
-    <Layout {...{ lang, prefix, route }}>
+    <Layout {...{ lang, prefix, route, release }}>
       {article ? (
         <>
           <a href={index}>← {t.documents}</a>

@@ -1,0 +1,307 @@
+<meta name="theme" content="geocities-mansion" title="GeoCities Mansion Outbreak">
+<script type="application/json" id="options">
+[
+  {"key":"serum","labels":{"en":"Serum color","tr":"Serum rengi"},"default":"#98ff32"},
+  {"key":"luna","labels":{"en":"Blood moon","tr":"Kanlı ay"},"default":"#ff623a"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #0d090b;
+  --surface: #181518;
+  --subtle: #282326;
+  --ink: #fff2db;
+  --muted: #c8bcb3;
+  --line: #795c57;
+  --accent: #bcfda6;
+  --on-accent: #101609;
+  --accent-surface: var(--subtle);
+  --focus: #ffdc63;
+  --ui-font: Georgia,serif;
+}
+.mansion .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.mansion .mark { display: none; }
+.mansion .search { border: 0; }
+.mansion .search input { width: 100%; font-size: 16px; }
+.mansion .filter-scope { max-width: 100%; }
+.mansion .entries { background: transparent; }
+.mansion .entry { padding: 0; }
+.mansion .meta,.mansion .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.mansion .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.mansion .links .thread-link,.mansion .links .edit { margin: 2px 0; line-height: 26px; }
+.mansion .links .tag { text-decoration: underline; }
+.mansion .older,.mansion .empty,.mansion .secure-slot { background: var(--surface); }
+.mansion .secure-slot,.mansion .comment-thread { margin: 12px auto; }
+.mansion .older { margin: 14px 0; border: 2px solid var(--accent); }
+.mansion { padding: 24px 18px 48px; }
+.mansion .deck { max-width: 50rem; margin: auto; }
+.mansion .station { background: var(--surface); }
+.mansion .entry { margin: 16px 0 0; }
+.mansion .board { padding: 10px 18px 12px; }
+.mansion .prose pre { font-size: 14px; }
+.mansion .meta strong { font-size: 18px; }
+.mansion .tag { font-weight: 700; }
+.mansion .board h2,.mansion .board h1 { font-size: 25px; }
+.mansion .motion-art { display: flex; align-items: center; justify-content: center; }
+.mansion .tune { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px; padding: 7px 10px; text-align: center; font-weight: 700; font-size: 14px; }
+.mansion .search button,.mansion .rss,.mansion summary,.mansion .edit { font-family: Verdana,sans-serif; font-size: 14px; font-weight: 700; background: var(--accent); color: var(--on-accent); }
+.mansion {
+  --panels: linear-gradient(90deg,#0a0709 2px,transparent 2px 28px,#30191e 28px 30px,transparent 30px) 0 0 / 32px 100%;
+  --grain: linear-gradient(#240e1666 50%,transparent 50%) 0 0 / 100% 4px;
+  --tape: linear-gradient(125deg,#171213 25%,#e4b44b 25% 50%,#171213 50% 75%,#e4b44b 75%) 0 0 / 32px 12px;
+  background: var(--panels),var(--grain),linear-gradient(#300e14,#0c090b 720px);
+}
+.mansion .station { border: 4px ridge #a48169; box-shadow: 0 6px 0 #070506; }
+.mansion .motion-art {
+  --dust: linear-gradient(45deg,#ffe8b2 2px,transparent 2px) 0 0 / 61px 49px;
+  background: var(--dust),var(--grain),linear-gradient(#0c0915,#510b26 33%,#e14327 79%,#0d080e 79%);
+  justify-content: space-evenly;
+  padding: 10px 0;
+}
+.lab,.belfry,.crypt,.burial { display: grid; align-items: center; }
+.lab > div,.belfry > div,.crypt > div,.burial > div { grid-column: 1; grid-row: 1; margin: auto; }
+.belfry .turret { margin: 52px 0 0; }
+.belfry .swoop { margin: 0 auto 80px; }
+.crypt .bloodmoon { width: 144px; padding: 72px 0; border-radius: 50%; background: var(--grain),linear-gradient(#fff5be,var(--luna) 72%); box-shadow: 0 0 28px var(--luna); }
+.crypt .burial { margin: 25px auto 0; }
+.burial .hatch { margin: 0 auto 40px; padding: 8px 6px 0; }
+.burial .coffin { margin: 80px auto 0; }
+.lab .vial { margin: 74px auto 0; }
+.lab .suds { width: 12px; padding: 4px 0; border: 2px solid var(--serum); border-radius: 50%; box-shadow: 12px 14px 0 #e7ffa790; margin: 0 auto 35px; }
+.mansion .tune { color: #ffdb80; background: var(--tape) repeat-x,#100d0e; padding: 19px 8px 8px; font-family: monospace; border: solid #713f38; border-width: 0 0 1px; }
+.mansion .mast { padding: 10px 18px; background: linear-gradient(95deg,#360c10,#140f12); }
+.mansion .wordmark { font-size: clamp(34px,6vw,54px); color: #ffdfbc; font-weight: 700; text-transform: uppercase; letter-spacing: -0.05em; line-height: 1; }
+.mansion .intro p,.mansion .meta,.mansion .links { font-family: Courier New,monospace; }
+.mansion .search input { background: #09090a; border: 2px inset #906f65; border-radius: 0; }
+.mansion .search button,.mansion .rss,.mansion .edit { border: 3px outset #d7c7aa; background: #ebd7ab; border-radius: 0; }
+.mansion .entry { border: 3px ridge #735952; border-radius: 0; box-shadow: 0 4px 0 #080508; }
+.mansion .meta { color: #ffa390; padding: 7px 16px; background: var(--grain),#0a0a0c; border: solid #543937; border-width: 0 0 1px; }
+.mansion .meta strong { color: #c4ffbe; }
+.mansion .board h2,.mansion .board h1 { color: #ffcf9f; }
+.mansion .links { padding: 9px 0 0; border: dashed #856664; border-width: 1px 0 0; }
+.mansion .attachment { border-radius: 0; border: 4px ridge #896759; }
+@media (max-width: 560px) {
+  .belfry .turret { display: none; }
+  .belfry { width: 12px; justify-content: center; }
+  .crypt .bloodmoon { width: 126px; padding: 63px 0; }
+  .mansion .mast { padding: 6px 10px; }
+  .mansion .meta { padding: 6px 10px; }
+}
+@media (max-width: 620px) {
+  .mansion { padding: 12px 10px 28px; }
+  .mansion .wordmark { font-size: 26px; }
+  .mansion .board { padding-inline: 12px; }
+  .mansion .intro { padding: 10px 12px 4px; }
+  .mansion .search { padding: 6px 12px 12px; }
+  .mansion .search button { padding-inline: 10px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.ghoul {
+  width: 88px; min-width: 88px; padding: 42px 0;
+  --r0: linear-gradient(90deg,transparent 0 32px,#100 0 60px,transparent 0 88px) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 24px,#100 0 32px,#f75 0 40px,#402 0 44px,#f75 0 56px,#402 0 60px,#100 0 68px,transparent 0 88px) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 20px,#100 0 24px,#f75 0 32px,#402 0 36px,#f75 0 40px,#402 0 44px,#f75 0 48px,#402 0 52px,#f75 0 64px,#402 0 68px,#100 0 72px,transparent 0 88px) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 16px,#100 0 20px,#9d6 0 64px,#100 0 72px,transparent 0 88px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 12px,#100 0 16px,#593 0 20px,#9d6 0 24px,#de9 0 48px,#9d6 0 68px,#593 0 72px,#100 0 76px,transparent 0 88px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 12px,#100 0 16px,#593 0 20px,#9d6 0 28px,#100 0 44px,#9d6 0 56px,#100 0 68px,#9d6 0 72px,#100 0 76px,transparent 0 88px) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 12px,#100 0 16px,#593 0 20px,#9d6 0 24px,#100 0 28px,#ffd 0 44px,#100 0 48px,#9d6 0 52px,#100 0 56px,#ffd 0 64px,#100 0 68px,#9d6 0 72px,#100 0 76px,transparent 0 88px) 0 24px / 100% 4px no-repeat;
+  --l7: linear-gradient(90deg,transparent 0 8px,#100 0 16px,#593 0 20px,#9d6 0 24px,#100 0 28px,#ffd 0 36px,#f32 0 40px,#ffd 0 44px,transparent 0) 0 28px / 100% 4px no-repeat;
+  --p7: linear-gradient(90deg,transparent 0 44px,#100 0 48px,#9d6 0 52px,#100 0 56px,#ffd 0 60px,#f32 0 64px,#100 0 68px,#9d6 0 72px,#100 0 80px,transparent 0 88px) 0 28px / 100% 4px no-repeat;
+  --r7: var(--l7),var(--p7);
+  --r8: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#593 0 12px,#9d6 0 16px,#593 0 20px,#9d6 0 28px,#100 0 44px,#9d6 0 56px,#100 0 64px,#9d6 0 72px,#593 0 76px,#9d6 0 80px,#100 0 84px,transparent 0 88px) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,transparent 0 8px,#100 0 16px,#593 0 20px,#9d6 0 40px,#593 0 44px,#100 0 48px,#593 0 52px,#100 0 56px,#9d6 0 68px,#593 0 72px,#100 0 80px,transparent 0 88px) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 16px,#100 0 20px,#593 0 24px,#9d6 0 32px,#100 0 64px,#9d6 0 68px,#593 0 72px,#100 0 76px,transparent 0 88px) 0 40px / 100% 4px no-repeat;
+  --l11: linear-gradient(90deg,transparent 0 16px,#100 0 20px,#593 0 24px,#9d6 0 32px,#100 0 36px,#ffd 0 40px,#100 0 44px,transparent 0) 0 44px / 100% 4px no-repeat;
+  --p11: linear-gradient(90deg,transparent 0 44px,#ffd 0 48px,#100 0 52px,#ffd 0 56px,#100 0 64px,#9d6 0 68px,#593 0 72px,#100 0 76px,transparent 0 88px) 0 44px / 100% 4px no-repeat;
+  --r11: var(--l11),var(--p11);
+  --r12: linear-gradient(90deg,transparent 0 20px,#100 0 24px,#593 0 28px,#9d6 0 32px,#100 0 52px,#f32 0 56px,#100 0 60px,#9d6 0 64px,#593 0 68px,#100 0 72px,transparent 0 88px) 0 48px / 100% 4px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 20px,#100 0 28px,#593 0 32px,#9d6 0 40px,#593 0 52px,#f32 0 56px,#9d6 0 60px,#593 0 64px,#100 0 72px,transparent 0 88px) 0 52px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,transparent 0 12px,#100 0 20px,#468 0 24px,#223 0 28px,#100 0 32px,#593 0 36px,#9d6 0 60px,#100 0 64px,#223 0 68px,#468 0 72px,#100 0 80px,transparent 0 88px) 0 56px / 100% 4px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 8px,#100 0 12px,#468 0 20px,#223 0 28px,#ffd 0 32px,#100 0 60px,#ffd 0 64px,#223 0 72px,#468 0 80px,#100 0 84px,transparent 0 88px) 0 60px / 100% 4px no-repeat;
+  --r16: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#468 0 20px,#223 0 28px,#ffd 0 40px,#100 0 44px,#f32 0 48px,#100 0 52px,#ffd 0 64px,#223 0 72px,#468 0 84px,#100 0 88px) 0 64px / 100% 4px no-repeat;
+  --l17: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#468 0 12px,#223 0 16px,#468 0 20px,#223 0 32px,#ffd 0 36px,#100 0 40px,transparent 0) 0 68px / 100% 4px no-repeat;
+  --p17: linear-gradient(90deg,transparent 0 40px,#f32 0 52px,#100 0 56px,#ffd 0 60px,#223 0 72px,#468 0 76px,#223 0 80px,#468 0 84px,#100 0 88px) 0 68px / 100% 4px no-repeat;
+  --r17: var(--l17),var(--p17);
+  --r18: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#223 0 16px,#468 0 20px,#223 0 36px,#100 0 40px,#f32 0 52px,#100 0 56px,#223 0 72px,#468 0 76px,#223 0 84px,#100 0 88px) 0 72px / 100% 4px no-repeat;
+  --r19: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#9d6 0 20px,#100 0 24px,#223 0 36px,#100 0 40px,#f32 0 52px,#100 0 56px,#223 0 68px,#100 0 72px,#9d6 0 84px,#100 0 88px) 0 76px / 100% 4px no-repeat;
+  --l20: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#9d6 0 12px,#de9 0 16px,#9d6 0 24px,#100 0 28px,#223 0 36px,#100 0 40px,transparent 0) 0 80px / 100% 4px no-repeat;
+  --p20: linear-gradient(90deg,transparent 0 40px,#f32 0 52px,#100 0 56px,#223 0 64px,#100 0 68px,#9d6 0 76px,#de9 0 80px,#9d6 0 84px,#100 0 88px) 0 80px / 100% 4px no-repeat;
+  --r20: var(--l20),var(--p20);
+  --band1: var(--r14),var(--r15),var(--r16),var(--r17),var(--r18),var(--r19),var(--r20);
+  background: var(--band0),var(--band1);
+}
+.coffin {
+  width: 104px; min-width: 104px; padding: 24px 0;
+  --r0: linear-gradient(90deg,transparent 0 8px,#100 0 96px,transparent 0 104px) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 4px,#100 0 12px,#fba 0 16px,#ae8 0 36px,#fba 0 68px,#ae8 0 88px,#fba 0 92px,#100 0 100px,transparent 0 104px) 0 4px / 100% 4px no-repeat;
+  --l2: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#953 0 12px,#100 0 16px,#ae8 0 20px,#582 0 24px,#ae8 0 28px,#582 0 32px,#ae8 0 36px,#100 0 40px,transparent 0) 0 8px / 100% 4px no-repeat;
+  --p2: linear-gradient(90deg,transparent 0 40px,#953 0 64px,#100 0 68px,#ae8 0 72px,#582 0 76px,#ae8 0 80px,#582 0 84px,#ae8 0 88px,#100 0 92px,#953 0 96px,#100 0 100px,transparent 0 104px) 0 8px / 100% 4px no-repeat;
+  --r2: var(--l2),var(--p2);
+  --l3: linear-gradient(90deg,transparent 0 4px,#100 0 8px,#953 0 12px,#100 0 16px,#582 0 20px,#100 0 24px,#582 0 28px,#100 0 32px,#582 0 36px,#100 0 40px,transparent 0) 0 12px / 100% 4px no-repeat;
+  --p3: linear-gradient(90deg,transparent 0 40px,#953 0 64px,#100 0 68px,#582 0 72px,#100 0 76px,#582 0 80px,#100 0 84px,#582 0 88px,#100 0 92px,#953 0 96px,#100 0 100px,transparent 0 104px) 0 12px / 100% 4px no-repeat;
+  --r3: var(--l3),var(--p3);
+  --r4: linear-gradient(90deg,transparent 0 8px,#100 0 12px,#512 0 48px,#fd7 0 56px,#512 0 92px,#100 0 96px,transparent 0 104px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 8px,#100 0 12px,#953 0 16px,#100 0 44px,#fd7 0 60px,#100 0 88px,#953 0 92px,#100 0 96px,transparent 0 104px) 0 20px / 100% 4px no-repeat;
+  --l6: linear-gradient(90deg,transparent 0 8px,#100 0 12px,#953 0 16px,#100 0 20px,#512 0 24px,#953 0 32px,#512 0 48px,transparent 0) 0 24px / 100% 4px no-repeat;
+  --p6: linear-gradient(90deg,transparent 0 48px,#fd7 0 60px,#512 0 72px,#953 0 80px,#512 0 84px,#100 0 88px,#953 0 92px,#100 0 96px,transparent 0 104px) 0 24px / 100% 4px no-repeat;
+  --r6: var(--l6),var(--p6);
+  --r7: linear-gradient(90deg,transparent 0 12px,#100 0 16px,#953 0 20px,#100 0 24px,#512 0 36px,#fd7 0 68px,#512 0 80px,#100 0 84px,#953 0 88px,#100 0 92px,transparent 0 104px) 0 28px / 100% 4px no-repeat;
+  --l8: linear-gradient(90deg,transparent 0 12px,#100 0 16px,#953 0 20px,#100 0 24px,#512 0 28px,#953 0 36px,#512 0 48px,transparent 0) 0 32px / 100% 4px no-repeat;
+  --p8: linear-gradient(90deg,transparent 0 48px,#fd7 0 60px,#512 0 72px,#953 0 76px,#512 0 80px,#100 0 84px,#953 0 88px,#100 0 92px,transparent 0 104px) 0 32px / 100% 4px no-repeat;
+  --r8: var(--l8),var(--p8);
+  --r9: linear-gradient(90deg,transparent 0 12px,#100 0 16px,#953 0 20px,#100 0 48px,#fd7 0 56px,#100 0 84px,#953 0 88px,#100 0 92px,transparent 0 104px) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 12px,#100 0 16px,#fba 0 88px,#100 0 92px,transparent 0 104px) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 16px,#100 0 88px,transparent 0 104px) 0 44px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11);
+  background: var(--band0);
+}
+.bat {
+  width: 69px; min-width: 69px; padding: 13.5px 0;
+  --r0: linear-gradient(90deg,transparent 0 6px,#110918 0 15px,transparent 0 54px,#110918 0 63px,transparent 0 69px) 0 0px / 100% 3px no-repeat;
+  --l1: linear-gradient(90deg,transparent 0 3px,#110918 0 6px,#635 0 15px,#110918 0 21px,transparent 0 24px,#110918 0 27px,transparent 0) 0 3px / 100% 3px no-repeat;
+  --p1: linear-gradient(90deg,transparent 0 27px,transparent 0 42px,#110918 0 45px,transparent 0 48px,#110918 0 54px,#635 0 63px,#110918 0 66px,transparent 0 69px) 0 3px / 100% 3px no-repeat;
+  --r1: var(--l1),var(--p1);
+  --r2: linear-gradient(90deg,#110918 0 12px,#635 0 21px,#110918 0 30px,transparent 0 39px,#110918 0 48px,#635 0 57px,#110918 0 69px) 0 6px / 100% 3px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 9px,#110918 0 15px,#635 0 21px,#110918 0 48px,#635 0 54px,#110918 0 60px,transparent 0 69px) 0 9px / 100% 3px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 12px,#110918 0 18px,#635 0 21px,#110918 0 24px,#f73 0 27px,#110918 0 36px,#f73 0 39px,#110918 0 48px,#635 0 51px,#110918 0 57px,transparent 0 69px) 0 12px / 100% 3px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 12px,#110918 0 18px,#635 0 21px,#110918 0 48px,#635 0 51px,#110918 0 57px,transparent 0 69px) 0 15px / 100% 3px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 12px,#110918 0 15px,transparent 0 18px,#110918 0 27px,#fff 0 30px,#110918 0 33px,#fff 0 36px,#110918 0 51px,transparent 0 54px,#110918 0 57px,transparent 0 69px) 0 18px / 100% 3px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 21px,#110918 0 24px,transparent 0 27px,#110918 0 42px,transparent 0 45px,#110918 0 48px,transparent 0 69px) 0 21px / 100% 3px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 30px,#110918 0 33px,transparent 0 36px,#110918 0 39px,transparent 0 69px) 0 24px / 100% 3px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8);
+  background: var(--band0);
+}
+.turret {
+  width: 108px; min-width: 108px; padding: 44px 0;
+  --r0: linear-gradient(90deg,transparent 0 52px,#100913 0 56px,transparent 0 108px) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 52px,#100913 0 56px,transparent 0 108px) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 48px,#100913 0 60px,transparent 0 108px) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 20px,#100913 0 24px,transparent 0 44px,#100913 0 52px,#512 0 56px,#100913 0 64px,transparent 0 84px,#100913 0 88px,transparent 0 108px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 20px,#100913 0 24px,transparent 0 40px,#100913 0 52px,#512 0 56px,#100913 0 68px,transparent 0 84px,#100913 0 88px,transparent 0 108px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 16px,#100913 0 28px,transparent 0 36px,#100913 0 72px,transparent 0 80px,#100913 0 92px,transparent 0 108px) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 12px,#100913 0 32px,transparent 0 40px,#100913 0 48px,#fb4 0 52px,transparent 0 56px,#fb4 0 60px,#100913 0 68px,transparent 0 76px,#100913 0 96px,transparent 0 108px) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 8px,#100913 0 36px,transparent 0 40px,#100913 0 68px,transparent 0 72px,#100913 0 100px,transparent 0 108px) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 12px,#100913 0 20px,#fb4 0 24px,#100913 0 32px,transparent 0 36px,#100913 0 72px,transparent 0 76px,#100913 0 84px,#fb4 0 88px,#100913 0 96px,transparent 0 108px) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,transparent 0 12px,#100913 0 40px,#512 0 64px,#100913 0 96px,transparent 0 108px) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 12px,#100913 0 96px,transparent 0 108px) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 8px,#100913 0 20px,#fb4 0 28px,#100913 0 44px,#fb4 0 48px,#100913 0 60px,#fb4 0 64px,#100913 0 80px,#fb4 0 88px,#100913 0 100px,transparent 0 108px) 0 44px / 100% 4px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 8px,#100913 0 20px,#fb4 0 28px,#100913 0 44px,#fb4 0 48px,#100913 0 60px,#fb4 0 64px,#100913 0 80px,#fb4 0 88px,#100913 0 100px,transparent 0 108px) 0 48px / 100% 4px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 4px,#100913 0 104px,transparent 0 108px) 0 52px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,transparent 0 4px,#100913 0 20px,#d43 0 28px,#100913 0 40px,#512 0 68px,#100913 0 80px,#d43 0 88px,#100913 0 104px,transparent 0 108px) 0 56px / 100% 4px no-repeat;
+  --r15: linear-gradient(90deg,#100913 0 108px) 0 60px / 100% 4px no-repeat;
+  --r16: linear-gradient(90deg,#100913 0 20px,#fb4 0 24px,#100913 0 44px,#fb4 0 48px,#100913 0 60px,#fb4 0 64px,#100913 0 84px,#fb4 0 88px,#100913 0 108px) 0 64px / 100% 4px no-repeat;
+  --r17: linear-gradient(90deg,#100913 0 20px,#fb4 0 24px,#100913 0 36px,#512 0 40px,#100913 0 68px,#512 0 72px,#100913 0 84px,#fb4 0 88px,#100913 0 108px) 0 68px / 100% 4px no-repeat;
+  --r18: linear-gradient(90deg,#100913 0 36px,#512 0 40px,#100913 0 68px,#512 0 72px,#100913 0 108px) 0 72px / 100% 4px no-repeat;
+  --r19: linear-gradient(90deg,#100913 0 108px) 0 76px / 100% 4px no-repeat;
+  --r20: linear-gradient(90deg,#100913 0 108px) 0 80px / 100% 4px no-repeat;
+  --r21: linear-gradient(90deg,#100913 0 108px) 0 84px / 100% 4px no-repeat;
+  --band1: var(--r14),var(--r15),var(--r16),var(--r17),var(--r18),var(--r19),var(--r20),var(--r21);
+  background: var(--band0),var(--band1);
+}
+.vial {
+  width: 64px; min-width: 64px; padding: 32px 0;
+  --r0: linear-gradient(90deg,transparent 0 16px,#102 0 48px,transparent 0 64px) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 16px,#102 0 20px,#dff 0 36px,#689 0 44px,#102 0 48px,transparent 0 64px) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 16px,#102 0 24px,#689 0 28px,#dff 0 36px,#689 0 40px,#102 0 48px,transparent 0 64px) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 20px,#102 0 24px,#dff 0 28px,transparent 0 36px,#689 0 40px,#102 0 44px,transparent 0 64px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 20px,#102 0 24px,#dff 0 28px,transparent 0 36px,#689 0 40px,#102 0 44px,transparent 0 64px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 20px,#102 0 24px,#dff 0 28px,transparent 0 32px,var(--serum) 0 36px,#689 0 40px,#102 0 44px,transparent 0 64px) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 16px,#102 0 20px,#dff 0 24px,transparent 0 36px,#392 0 40px,#689 0 44px,#102 0 48px,transparent 0 64px) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 12px,#102 0 16px,#dff 0 20px,transparent 0 28px,var(--serum) 0 40px,#392 0 44px,#689 0 48px,#102 0 52px,transparent 0 64px) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 8px,#102 0 12px,#dff 0 20px,var(--serum) 0 28px,#392 0 32px,var(--serum) 0 40px,#392 0 48px,#689 0 52px,#102 0 56px,transparent 0 64px) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,transparent 0 4px,#102 0 8px,#dff 0 16px,var(--serum) 0 44px,#392 0 52px,#689 0 56px,#102 0 60px,transparent 0 64px) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 4px,#102 0 8px,#dff 0 12px,var(--serum) 0 24px,#ffc 0 28px,var(--serum) 0 44px,#392 0 52px,#689 0 56px,#102 0 60px,transparent 0 64px) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,#102 0 4px,#dff 0 8px,var(--serum) 0 16px,#392 0 20px,var(--serum) 0 40px,#ffc 0 44px,var(--serum) 0 48px,#392 0 56px,#689 0 60px,#102 0 64px) 0 44px / 100% 4px no-repeat;
+  --r12: linear-gradient(90deg,#102 0 4px,#dff 0 8px,var(--serum) 0 32px,#392 0 36px,var(--serum) 0 48px,#392 0 56px,#689 0 60px,#102 0 64px) 0 48px / 100% 4px no-repeat;
+  --r13: linear-gradient(90deg,#102 0 4px,#dff 0 8px,var(--serum) 0 48px,#392 0 56px,#689 0 60px,#102 0 64px) 0 52px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13);
+  --r14: linear-gradient(90deg,transparent 0 4px,#102 0 8px,#392 0 52px,#689 0 56px,#102 0 60px,transparent 0 64px) 0 56px / 100% 4px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 8px,#102 0 56px,transparent 0 64px) 0 60px / 100% 4px no-repeat;
+  --band1: var(--r14),var(--r15);
+  background: var(--band0),var(--band1);
+}
+.pulse {
+  width: 50px; min-width: 50px; padding: 8px 0;
+  --r0: linear-gradient(90deg,transparent 0 18px,#9f8 0 20px,transparent 0 50px) 0 0px / 100% 2px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 18px,#9f8 0 20px,transparent 0 50px) 0 2px / 100% 2px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 16px,#9f8 0 18px,transparent 0 20px,#9f8 0 22px,transparent 0 50px) 0 4px / 100% 2px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 16px,#9f8 0 18px,transparent 0 20px,#9f8 0 22px,transparent 0 32px,#9f8 0 34px,transparent 0 50px) 0 6px / 100% 2px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 8px,#9f8 0 10px,transparent 0 14px,#9f8 0 16px,transparent 0 22px,#9f8 0 24px,transparent 0 30px,#9f8 0 32px,transparent 0 34px,#9f8 0 36px,transparent 0 50px) 0 8px / 100% 2px no-repeat;
+  --r5: linear-gradient(90deg,#9f8 0 8px,transparent 0 10px,#9f8 0 12px,transparent 0 14px,#9f8 0 16px,transparent 0 22px,#9f8 0 24px,transparent 0 28px,#9f8 0 30px,transparent 0 36px,#9f8 0 50px) 0 10px / 100% 2px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 12px,#9f8 0 14px,transparent 0 24px,#9f8 0 26px,transparent 0 28px,#9f8 0 30px,transparent 0 50px) 0 12px / 100% 2px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 26px,#9f8 0 28px,transparent 0 50px) 0 14px / 100% 2px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7);
+  background: var(--band0);
+}
+</style>
+<template id="feed">
+  <div class="mansion">
+    <main class="deck">
+      <header class="station">
+        <div class="motion-art">
+          <div class="lab"><div class="suds"></div><div class="suds later"></div><div class="vial"></div></div>
+          <div class="belfry"><div class="turret"></div><div class="swoop"><div class="bat"></div></div></div>
+          <div class="crypt">
+            <div class="bloodmoon"></div>
+            <div class="burial"><div class="hatch"><div class="ghoul"></div></div><div class="coffin"></div></div>
+          </div>
+          <div class="belfry"><div class="turret"></div><div class="swoop later"><div class="bat late"></div></div></div>
+          <div class="lab"><div class="suds late"></div><div class="suds opposite"></div><div class="vial later"></div></div>
+        </div>
+        <div class="tune"><div><theme-text en="☣ SAVE ROOM • THE TYPEWRITER BIT ME" tr="☣ KAYIT ODASI • DAKTİLO BENİ ISIRDI"></theme-text></div><slot name="motion"></slot></div>
+        <slot name="header"></slot>
+        <slot name="filters"></slot>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="mansion">
+    <main class="deck">
+      <header class="station">
+        <div class="motion-art">
+          <div class="lab"><div class="suds"></div><div class="suds later"></div><div class="vial"></div></div>
+          <div class="belfry"><div class="turret"></div><div class="swoop"><div class="bat"></div></div></div>
+          <div class="crypt">
+            <div class="bloodmoon"></div>
+            <div class="burial"><div class="hatch"><div class="ghoul"></div></div><div class="coffin"></div></div>
+          </div>
+          <div class="belfry"><div class="turret"></div><div class="swoop later"><div class="bat late"></div></div></div>
+          <div class="lab"><div class="suds late"></div><div class="suds opposite"></div><div class="vial later"></div></div>
+        </div>
+        <div class="tune"><div><theme-text en="☣ SAVE ROOM • THE TYPEWRITER BIT ME" tr="☣ KAYIT ODASI • DAKTİLO BENİ ISIRDI"></theme-text></div><slot name="motion"></slot></div>
+        <slot name="header"></slot>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="mansion">
+    <main class="deck">
+      <header class="station">
+        <div class="motion-art">
+          <div class="lab"><div class="suds"></div><div class="suds later"></div><div class="vial"></div></div>
+          <div class="belfry"><div class="turret"></div><div class="swoop"><div class="bat"></div></div></div>
+          <div class="crypt">
+            <div class="bloodmoon"></div>
+            <div class="burial"><div class="hatch"><div class="ghoul"></div></div><div class="coffin"></div></div>
+          </div>
+          <div class="belfry"><div class="turret"></div><div class="swoop later"><div class="bat late"></div></div></div>
+          <div class="lab"><div class="suds late"></div><div class="suds opposite"></div><div class="vial later"></div></div>
+        </div>
+        <div class="tune"><div><theme-text en="☣ SAVE ROOM • THE TYPEWRITER BIT ME" tr="☣ KAYIT ODASI • DAKTİLO BENİ ISIRDI"></theme-text></div><slot name="motion"></slot></div>
+        <slot name="header"></slot>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><div class="pulse"></div><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="board"><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot><footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer></section>
+</template>

@@ -103,8 +103,7 @@ await local(10000, async (base, _, pid) => {
         footer: document.querySelector("footer")?.getBoundingClientRect().top,
       }));
       scroll.push(info);
-      if (n < 10)
-        await page.locator("[data-post-id]").last().scrollIntoViewIfNeeded();
+      if (n < 10) await page.locator("[data-feed-next]").click();
     }
     await page.close();
     const weights = [];

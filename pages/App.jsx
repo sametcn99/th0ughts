@@ -302,11 +302,11 @@ function Gallery({ lang, prefix, t }) {
     </section>
   );
 }
-export function App({ lang }) {
+export function App({ lang, release }) {
   const t = text[lang];
   const prefix = lang === "en" ? "./" : "../";
   return (
-    <Layout {...{ lang, prefix }}>
+    <Layout {...{ lang, prefix, release }}>
       <QuickStart {...{ prefix, t }} />
       <Themes {...{ lang, prefix, t }} />
       <Installer t={t} />

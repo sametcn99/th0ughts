@@ -178,7 +178,7 @@ function gallery() {
   const panels = Object.entries(themes)
     .map(
       ([id, name]) => `<figure>
- <figcaption><b>${name}</b><a href="../themes/${id}.html" download>HTML ↓</a></figcaption>
+ <figcaption><b>${name}</b><a href="../themes/${id}/index.html" download="${id}.html">HTML ↓</a></figcaption>
  ${[
    ["reader", "1440"],
    ["mobile", "390"],
@@ -215,7 +215,7 @@ function gallery() {
  @media(max-width:1160px){main{grid-template-columns:1fr}#mobile:checked~main{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:650px){#mobile:checked~main{grid-template-columns:1fr}label{font-size:14px;padding:7px 10px}}
  </style>
- <header>◒ TH0UGHTS　 /　 v0.1.2</header>
+ <header>◒ TH0UGHTS　 /　 ${readFileSync("updates/VERSION", "utf8").trim()}</header>
  <h1>Koyu akış temaları</h1>
  <p>Aynı örnek gönderileri dört yerleşik temada karşılaştır. Görseli tam boy açmak için üzerine tıkla.</p>
  <input type="radio" name="mode" id="reader" checked><label for="reader">Masaüstü</label>

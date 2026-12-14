@@ -3,8 +3,8 @@ import { chromium, type Page } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { globSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import assert from "node:assert/strict";
 import { report, type Result } from "./report.ts";
 
@@ -36,7 +36,6 @@ type Theme = {
 async function run(baseURL: string, master: string) {
   const owner = await browser.newContext({ baseURL });
   const guest = await browser.newContext({ baseURL });
-  await guest.addInitScript(() => sessionStorage.setItem("manual-pages", "1"));
   const plain = await browser.newContext({ baseURL, javaScriptEnabled: false });
   for (const c of [guest, owner, plain]) {
     c.setDefaultTimeout(4500);
@@ -67,14 +66,12 @@ async function run(baseURL: string, master: string) {
   const themes: Theme[] = (await api("list_themes")).filter(
     (t: Theme) => t.builtin,
   );
-  const files = readdirSync("themes")
-    .filter((f) => f.endsWith(".html"))
-    .sort();
-  assert(files.length);
+  const ids = globSync("*/index.html", { cwd: "themes" }).map(dirname).sort();
+  assert(ids.length);
   assert.deepEqual(
-    themes.map((t) => t.id + ".html").sort(),
-    files,
-    "Built-in registry must match themes/*.html",
+    themes.map((t) => t.id).sort(),
+    ids,
+    "Built-in registry must match themes/*/index.html",
   );
   const photo = await api(
     "upload",
@@ -120,6 +117,8 @@ async function run(baseURL: string, master: string) {
   await publish("TaslakKontrol", ["taslak"], "", false, false);
   for (const theme of themes) {
     const { id } = theme;
+    const source = readFileSync("themes/" + id + "/index.html", "utf8");
+    const animated = source.includes('<slot name="motion">');
     const first = results.length;
     const reader = await guest.newPage(),
       panel = await owner.newPage(),
@@ -265,7 +264,7 @@ async function run(baseURL: string, master: string) {
       assert(!theme.missing?.length);
       assert.equal(
         (await api("get_theme", { id })).source,
-        readFileSync("themes/" + id + ".html", "utf8"),
+        source,
       );
       await api("save_settings", { ...site, theme: id });
       assert.equal((await api("get_settings")).theme, id);
@@ -371,6 +370,7 @@ async function run(baseURL: string, master: string) {
           .locator('option[value="' + id + '"]')
           .waitFor({ state: "attached" });
         assert.equal(await active.inputValue(), id);
+        assert.equal(await panel.getByLabel("Loading more posts and search results").inputValue(), "manual");
         assert.equal(
           await panel.locator(".option-grid label").count(),
           theme.options?.length ?? 0,
@@ -404,6 +404,29 @@ async function run(baseURL: string, master: string) {
           );
         await layout(panel, row, true);
       });
+      if (animated) {
+        await check(nojs, "motion", async (row) => {
+          await open(nojs, "/?lang=tr", 320);
+          const pause = nojs.getByRole("checkbox", { name: "Animasyonları duraklat" });
+          const states = () => nojs.locator(".motion-art").evaluate((stage) =>
+            stage.getAnimations({ subtree: true }).map((a) => a.playState),
+          );
+          assert.deepEqual(await states(), []);
+          assert.equal(await pause.isVisible(), false);
+          await nojs.emulateMedia({ reducedMotion: "no-preference" });
+          await pause.waitFor();
+          const running = await states();
+          assert(running.length >= 3 && running.every((s) => s === "running"));
+          await pause.focus();
+          await nojs.keyboard.press("Space");
+          assert.deepEqual(await states(), running.map(() => "paused"));
+          await layout(nojs, row);
+          await nojs.keyboard.press("Space");
+          assert.deepEqual(await states(), running);
+          await nojs.emulateMedia({ reducedMotion: "reduce" });
+          assert.deepEqual(await states(), []);
+        });
+      }
       await check(nojs, "pagination", async (row) => {
         await open(nojs, "/?lang=tr", 390);
         await nojs.locator("[data-feed-next]").click();
@@ -474,7 +497,11 @@ async function run(baseURL: string, master: string) {
       });
       await check(reader, "load-more", async (row) => {
         await open(reader, "/?lang=tr", 768);
-        await reader.locator("[data-feed-next]").click();
+        assert.equal(await reader.locator(".page-mode").count(), 0);
+        const next = reader.locator("[data-feed-next]");
+        await next.scrollIntoViewIfNeeded();
+        assert.equal(await reader.locator(".entry").count(), 20);
+        await next.click();
         await reader.locator(".entry").nth(22).waitFor();
         assert.equal(
           await reader
@@ -486,6 +513,21 @@ async function run(baseURL: string, master: string) {
           23,
         );
         await layout(reader, row);
+      });
+      await check(reader, "auto-load", async (row) => {
+        await api("save_settings", { ...site, theme: id, autoLoadPosts: true });
+        try {
+          await open(reader, "/?lang=en", 390);
+          assert.equal(await reader.locator(".page-mode").count(), 0);
+          const entries = reader.locator(".entry");
+          await entries.nth(19).scrollIntoViewIfNeeded();
+          await entries.nth(22).waitFor({ state: "attached" });
+          assert.equal(await entries.count(), 23);
+          assert.equal(await reader.locator("[data-feed-next]").count(), 0);
+          await layout(reader, row);
+        } finally {
+          await api("save_settings", { ...site, theme: id });
+        }
       });
       const previews: Record<string, string> = {
         feed: ".entry",

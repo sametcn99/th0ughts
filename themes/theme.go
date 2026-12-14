@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"regexp"
 	"slices"
 	"strings"
@@ -16,8 +15,10 @@ import (
 	"golang.org/x/net/html"
 )
 
-//go:embed *.html
+//go:embed */index.html
 var builtins embed.FS
+
+func builtinPath(id string) string { return id + "/index.html" }
 
 type Option struct {
 	Type    string   `json:"type,omitempty"`
@@ -77,7 +78,7 @@ func CompileUpload(src string) (Theme, error) {
 	if err != nil {
 		return Theme{}, err
 	}
-	if _, err := builtins.ReadFile(v.ID + ".html"); err == nil {
+	if _, err := builtins.ReadFile(builtinPath(v.ID)); err == nil {
 		return Theme{}, problem(1, "reserved", v.ID)
 	}
 	return v, nil
@@ -118,7 +119,7 @@ func Compile(src string) (Theme, error) {
 			metaSeen = true
 			t.ID = attr(n, "content")
 			t.Name = attr(n, "title")
-			if data, err := builtins.ReadFile(t.ID + ".html"); storage.ValidKey(t.ID) && err == nil {
+			if data, err := builtins.ReadFile(builtinPath(t.ID)); storage.ValidKey(t.ID) && err == nil {
 				embedded = string(data) == src
 				if !embedded {
 					return problem(line, "reserved", t.ID)
@@ -201,7 +202,8 @@ func Compile(src string) (Theme, error) {
 				}
 				if x.Data == "slot" {
 					k := attr(x, "name")
-					optional := base == "item" && slices.Contains(itemSlots, k) ||
+					optional := embedded && base != "item" && k == "motion" ||
+						base == "item" && slices.Contains(itemSlots, k) ||
 						base == "feed" && slices.Contains(searchSlots, k) ||
 						(base == "feed" || base == "post") && slices.Contains(timelineSlots, k)
 					if seen[k] || !optional && !slices.Contains(allowed, k) {
@@ -297,29 +299,33 @@ func Compile(src string) (Theme, error) {
 	return t, nil
 }
 func Builtins() map[string]string {
-	m := map[string]string{}
-	fs.WalkDir(builtins, ".", func(p string, d fs.DirEntry, e error) error {
-		if e != nil {
-			return e
+	dirs, err := builtins.ReadDir(".")
+	if err != nil {
+		panic(err)
+	}
+	m := make(map[string]string, len(dirs))
+	for _, dir := range dirs {
+		id := dir.Name()
+		p := builtinPath(id)
+		b, err := builtins.ReadFile(p)
+		if err != nil {
+			panic(err)
 		}
-		if !d.IsDir() {
-			b, _ := builtins.ReadFile(p)
-			t, e := Compile(string(b))
-			if e != nil {
-				panic(p + ": " + e.Error())
-			}
-			if _, duplicate := m[t.ID]; duplicate {
-				panic("duplicate theme ID: " + t.ID)
-			}
-			for _, o := range t.Options {
-				if o.Labels["en"] == "" || o.Labels["tr"] == "" {
-					panic("missing built-in option translation: " + o.Key)
-				}
-			}
-			m[t.ID] = string(b)
+		source := string(b)
+		t, err := Compile(source)
+		if err != nil {
+			panic(p + ": " + err.Error())
 		}
-		return nil
-	})
+		if t.ID != id {
+			panic(p + ": theme ID must match directory name, got " + t.ID)
+		}
+		for _, o := range t.Options {
+			if o.Labels["en"] == "" || o.Labels["tr"] == "" {
+				panic("missing built-in option translation: " + o.Key)
+			}
+		}
+		m[id] = source
+	}
 	return m
 }
 func (t Theme) Render(view string, parts map[string]string) string {
@@ -372,6 +378,9 @@ func (t Theme) RenderLocale(view string, parts map[string]string, lang string, f
 		layout = out.String()
 	}
 	pairs := []string{}
+	if strings.Contains(layout, "[[motion]]") {
+		pairs = append(pairs, "[[motion]]", parts["motion"])
+	}
 
 	for _, k := range slots[view] {
 		pairs = append(pairs, "[["+k+"]]", parts[k])

@@ -16,6 +16,7 @@ export const drivers = {
 export const text = {
   en: {
     documents: "Documentation",
+    latestRelease: "Latest release",
     benchmarkRuns: "Release benchmarks on GitHub Actions",
     benchmarkHint: "Select a release to find its benchmark report under Artifacts for 30 days.",
     onPage: "On this page",
@@ -119,6 +120,7 @@ export const text = {
   },
   tr: {
     documents: "Belgeler",
+    latestRelease: "Son sürüm",
     benchmarkRuns: "GitHub Actions’ta sürüm performans raporları",
     benchmarkHint: "Bir sürüm seç. Performans raporu 30 gün boyunca Artifacts bölümünde kalır.",
     onPage: "Bu sayfada",

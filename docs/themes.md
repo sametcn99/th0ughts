@@ -1,6 +1,6 @@
 # Single-file themes
 
-The same UTF-8 HTML file can be uploaded at runtime or added to `themes/` in a pull request. Use a unique ID and include all four templates. Start with [Starter](../themes/starter.html) or save this example as `violet.html`.
+The same UTF-8 HTML file can be uploaded at runtime or added to `themes/` in a pull request. Use a unique ID and include all four templates. Start with [Starter](../themes/starter/index.html) or save this example as `violet.html`.
 
 ```html
 <meta name="theme" content="violet" title="Violet">
@@ -42,12 +42,28 @@ A file must define one theme name and ID. Built-in IDs are reserved. Every uploa
 
 Select a theme under **Settings → Appearance → Active theme**. Use **Preview** to compare it with your current layout before saving.
 
+**Loading more posts and search results** applies to every built-in and uploaded theme. The default is **Manually**. Choose **Automatically on scroll** and save to load the next page as readers approach the end of the feed. Only the owner sees this control. Keep the `pagination` slot visible so readers can continue without JavaScript or retry a failed request.
+
 | Theme | Feed layout | Adjustable details |
 | --- | --- | --- |
 | Paper | Default single-column feed with article cards | Accent, reading font and post padding |
 | Index | Filters and settings beside a wider feed on large screens, stacked on phones | Fixed styling |
 | Dusk | Single column with warm light and dark palettes that follow the system preference | Fixed styling |
 | Starter | Default layout with square entry corners, intended as a starting point for authors | Fixed styling |
+| GeoCities Banana Eclipse | Two bananas orbit a sun in sunglasses above a starry feed | Banana peel and solar corona colors |
+| GeoCities Ghost Laundry | Floating ghosts, rising bubbles and a spinning washing machine beside stitched posts | Soap bubble and moonlight colors |
+| GeoCities Mansion Outbreak | A Resident Evil-inspired save room with a restless zombie, swooping bats and bubbling flasks under a blood moon | Serum and blood moon colors |
+| GeoCities Toad FM | Three frogs hop to different beats on rippling lily pads at sunset | Frog and lily pad colors |
+| GeoCities Toast Patrol | A dancing toaster launches a smiling slice of bread between spinning pats of butter | Toaster enamel and kitchen tile colors |
+| GeoCities Turbo Snail | A racing snail trails flames over moving lane markings above a timing board | Racing stripe and shell colors |
+| GeoCities Alien Hotline | A flying saucer over a pirate radio station beside a column of neon transmissions | Tractor beam color and signal spacing |
+| GeoCities Doom Disco | A skull wearing headphones between speakers, a fluorescent equalizer and record sleeves on a geometric print | Laser stripe and sleeve colors |
+| GeoCities Dragon Keep | A dragon above castle walls, a heraldic sidebar and parchment scrolls | Sunset and mortar colors |
+| GeoCities Pizza Panic | A pizza slice above a checkered tablecloth and an Italian menu with dotted lines | Tablecloth and menu border colors |
+| GeoCities Shark Tank | A pixel shark above a wave pattern and underwater logs with life rings beside the author | Reef and porthole rim colors |
+| GeoCities Starport | Dark space homepage with a pixel-art planet, star field, rainbow rule and framed posts | Link and star colors |
+| GeoCities Desktop 98 | Teal desktop with beveled windows, a pixel computer and a blue title bar per post | Desktop color and window spacing |
+| GeoCities Cherry Diary | Gingham background, a cherry sidebar and ruled journal pages stacked on phones | Gingham color and page spacing |
 | Twitter Classic | Dark navy timeline with a horizontal toolbar, profile card and tag rankings | Accent, post padding and media corners |
 | Twitter Classic Minimal | Centered navy column with compact navigation | Accent, post padding and media corners |
 | X Dark | Black timeline, vertical navigation, discovery rail and mobile bottom bar | Accent, post padding and media corners |
@@ -58,7 +74,9 @@ Select a theme under **Settings → Appearance → Active theme**. Use **Preview
 | Lagoon | A mint sidebar alongside a stream of rounded speech bubbles | Sidebar color and bubble corners |
 | Risograph | Bold masthead, ink outlines, and offset shadows on stacked print cards | Masthead stock color and print offset |
 
-Each built-in is a single file in the `themes/` directory. For a contribution, use the theme ID as the filename, such as `violet.html`. Run `go test ./themes` to check compilation and required slots, then `bun run test:themes` to exercise the full catalog on a local site. The [browser test guide](../scripts/audit/README.md#all-built-in-themes) explains the test data, screenshots and offline report.
+The six animated GeoCities layouts (Banana Eclipse, Ghost Laundry, Mansion Outbreak, Toad FM, Toast Patrol and Turbo Snail) keep motion inside decorative illustrations. Use **Pause animations** to freeze the scene without JavaScript. Browsers with reduced motion enabled show a still scene and hide the pause control. The application supplies the motion styles for these built-ins. Uploaded HTML cannot use the reserved `motion` slot, CSS animations or keyframes.
+
+Each built-in lives in `themes/<id>/index.html`. The directory name must match the theme ID in the HTML metadata. For example, contribute the Violet theme as `themes/violet/index.html`. Uploaded themes still use a single HTML file. Run `go test ./themes` to check compilation and required slots, then `bun run test:themes` to exercise the full catalog on a local site. The [browser test guide](../scripts/audit/README.md#all-built-in-themes) explains the test data, screenshots and offline report.
 
 ### Social timelines
 
@@ -188,7 +206,7 @@ Define your own variables in a class or on the root. Use CSS comments, child and
 }
 ```
 
-See `themes/dusk.html` for a complete light and dark palette. A range can use fractional bounds and a positive numeric `step`, such as `"min":0.5,"max":2,"step":0.25,"unit":"rem","default":"0.75"`. Steps are counted from the minimum. Omitting the step accepts any in-range decimal. The server validates overrides for every theme on save. When importing an updated schema in Appearance, compatible overrides carry forward.
+See `themes/dusk/index.html` for a complete light and dark palette. A range can use fractional bounds and a positive numeric `step`, such as `"min":0.5,"max":2,"step":0.25,"unit":"rem","default":"0.75"`. Steps are counted from the minimum. Omitting the step accepts any in-range decimal. The server validates overrides for every theme on save. When importing an updated schema in Appearance, compatible overrides carry forward.
 
 ### Validate, preview and manage revisions
 

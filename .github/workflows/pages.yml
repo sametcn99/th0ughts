@@ -2,6 +2,10 @@ name: Publish documentation
 on:
   push:
     branches: [main]
+  # Releases published with GITHUB_TOKEN don't trigger another release event.
+  workflow_run:
+    workflows: ["Build release", "Release benchmarks"]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'release'
     env:
       GOFLAGS: -tags=nativekv
     runs-on: ubuntu-latest
@@ -24,6 +29,13 @@ jobs:
       - run: go build -o bin/th0ughts ./cmd/th0ughts
       - run: bun run --bun playwright install --with-deps chromium
       - run: bun run screenshots && git diff --exit-code -- README.md
+      - name: Read the latest published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "PAGES_LATEST_RELEASE=$tag" >> "$GITHUB_ENV"
       - run: bun run build:pages && bun scripts/test-pages.mjs
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:

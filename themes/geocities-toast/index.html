@@ -1,0 +1,191 @@
+<meta name="theme" content="geocities-toast" title="GeoCities Toast Patrol">
+<script type="application/json" id="options">
+[
+  {"key":"appliance","labels":{"en":"Toaster enamel","tr":"Makine rengi"},"default":"#fa786c"},
+  {"key":"tiles","labels":{"en":"Kitchen tiles","tr":"Mutfak fayansları"},"default":"#78d8cd"}
+]
+</script>
+<style>
+:root {
+  --scheme: light;
+  --canvas: #feefbb;
+  --surface: #fffdf2;
+  --subtle: #ffefcd;
+  --ink: #492327;
+  --muted: #743c2c;
+  --line: #c47855;
+  --accent: #ac312a;
+  --on-accent: #ffffff;
+  --accent-surface: var(--subtle);
+  --focus: #04455c;
+  --ui-font: Trebuchet MS, Arial, sans-serif;
+}
+.toast .mast { padding: 0; border: 0; background: transparent; gap: 8px; }
+.toast .mark { display: none; }
+.toast .search { border: 0; }
+.toast .search input { width: 100%; font-size: 16px; }
+.toast .filter-scope { max-width: 100%; }
+.toast .entries { background: transparent; }
+.toast .entry { padding: 0; }
+.toast .meta,.toast .links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; font-size: 14px; }
+.toast .meta a { margin: 0 0 0 auto; line-height: 26px; }
+.toast .links .thread-link,.toast .links .edit { margin: 2px 0; line-height: 26px; }
+.toast .links .tag { text-decoration: underline; }
+.toast .older,.toast .empty,.toast .secure-slot { background: var(--surface); }
+.toast .secure-slot,.toast .comment-thread { margin: 12px auto; }
+.toast .older { margin: 14px 0; border: 2px solid var(--accent); }
+.toast { padding: 24px 18px 48px; }
+.toast .deck { max-width: 50rem; margin: auto; }
+.toast .station { background: var(--surface); }
+.toast .entry { margin: 16px 0 0; }
+.toast .board { padding: 10px 18px 12px; }
+.toast .prose pre { font-size: 14px; }
+.toast .meta strong { font-size: 18px; }
+.toast .tag { font-weight: 700; }
+.toast .board h2,.toast .board h1 { font-size: 25px; }
+.toast .motion-art { display: flex; align-items: center; justify-content: center; }
+.toast .tune { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px; padding: 7px 10px; text-align: center; font-weight: 700; font-size: 14px; }
+.toast .search button,.toast .rss,.toast summary,.toast .edit { font-family: Verdana,sans-serif; font-size: 14px; font-weight: 700; background: var(--accent); color: var(--on-accent); }
+.toast {
+  --grout: linear-gradient(#ffffed 3px,#288e8138 3px 6px,transparent 6px) 0 0 / 44px 44px;
+  --tile: linear-gradient(90deg,#ffffed 3px,#288e8138 3px 6px,transparent 6px) 0 0 / 44px 44px;
+  background: var(--grout),var(--tile),var(--tiles);
+}
+.kitchen { display: grid; grid-template-columns: 17rem minmax(0,1fr); align-items: start; gap: 22px; max-width: 60rem; margin: auto; }
+.toast .station,.tray .entry { border: 3px solid #552921; box-shadow: 5px 5px 0 #552921; border-radius: 22px; }
+.toast .motion-art { padding: 32px 0 12px; gap: 17px; background: linear-gradient(#ffe89b 74%,#da8955 74% 77%,#ffd39a 77%); border-radius: 18px 18px 0 0; }
+.breakfast { display: flex; align-items: center; flex-direction: column; }
+.bread { margin: 0 auto -3px; }
+.toast .mast { flex-direction: column; padding: 10px; text-align: center; }
+.toast .wordmark { font-family: Georgia,serif; font-style: italic; color: #b5241b; font-size: 34px; }
+.toast .tune { color: #482820; background: #ffcb66; font-family: monospace; }
+.toast .intro { display: block; text-align: center; padding: 10px; }
+.toast .rss { display: inline-block; margin: 6px 0 0; }
+.toast .search { display: grid; grid-template-columns: minmax(0,1fr); }
+.toast .entry { margin: 0 0 18px; padding: 6px; }
+.toast .board { border: 2px dashed #dc9670; border-radius: 14px; }
+.toast .meta { border: solid #ffc063; border-width: 0 0 3px; padding: 0 0 5px; color: #91331b; }
+.toast .meta a,.toast .tag { color: #00594e; }
+.toast .board h2,.toast .board h1 { color: var(--accent); font-family: Georgia,serif; font-style: italic; }
+@media (max-width: 760px) {
+  .kitchen { display: block; }
+  .toast .station { margin: 0 0 18px; }
+  .toast .mast { flex-direction: row; text-align: left; }
+  .toast .intro { display: flex; text-align: left; }
+  .toast .search { display: flex; }
+}
+@media (max-width: 620px) {
+  .toast { padding: 12px 10px 28px; }
+  .toast .wordmark { font-size: 26px; }
+  .toast .board { padding-inline: 12px; }
+  .toast .intro { padding: 10px 12px 4px; }
+  .toast .search { padding: 6px 12px 12px; }
+  .toast .search button { padding-inline: 10px; }
+}
+/* Pixel art drawn in horizontal strips. */
+.bread {
+  width: 64px; min-width: 64px; padding: 26px 0;
+  --r0: linear-gradient(90deg,transparent 0 12px,#421 0 52px,transparent 0) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 8px,#421 0 12px,#c62 0 52px,#421 0 56px,transparent 0) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 4px,#421 0 8px,#c62 0 12px,#fb5 0 20px,#ffd 0 44px,#fb5 0 52px,#c62 0 56px,#421 0 60px,transparent 0) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,#421 0 4px,#c62 0 8px,#fb5 0 12px,#ffd 0 52px,#fb5 0 56px,#c62 0 60px,#421 0 64px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,#421 0 4px,#c62 0 8px,#fb5 0 12px,#ffd 0 52px,#fb5 0 56px,#c62 0 60px,#421 0 64px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 4px,#421 0 8px,#fb5 0 12px,#ffd 0 20px,#421 0 24px,#ffd 0 40px,#421 0 44px,#ffd 0 52px,#fb5 0 56px,#421 0 60px,transparent 0) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 8px,#421 0 12px,#ffd 0 20px,#421 0 24px,#ffd 0 40px,#421 0 44px,#ffd 0 52px,#421 0 56px,transparent 0) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 8px,#421 0 12px,#ffd 0 16px,#f76 0 24px,#ffd 0 40px,#f76 0 48px,#ffd 0 52px,#421 0 56px,transparent 0) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 8px,#421 0 12px,#ffd 0 24px,#421 0 28px,#ffd 0 36px,#421 0 40px,#ffd 0 52px,#421 0 56px,transparent 0) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,transparent 0 8px,#421 0 12px,#ffd 0 28px,#421 0 36px,#ffd 0 52px,#421 0 56px,transparent 0) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 8px,#421 0 12px,#fb5 0 16px,#ffd 0 48px,#fb5 0 52px,#421 0 56px,transparent 0) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 8px,#421 0 12px,#c62 0 16px,#fb5 0 48px,#c62 0 52px,#421 0 56px,transparent 0) 0 44px / 100% 4px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 8px,#421 0 56px,transparent 0) 0 48px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12);
+  background: var(--band0);
+}
+.toaster {
+  width: 100px; min-width: 100px; padding: 26px 0;
+  --r0: linear-gradient(90deg,transparent 0 12px,#432 0 84px,transparent 0) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 8px,#432 0 12px,#899 0 20px,#432 0 76px,#899 0 84px,#432 0 88px,transparent 0) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 4px,#432 0 8px,#fff 0 88px,#432 0 92px,transparent 0) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,#432 0 4px,var(--appliance) 0 80px,#942 0 92px,#432 0 96px,transparent 0) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,#432 0 4px,var(--appliance) 0 8px,#ffd 0 28px,var(--appliance) 0 80px,#942 0 84px,#432 0 88px,#942 0 92px,#432 0 96px,transparent 0) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,#432 0 4px,var(--appliance) 0 8px,#ffd 0 12px,var(--appliance) 0 60px,#432 0 76px,var(--appliance) 0 80px,#942 0 84px,#432 0 100px) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,#432 0 4px,var(--appliance) 0 56px,#432 0 60px,#899 0 64px,#fff 0 72px,#899 0 76px,#432 0 80px,#942 0 84px,#432 0 100px) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,#432 0 4px,var(--appliance) 0 56px,#432 0 60px,#fff 0 68px,#899 0 76px,#432 0 80px,#942 0 84px,#432 0 88px,#942 0 92px,#432 0 96px,transparent 0) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,#432 0 4px,var(--appliance) 0 60px,#432 0 76px,var(--appliance) 0 80px,#942 0 84px,#432 0 88px,#942 0 92px,#432 0 96px,transparent 0) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,#432 0 4px,#942 0 92px,#432 0 96px,transparent 0) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,#432 0 4px,#899 0 92px,#432 0 96px,transparent 0) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 4px,#432 0 92px,transparent 0) 0 44px / 100% 4px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 8px,#432 0 20px,transparent 0 76px,#432 0 88px,transparent 0) 0 48px / 100% 4px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12);
+  background: var(--band0);
+}
+.butter {
+  width: 27px; min-width: 27px; padding: 12px 0;
+  --r0: linear-gradient(90deg,transparent 0 6px,#932 0 24px,transparent 0) 0 0px / 100% 3px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 3px,#932 0 6px,#fff 0 21px,#ff5 0 24px,#932 0 27px) 0 3px / 100% 3px no-repeat;
+  --r2: linear-gradient(90deg,#932 0 3px,#fff 0 9px,#ff5 0 24px,#932 0 27px) 0 6px / 100% 3px no-repeat;
+  --r3: linear-gradient(90deg,#932 0 3px,#fff 0 6px,#ff5 0 24px,#932 0 27px) 0 9px / 100% 3px no-repeat;
+  --r4: linear-gradient(90deg,#932 0 3px,#ff5 0 24px,#932 0 27px) 0 12px / 100% 3px no-repeat;
+  --r5: linear-gradient(90deg,#932 0 3px,#ff5 0 21px,#fa2 0 24px,#932 0 27px) 0 15px / 100% 3px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 3px,#932 0 6px,#fa2 0 21px,#932 0 24px,transparent 0) 0 18px / 100% 3px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 6px,#932 0 21px,transparent 0) 0 21px / 100% 3px no-repeat;
+  --band0: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7);
+  background: var(--band0);
+}
+</style>
+<template id="feed">
+  <div class="toast">
+    <main class="kitchen">
+      <aside class="station">
+        <div class="motion-art">
+          <div class="butter"></div>
+          <div class="breakfast"><div class="bread"></div><div class="toaster"></div></div>
+          <div class="butter later"></div>
+        </div>
+        <slot name="header"></slot>
+        <div class="tune"><div><theme-text en="★ TOAST PATROL • EST. 1996 ★" tr="★ TOST DEVRİYESİ • 1996 ★"></theme-text></div><slot name="motion"></slot></div>
+        <slot name="filters"></slot>
+      </aside>
+      <section class="tray"><slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot></section>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="toast">
+    <main class="kitchen">
+      <aside class="station">
+        <div class="motion-art">
+          <div class="butter"></div>
+          <div class="breakfast"><div class="bread"></div><div class="toaster"></div></div>
+          <div class="butter later"></div>
+        </div>
+        <slot name="header"></slot>
+        <div class="tune"><div><theme-text en="★ TOAST PATROL • EST. 1996 ★" tr="★ TOST DEVRİYESİ • 1996 ★"></theme-text></div><slot name="motion"></slot></div>
+      </aside>
+      <section class="tray"><slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot></section>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="toast">
+    <main class="kitchen">
+      <aside class="station">
+        <div class="motion-art">
+          <div class="butter"></div>
+          <div class="breakfast"><div class="bread"></div><div class="toaster"></div></div>
+          <div class="butter later"></div>
+        </div>
+        <slot name="header"></slot>
+        <div class="tune"><div><theme-text en="★ TOAST PATROL • EST. 1996 ★" tr="★ TOST DEVRİYESİ • 1996 ★"></theme-text></div><slot name="motion"></slot></div>
+      </aside>
+      <section class="tray"><slot name="login"></slot></section>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <section class="board">
+    <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </section>
+</template>

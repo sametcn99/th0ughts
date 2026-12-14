@@ -327,6 +327,16 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(&head, "<script type=\"application/ld+json\">%s</script><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml?lang=%s\">", jsonText(structured), lang)
 	}
 	head.WriteString("<link rel=\"stylesheet\" href=\"/assets/app.css\">")
+	view := "feed"
+	if login {
+		view = "login"
+	} else if id != "" {
+		view = "post"
+	}
+	motion := strings.Contains(design.Layouts[view], "[[motion]]")
+	if motion {
+		fmt.Fprintf(&head, `<link rel="stylesheet" href="%s">`, assetURL("geo-motion.css"))
+	}
 	social := design.Social() && !login
 	if social {
 		fmt.Fprintf(&head, `<link rel="stylesheet" href="%s">`, assetURL("social.css"))
@@ -372,6 +382,9 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	}
 	posts.WriteString("</div>")
 	parts := map[string]string{"header": banner.String(), "posts": posts.String()}
+	if motion {
+		parts["motion"] = `<label class="pause-motion"><input type="checkbox">` + esc(words["pause_motion"]) + `</label>`
+	}
 	hint, scope := words["search_hint"], ""
 	if f.Tag != "" {
 		hint = strings.ReplaceAll(words["search_tag"], "{tag}", f.Tag)
@@ -381,19 +394,14 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	}
 	parts["filters"] = fmt.Sprintf(`<section class="intro"><div><h1>%s</h1><p>%s</p></div><a class="rss" href="/feed.xml?lang=%s">RSS ↗</a></section>%s<form class="search" role="search" action="/"><input type=hidden name=lang value="%s">%s<input name=q type=search aria-label="%s" placeholder="%s" value="%s"><button>%s</button></form>`, esc(words["timeline"]), esc(site.Description), lang, scope, lang, searchInputs(f, publicView), esc(hint), esc(hint), esc(f.Search), esc(words["search"]))
 	if nextURL != "" {
-		parts["pagination"] = fmt.Sprintf(`<a class="older" data-feed-next rel="next" href="%s" data-loading="%s" data-retry="%s" data-loaded="%s" data-manual="%s" data-auto="%s">%s →</a><span class="feed-status" role="status"></span>`, esc(nextURL), esc(pageWord("loading_posts")), esc(pageWord("retry_posts")), esc(pageWord("posts_loaded")), esc(pageWord("manual_pages")), esc(pageWord("auto_pages")), esc(pageWord("older")))
+		parts["pagination"] = fmt.Sprintf(`<a class="older" data-feed-next rel="next" href="%s" data-loading="%s" data-retry="%s" data-loaded="%s">%s →</a><span class="feed-status" role="status"></span>`, esc(nextURL), esc(pageWord("loading_posts")), esc(pageWord("retry_posts")), esc(pageWord("posts_loaded")), esc(pageWord("older")))
 	}
 	newSite := false
 	if login && !preview {
 		_, acctErr := h.A.Account(ctx)
 		newSite = errors.Is(acctErr, storage.ErrMissing)
 	}
-	view := "feed"
-	if id != "" {
-		view = "post"
-	}
 	if login {
-		view = "login"
 		parts["login"] = fmt.Sprintf(`<section id="login" tabindex="-1" class="secure-slot"><p class="login-loading" role="status">%s</p><noscript><p>%s</p></noscript><a href="/login?lang=%s">%s</a>`, esc(words["login_loading"]), esc(words["login_nojs"]), lang, esc(words["retry"]))
 		if !preview {
 			control := "login"

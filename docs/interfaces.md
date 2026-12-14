@@ -45,6 +45,10 @@ curl -G 'http://localhost:8080/api/v1/posts' --data-urlencode 'lang=en' --data-u
 th0ughts -url http://localhost:8080 -json list_posts '{"lang":"en","search":"#travel filter:media sort:latest"}'
 ```
 
+## Timeline loading
+
+With the `settings` scope, use `get_settings` and send the complete settings to `save_settings`. Set `autoLoadPosts` to `true` for automatic loading on scroll or `false` for manual loading (default). This controls the HTML timeline and search results across themes. API clients continue to follow cursors explicitly.
+
 ## External link parameters
 
 Automatic tagging starts off. In **Settings → Site → External links · UTM**, the first switch offers `utm_source=th0ughts`, `utm_medium=referral` and `utm_campaign=posts`. Edit these values or add `utm_content`, `utm_term`, `utm_id` and custom keys. Turning off a row keeps it for later. The main switch pauses all rows.

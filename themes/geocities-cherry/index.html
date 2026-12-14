@@ -1,0 +1,142 @@
+<meta name="theme" content="geocities-cherry" title="GeoCities Cherry Diary">
+<script type="application/json" id="options">
+[
+  {"key":"checks","labels":{"en":"Gingham color","tr":"Kareli desen rengi"},"default":"#ec97ac"},
+  {"key":"leaf-gap","type":"range","labels":{"en":"Space between pages","tr":"Sayfa aralığı"},"min":10,"max":30,"unit":"px","default":"20"}
+]
+</script>
+<style>
+:root {
+  --canvas: #fff3ed;
+  --surface: #fffdf7;
+  --subtle: #ffedea;
+  --ink: #482538;
+  --muted: #764359;
+  --line: #df95a3;
+  --accent: #a01b44;
+  --on-accent: #ffffff;
+  --accent-surface: #ffdee2;
+  --focus: #326039;
+  --ui-font: Georgia, Times New Roman, serif;
+  --footer-surface: #fff4e8;
+  --footer-ink: #82233b;
+}
+.gingham {
+  --checks-h: linear-gradient(#fff8ed91 50%,transparent 50%) 0 0 / 22px 22px;
+  --checks-v: linear-gradient(90deg,#fff8ed91 50%,transparent 50%) 0 0 / 22px 22px;
+  background: var(--checks-h),var(--checks-v),var(--checks);
+  padding: 32px 22px 48px;
+}
+.diary {
+  max-width: 59rem; margin: auto;
+  display: grid; grid-template-columns: minmax(14rem,17rem) minmax(0,1fr); gap: 24px; align-items: start;
+}
+.keepsake,.notebook .entry,.notebook .empty,.notebook .secure-slot,.notebook .comment-thread {
+  border: 1px solid #bd6179; background: var(--surface);
+  outline: 2px solid #fffdf7; box-shadow: 4px 5px 0 #9a365532;
+}
+.keepsake { text-align: center; padding: 20px 16px; border-radius: 35px 35px 7px 7px; border: 2px dashed #c46d85; }
+.cherries { margin: auto; }
+.keepsake .mast { padding: 9px 0; border: 0; flex-direction: column; gap: 12px; }
+.keepsake .wordmark { color: var(--accent); font-style: italic; font-size: 32px; line-height: 1.1; letter-spacing: -0.035em; }
+.keepsake .mark { display: none; }
+.keepsake .intro { display: block; padding: 12px 0; border: dotted var(--line); border-width: 2px 0 0; margin: 8px 0 0; }
+.keepsake .intro h1 { font-size: 18px; color: var(--accent); }
+.keepsake .intro p { font-size: 16px; margin: 10px 0; }
+.keepsake .language-picker summary,.keepsake .rss,.diary .edit {
+  font-family: Verdana, sans-serif; font-size: 13px; background: var(--subtle); color: var(--accent); border: 1px solid #e8a0ae; border-radius: 4px;
+}
+.keepsake .rss { display: inline-block; }
+.keepsake .search { border: 0; padding: 6px 0 0; gap: 6px; }
+.keepsake .search input { width: 100%; padding: 8px; border-radius: 4px; font-size: 16px; background: #ffffff; }
+.keepsake .search button { background: var(--accent); color: var(--on-accent); padding: 6px 12px; border-radius: 4px; }
+.notebook { min-width: 0; }
+.notebook .entries { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--leaf-gap); background: transparent; }
+.notebook .entry { border-radius: 3px 12px 12px 3px; padding: 0 0 0 24px; }
+.notebook .entry-detail { margin: 0; }
+.leaf {
+  border: solid #f4bec6; border-width: 0 0 0 3px; padding: 12px 20px 10px;
+  background: linear-gradient(transparent 27px,#dce7eb 27px) 0 0 / 100% 28px;
+}
+.leaf-date { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; padding: 0 0 3px; color: #963652; }
+.leaf-date strong { color: #88203e; font-size: 19px; font-style: italic; }
+.leaf-date a { font-size: 13px; font-family: Verdana, sans-serif; margin: 0 0 0 auto; color: var(--muted); }
+.leaf-date span { font-size: 14px; }
+.leaf .prose { font-size: 18px; line-height: 28px; }
+.leaf .prose p { margin: 0 0 4px; }
+.leaf h2,.leaf h1 { color: var(--accent); font-size: 26px; line-height: 28px; font-style: italic; margin: 0; }
+.leaf .attachment { padding: 4px; background: #ffffff; border: 1px solid #c3a6a1; border-radius: 0; box-shadow: 2px 3px 0 #9e637438; }
+.leaf-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+.leaf-foot .tag { font-size: 15px; color: #385d39; text-decoration: underline; }
+.leaf-foot .edit,.leaf-foot .thread-link { margin: 3px 0; }
+.leaf-foot .thread-link { line-height: 28px; }
+.notebook .secure-slot,.notebook .comment-thread { margin: 0 0 var(--leaf-gap); }
+.notebook .comment-thread,.notebook .older { margin: var(--leaf-gap) 0; }
+.diary-access { max-width: 32rem; margin: 0 auto; text-align: left; }
+.notebook .older { background: var(--surface); border: 1px dashed var(--accent); }
+@media (max-width: 760px) {
+  .gingham { padding: 16px 12px 32px; }
+  .diary { display: block; }
+  .keepsake { padding: 10px 14px 14px; border-radius: 8px; margin: 0 0 18px; }
+  .keepsake .mast { flex-direction: row; gap: 8px; }
+  .keepsake .wordmark { font-size: 25px; text-align: left; }
+  .keepsake .intro { display: flex; text-align: left; margin: 0; padding: 8px 0 0; }
+  .keepsake .intro p { margin: 3px 0; }
+  .notebook .entry { padding: 0 0 0 10px; }
+  .leaf { padding-inline: 12px; }
+}
+/* Pixel art, one horizontal strip per row. */
+.cherries {
+  width: 96px; min-width: 96px; padding: 34px 0;
+  --r0: linear-gradient(90deg,transparent 0 44px,#375 0 56px,transparent 0 96px) 0 0px / 100% 4px no-repeat;
+  --r1: linear-gradient(90deg,transparent 0 28px,#375 0 48px,#543 0 52px,#375 0 68px,transparent 0 96px) 0 4px / 100% 4px no-repeat;
+  --r2: linear-gradient(90deg,transparent 0 20px,#375 0 28px,#ac6 0 36px,#375 0 44px,#543 0 48px,transparent 0 52px,#375 0 56px,#ac6 0 68px,#375 0 72px,transparent 0 96px) 0 8px / 100% 4px no-repeat;
+  --r3: linear-gradient(90deg,transparent 0 16px,#375 0 20px,#ac6 0 24px,#375 0 40px,transparent 0 44px,#543 0 48px,transparent 0 56px,#375 0 64px,#ac6 0 72px,#375 0 76px,transparent 0 96px) 0 12px / 100% 4px no-repeat;
+  --r4: linear-gradient(90deg,transparent 0 16px,#375 0 32px,transparent 0 40px,#543 0 44px,transparent 0 56px,#543 0 60px,transparent 0 64px,#375 0 80px,transparent 0 96px) 0 16px / 100% 4px no-repeat;
+  --r5: linear-gradient(90deg,transparent 0 36px,#543 0 40px,transparent 0 56px,#543 0 60px,transparent 0 96px) 0 20px / 100% 4px no-repeat;
+  --r6: linear-gradient(90deg,transparent 0 32px,#543 0 36px,transparent 0 60px,#543 0 64px,transparent 0 96px) 0 24px / 100% 4px no-repeat;
+  --r7: linear-gradient(90deg,transparent 0 28px,#543 0 32px,transparent 0 60px,#543 0 64px,transparent 0 96px) 0 28px / 100% 4px no-repeat;
+  --r8: linear-gradient(90deg,transparent 0 16px,#e35 0 28px,#543 0 32px,#e35 0 40px,#913 0 44px,transparent 0 60px,#543 0 64px,transparent 0 96px) 0 32px / 100% 4px no-repeat;
+  --r9: linear-gradient(90deg,transparent 0 12px,#e35 0 16px,#f9a 0 28px,#e35 0 44px,#913 0 48px,transparent 0 52px,#e35 0 60px,#543 0 64px,#e35 0 76px,transparent 0 96px) 0 36px / 100% 4px no-repeat;
+  --r10: linear-gradient(90deg,transparent 0 8px,#e35 0 12px,#f9a 0 16px,#ffe 0 24px,#f9a 0 28px,#e35 0 44px,#913 0 48px,#e35 0 52px,#f9a 0 64px,#e35 0 76px,#913 0 80px,transparent 0 96px) 0 40px / 100% 4px no-repeat;
+  --r11: linear-gradient(90deg,transparent 0 8px,#e35 0 12px,#f9a 0 16px,#ffe 0 20px,#f9a 0 24px,#e35 0 40px,#913 0 44px,#e35 0 48px,#f9a 0 52px,#ffe 0 60px,#f9a 0 64px,#e35 0 80px,#913 0 84px,transparent 0 96px) 0 44px / 100% 4px no-repeat;
+  --r12: linear-gradient(90deg,transparent 0 8px,#e35 0 12px,#f9a 0 16px,#e35 0 40px,#913 0 44px,#e35 0 48px,#f9a 0 52px,#ffe 0 56px,#f9a 0 60px,#e35 0 80px,#913 0 84px,transparent 0 96px) 0 48px / 100% 4px no-repeat;
+  --r13: linear-gradient(90deg,transparent 0 8px,#913 0 12px,#e35 0 40px,#913 0 44px,#e35 0 48px,#f9a 0 52px,#e35 0 80px,#913 0 84px,transparent 0 96px) 0 52px / 100% 4px no-repeat;
+  --r14: linear-gradient(90deg,transparent 0 12px,#913 0 16px,#e35 0 36px,#913 0 44px,transparent 0 48px,#913 0 52px,#e35 0 76px,#913 0 84px,transparent 0 96px) 0 56px / 100% 4px no-repeat;
+  --r15: linear-gradient(90deg,transparent 0 16px,#913 0 36px,transparent 0 48px,#913 0 52px,#e35 0 72px,#913 0 80px,transparent 0 96px) 0 60px / 100% 4px no-repeat;
+  --r16: linear-gradient(90deg,transparent 0 52px,#913 0 72px,transparent 0 96px) 0 64px / 100% 4px no-repeat;
+  background: var(--r0),var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r6),var(--r7),var(--r8),var(--r9),var(--r10),var(--r11),var(--r12),var(--r13),var(--r14),var(--r15),var(--r16);
+}
+</style>
+<template id="feed">
+  <div class="gingham">
+    <main class="diary">
+      <aside class="keepsake">
+        <div class="cherries"></div>
+        <slot name="header"></slot><slot name="filters"></slot>
+      </aside>
+      <section class="notebook"><slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot></section>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="gingham">
+    <main class="diary">
+      <aside class="keepsake">
+        <div class="cherries"></div>
+        <slot name="header"></slot>
+      </aside>
+      <section class="notebook"><slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot></section>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="gingham"><main class="keepsake diary-access"><div class="cherries"></div><slot name="header"></slot><slot name="login"></slot></main></div>
+</template>
+<template id="item">
+  <div class="leaf">
+    <header class="leaf-date"><theme-text en="♥" tr="♥"></theme-text><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer class="leaf-foot"><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </div>
+</template>
