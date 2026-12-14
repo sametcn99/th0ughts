@@ -1,0 +1,96 @@
+<meta name="theme" content="twitter-classic-minimal" title="Twitter Classic Minimal">
+<script type="application/json" id="options">
+[
+  {"key":"accent","labels":{"en":"Twitter blue","tr":"Twitter mavisi"},"default":"#1da1f2"},
+  {"key":"row-pad","type":"range","labels":{"en":"Post padding","tr":"Gönderi iç boşluğu"},"min":10,"max":22,"unit":"px","default":"11"},
+  {"key":"media-radius","type":"range","labels":{"en":"Media corners","tr":"Medya köşeleri"},"min":0,"max":24,"unit":"px","default":"12"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --ui-font: Arial, Helvetica, sans-serif;
+  --on-accent: #06131e;
+  --focus: #77cfff;
+  --shadow: #00000055;
+  --backdrop: rgba(45,61,75,0.65);
+  --footer-surface: var(--canvas);
+  --footer-ink: var(--muted);
+  --canvas: #10171e;
+  --surface: #15202b;
+  --subtle: #1c2938;
+  --ink: #ffffff;
+  --muted: #9baebf;
+  --line: #38444d;
+  --accent-surface: #15314a;
+  --panel-shadow: #00000099;
+}
+.mini-stream {
+  --avatar-size: 42px;
+  --avatar-gap: 10px;
+  --inset: 16px;
+  --row-hover: #192734;
+  max-width: 590px;
+  margin: 0 auto;
+  font-size: 14px;
+}
+.mini-bar, .mini-heading { display: flex; align-items: center; justify-content: space-between; padding-inline: 16px; gap: 12px; }
+.mini-bar { background: var(--surface); border: 0 solid var(--line); border-width: 0 0 1px; }
+.mini-bar .social-nav { gap: 16px; color: var(--muted); }
+.mini-bar .social-nav .si-bird { display: block; width: 24px; color: var(--accent); }
+.mini-bar .social-nav .sn-home,.mini-bar .social-nav .sn-explore,.mini-bar .social-nav .sn-profile,.mini-bar .social-nav .sn-media,.mini-bar .social-nav .sn-follow,.mini-bar .social-nav span { display: none; }
+.mini-bar .social-nav .sn-compose .si-compose { display: block; color: var(--accent); }
+.mini-bar .social-nav button:hover,.mini-bar .social-nav a:hover { color: var(--accent); }
+.mini-bar .mast { gap: 14px; }
+.mini-bar .social-name span,.mini-bar .social-avatar { display: none; }
+.mini-bar .language-picker summary { border: 0; padding-inline: 0; }
+.mini-stream .social-meta { font-size: 14px; }
+.mini-stream .si-more { display: none; }
+.mini-stream .social-main { border: 0 solid var(--line); border-width: 0 1px; }
+.mini-heading { border: 0 solid var(--line); border-width: 0 0 1px; background: var(--surface); flex-wrap: wrap; }
+.mini-heading .social-search { width: 42%; background: var(--canvas); }
+.mini-heading .social-search input { font-size: 13px; }
+.mini-heading .social-tabs { gap: 24px; font-size: 15px; }
+.mini-heading .social-back { padding-inline: 0; gap: 4px; font-size: 17px; }
+.mini-heading .filter-scope { order: 3; width: 100%; padding: 0; }
+.mini-stream .social-actions { font-size: 13px; }
+.social-signin { max-width: 600px; }
+@media (max-width: 600px) {
+  .mini-stream { --inset: 12px; --avatar-size: 36px; }
+  .mini-stream .social-main { border: 0; }
+  .mini-heading,.mini-bar { padding-inline: 12px; gap: 6px; }
+  .mini-bar .social-nav,.mini-heading .social-tabs { gap: 12px; }
+  .mini-bar .wordmark { display: none; }
+  .mini-heading .social-search { gap: 2px; padding-inline: 8px; }
+  .mini-heading .social-tabs { font-size: 14px; }
+}
+</style>
+<template id="feed">
+  <div class="social-shell mini-stream">
+    <header class="mini-bar"><slot name="social-nav"></slot><slot name="header"></slot></header>
+    <main class="social-main">
+      <div class="mini-heading"><slot name="social-tabs"></slot><slot name="filters"></slot></div>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="social-shell mini-stream">
+    <header class="mini-bar"><slot name="social-nav"></slot><slot name="header"></slot></header>
+    <main class="social-main">
+      <div class="mini-heading"><slot name="social-tabs"></slot><slot name="social-search"></slot></div>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <div class="social-meta">
+    <slot name="avatar"></slot><slot name="author"></slot><slot name="social-handle"></slot><slot name="date"></slot><slot name="status"></slot><slot name="social-menu"></slot>
+  </div>
+  <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="tags"></slot><slot name="media"></slot>
+  <footer class="social-actions"><slot name="actions"></slot></footer>
+</template>
+<template id="login">
+  <header class="social-login"><slot name="header"></slot></header>
+  <main class="social-signin"><slot name="login"></slot></main>
+</template>

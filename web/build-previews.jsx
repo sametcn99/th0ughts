@@ -16,6 +16,7 @@ for (const lang of ["en", "tr"]) {
   });
   const controls = {
     login: <SignIn />,
+    bootstrap: <SignIn bootstrap />,
     composer: <Composer />,
     settings: <Settings previewSection="site" />,
     launcher: <Settings previewSection="" />,

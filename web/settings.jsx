@@ -12,6 +12,25 @@ import {
 } from "./shared.jsx";
 import CommentSettings from "./comment-settings.jsx";
 import Updates from "./updates.jsx";
+import UTMSettings, { invalidUTM } from "./utm-settings.tsx";
+import { checkTheme, readTheme } from "./theme-check.ts";
+import { downloadEncrypted, openBackup } from "./backup.ts";
+// Relative luminance of an sRGB theme option.
+function luminance(hex) {
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/../g)
+    .map((part) => {
+      const c = parseInt(part, 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function lagoonContrast(color) {
+  const bg = luminance(color),
+    fg = luminance("#153c33");
+  return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+}
 const sections = [
   "site",
   "appearance",
@@ -71,6 +90,7 @@ function FilePicker({ label, accept, onSelect }) {
             const file = event.target.files[0];
             if (!file) return;
             setFilename(file.name);
+            event.target.value = "";
             onSelect(file);
           }}
         />
@@ -79,6 +99,81 @@ function FilePicker({ label, accept, onSelect }) {
   );
 }
 
+function BackupControls({ a }) {
+  const password = useRef(null),
+    repeat = useRef(null);
+  function clear() {
+    password.current.value = "";
+    repeat.current.value = "";
+  }
+  return (
+    <fieldset className="backup-group" disabled={a.busy}>
+      <legend>{t("backups")}</legend>
+      <p>{t("backup_hint")}</p>
+      <label>
+        {t("backup_pass")}
+        <input type="password" ref={password} autoComplete="new-password" />
+      </label>
+      <label>
+        {t("backup_repeat")}
+        <input type="password" ref={repeat} autoComplete="new-password" />
+      </label>
+      <button
+        onClick={() =>
+          a.run(async () => {
+            const key = password.current.value;
+            if (key !== repeat.current.value) throw Error(t("backup_mismatch"));
+            clear();
+            await downloadEncrypted(key);
+          }, t("backup_ready"))
+        }
+      >
+        {t("backup_encrypt")}
+      </button>
+      <FilePicker
+        label="backup_open"
+        accept=".tbackup"
+        onSelect={(file) => {
+          if (confirm(t("confirm_restore")))
+            a.run(async () => {
+              const key = password.current.value;
+              clear();
+              const data = await openBackup(file, key);
+              try {
+                await req("/api/v1/restore", data, true);
+              } finally {
+                new Uint8Array(data).fill(0);
+              }
+              window.location.reload();
+            });
+        }}
+      />
+      <details>
+        <summary>{t("backup_legacy")}</summary>
+        <p>{t("backup_warning")}</p>
+        <a
+          href="/api/v1/backup"
+          onClick={(e) => {
+            if (a.busy || !confirm(t("backup_warning"))) e.preventDefault();
+          }}
+        >
+          {t("backup")}
+        </a>
+        <FilePicker
+          label="restore"
+          accept=".zip"
+          onSelect={(file) => {
+            if (confirm(t("confirm_restore")))
+              a.run(async () => {
+                await req("/api/v1/restore", file, true);
+                window.location.reload();
+              });
+          }}
+        />
+      </details>
+    </fieldset>
+  );
+}
 export default function Settings({ previewSection } = {}) {
   const [savedSection] = useState(
     () => previewSection ?? history.state?.savedSettingsSection,
@@ -99,7 +194,9 @@ export default function Settings({ previewSection } = {}) {
     [revision, setRevision] = useState(0);
   const [name, setName] = useState(""),
     [days, setDays] = useState(30),
-    [scopes, setScopes] = useState(["posts:read"]),
+    [scopes, setScopes] = useState([]),
+    [responsible, setResponsible] = useState(""),
+    [purpose, setPurpose] = useState(""),
     [secret, setSecret] = useState(""),
     [otp, setOTP] = useState(""),
     [recovery, codes] = useState(""),
@@ -161,7 +258,18 @@ export default function Settings({ previewSection } = {}) {
       current = false;
     };
   }, [open, tab, loadAttempt]);
+  function clearGrant() {
+    setName("");
+    setScopes([]);
+    setPurpose("");
+    setResponsible("");
+    setDays(30);
+  }
   function selectSection(next) {
+    if (next !== tab) {
+      issued("");
+      clearGrant();
+    }
     setTab(next);
     a.set("");
     verify(false);
@@ -198,6 +306,7 @@ export default function Settings({ previewSection } = {}) {
   const save = () =>
     a.run(async () => {
       if (draft?.theme.id === prefs.theme) {
+        await checkTheme(draft.source, prefs.options);
         await api("publish_theme", { settings: prefs, source: draft.source });
       } else {
         const options = { ...prefs.options };
@@ -205,6 +314,10 @@ export default function Settings({ previewSection } = {}) {
           const id = draft.theme.id;
           if (state.site.options?.[id]) options[id] = state.site.options[id];
           else delete options[id];
+        }
+        if (active && !active.builtin && dirty) {
+          const { source } = await api("get_theme", { id: prefs.theme });
+          await checkTheme(source, options);
         }
         await api("save_settings", { ...prefs, options });
       }
@@ -241,6 +354,7 @@ export default function Settings({ previewSection } = {}) {
             launcher.current?.focus();
             verify(false);
             issued("");
+            clearGrant();
             codes("");
             setSecret("");
             setOTP("");
@@ -335,6 +449,10 @@ export default function Settings({ previewSection } = {}) {
                       value={prefs.url}
                       onChange={(v) => set("url", v)}
                     />
+                    {prefs.url &&
+                      !prefs.url.toLowerCase().startsWith("https://") && (
+                        <p role="status">{t("site_https_hint")}</p>
+                      )}
                     <Field
                       label="cover"
                       value={prefs.cover}
@@ -351,6 +469,10 @@ export default function Settings({ previewSection } = {}) {
                       </select>
                     </label>
                   </fieldset>
+                  <UTMSettings
+                    settings={prefs.utm}
+                    onChange={(v) => set("utm", v)}
+                  />
                 </>
               )}
               {tab === "appearance" && (
@@ -366,12 +488,16 @@ export default function Settings({ previewSection } = {}) {
                       }}
                     >
                       {available.map((k) => (
-                        <option key={k.id} value={k.id}>
+                        <option key={k.id} value={k.id} disabled={k.blocked}>
                           {k.name}
+                          {k.blocked ? " · " + t("theme_blocked") : ""}
                         </option>
                       ))}
                     </select>
                   </label>
+                  {themes.some((item) => item.blocked) && (
+                    <p role="status">{t("theme_blocked_help")}</p>
+                  )}
                   {active?.missing?.length > 0 && (
                     <p role="status">
                       {t("theme_missing").replace(
@@ -400,48 +526,66 @@ export default function Settings({ previewSection } = {}) {
                             labels.en ||
                             Object.values(labels)[0];
                           return (
-                            <label key={o.key}>
-                              <span>
-                                {label(o.labels)}
-                                {["color", "range"].includes(
-                                  o.type || "color",
-                                ) && (
-                                  <small aria-hidden="true">
-                                    {v}
-                                    {o.type === "range" ? o.unit : ""}
-                                  </small>
+                            <React.Fragment key={o.key}>
+                              <label>
+                                <span>
+                                  {label(o.labels)}
+                                  {["color", "range"].includes(
+                                    o.type || "color",
+                                  ) && (
+                                    <small aria-hidden="true">
+                                      {v}
+                                      {o.type === "range" ? o.unit : ""}
+                                    </small>
+                                  )}
+                                </span>
+                                {o.type === "select" ? (
+                                  <select
+                                    value={v}
+                                    onChange={(e) => change(e.target.value)}
+                                  >
+                                    {o.choices.map((c) => (
+                                      <option key={c.value} value={c.value}>
+                                        {label(c.labels)}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : o.type === "toggle" ? (
+                                  <input
+                                    type="checkbox"
+                                    checked={v === "1"}
+                                    onChange={(e) =>
+                                      change(e.target.checked ? "1" : "0")
+                                    }
+                                  />
+                                ) : (
+                                  <input
+                                    type={
+                                      o.type === "range" ? "range" : "color"
+                                    }
+                                    min={o.min ?? 0}
+                                    max={o.max}
+                                    step={o.step ?? "any"}
+                                    value={v}
+                                    onChange={(e) => change(e.target.value)}
+                                  />
                                 )}
-                              </span>
-                              {o.type === "select" ? (
-                                <select
-                                  value={v}
-                                  onChange={(e) => change(e.target.value)}
-                                >
-                                  {o.choices.map((c) => (
-                                    <option key={c.value} value={c.value}>
-                                      {label(c.labels)}
-                                    </option>
-                                  ))}
-                                </select>
-                              ) : o.type === "toggle" ? (
-                                <input
-                                  type="checkbox"
-                                  checked={v === "1"}
-                                  onChange={(e) =>
-                                    change(e.target.checked ? "1" : "0")
-                                  }
-                                />
-                              ) : (
-                                <input
-                                  type={o.type === "range" ? "range" : "color"}
-                                  min={o.min ?? 0}
-                                  max={o.max}
-                                  step={o.step ?? "any"}
-                                  value={v}
-                                  onChange={(e) => change(e.target.value)}
-                                />
-                              )}
-                            </label>
+                              </label>
+                              {prefs.theme === "lagoon" &&
+                                o.key === "current" &&
+                                lagoonContrast(v) < 4.5 && (
+                                  <div className="contrast-warning">
+                                    <p role="status">{t("contrast_warning")}</p>
+                                    <button
+                                      type="button"
+                                      className="secondary"
+                                      onClick={() => change(o.default)}
+                                    >
+                                      {t("reset_color")}
+                                    </button>
+                                  </div>
+                                )}
+                            </React.Fragment>
                           );
                         })}
                       </div>
@@ -521,11 +665,11 @@ export default function Settings({ previewSection } = {}) {
                       accept=".html"
                       onSelect={(f) => {
                         a.run(async () => {
-                          const source = await f.text();
-                          const result = await api("preview_theme", {
+                          const source = await readTheme(f);
+                          const result = await checkTheme(
                             source,
-                            options: prefs.options,
-                          });
+                            prefs.options,
+                          );
                           setDraft({ ...result, source });
                           setVersions(null);
                           setPrefs((p) => {
@@ -646,12 +790,17 @@ export default function Settings({ previewSection } = {}) {
                         }
                         onClick={() =>
                           a.run(async () => {
-                            await api(
-                              "install_theme",
-                              versions?.length
-                                ? { source: versions[revision] }
-                                : { rollback: prefs.theme },
+                            const source = versions?.length
+                              ? versions[revision]
+                              : (await api("get_theme", { id: prefs.theme }))
+                                  .previous;
+                            const result = await checkTheme(
+                              source,
+                              state.site.options,
                             );
+                            if (result.theme.id !== prefs.theme)
+                              throw Error(t("invalid_theme"));
+                            await api("install_theme", { source });
                             setVersions(null);
                             setDraft(null);
                             setThemes(await api("list_themes"));
@@ -749,7 +898,12 @@ export default function Settings({ previewSection } = {}) {
               {tab === "tokens" && (
                 <>
                   <div className="field-pair">
-                    <Field label="token_name" value={name} onChange={setName} />
+                    <Field
+                      label="token_name"
+                      maxLength={100}
+                      value={name}
+                      onChange={setName}
+                    />
                     <Field
                       label="expiry"
                       type="number"
@@ -759,8 +913,21 @@ export default function Settings({ previewSection } = {}) {
                       onChange={setDays}
                     />
                   </div>
+                  <Field
+                    label="token_purpose"
+                    value={purpose}
+                    onChange={setPurpose}
+                    maxLength={240}
+                  />
+                  <Field
+                    label="token_responsible"
+                    value={responsible}
+                    onChange={setResponsible}
+                    maxLength={100}
+                  />
                   <fieldset>
                     <legend>{t("permissions")}</legend>
+                    <p>{t("public_access_hint")}</p>
                     <div className="scope-grid">
                       {[
                         "posts:read",
@@ -786,8 +953,13 @@ export default function Settings({ previewSection } = {}) {
                       ))}
                     </div>
                   </fieldset>
+                  {scopes.includes("posts:read") && (
+                    <p role="status">{t("private_access_hint")}</p>
+                  )}
                   <button
                     disabled={
+                      !purpose.trim() ||
+                      !responsible.trim() ||
                       loading ||
                       a.busy ||
                       !name.trim() ||
@@ -798,15 +970,17 @@ export default function Settings({ previewSection } = {}) {
                     }
                     onClick={() =>
                       a.run(async () => {
-                        issued(
-                          await api("create_token", {
-                            name,
-                            scopes,
-                            expires: new Date(
-                              Date.now() + Number(days) * 86400000,
-                            ).toISOString(),
-                          }),
-                        );
+                        const created = await api("create_token", {
+                          name,
+                          purpose,
+                          responsible,
+                          scopes,
+                          expires: new Date(
+                            Date.now() + Number(days) * 86400000,
+                          ).toISOString(),
+                        });
+                        if (dialog.current?.open) issued(created);
+                        clearGrant();
                         setTokens(await api("list_tokens"));
                       })
                     }
@@ -824,12 +998,25 @@ export default function Settings({ previewSection } = {}) {
                   )}
                   {tokens.map((x) => (
                     <p className="grant-row" key={x.id}>
-                      {x.grant.name}{" "}
+                      <span>
+                        <strong>{x.grant.name}</strong>
+                        <br /> {x.grant.purpose || t("legacy_token")}{" "}
+                        {x.grant.responsible && " · " + x.grant.responsible}
+                        <br /> {x.grant.scopes.map(t).join(", ")}
+                        <br />{" "}
+                        {t(
+                          Date.parse(x.grant.expires) <= Date.now()
+                            ? "token_expired"
+                            : "token_until",
+                        )}{" "}
+                        {new Date(x.grant.expires).toLocaleString(state.lang)}
+                      </span>
                       <button
                         className="secondary"
                         onClick={() =>
                           a.run(async () => {
                             await api("revoke_token", { id: x.id });
+                            issued("");
                             setTokens(await api("list_tokens"));
                           })
                         }
@@ -871,23 +1058,7 @@ export default function Settings({ previewSection } = {}) {
                   >
                     {t("save")}
                   </button>
-                  <fieldset className="backup-group">
-                    <legend>{t("backups")}</legend>
-                    <p>
-                      <a href="/api/v1/backup">{t("backup")}</a>
-                    </p>
-                    <FilePicker
-                      label="restore"
-                      accept=".zip"
-                      onSelect={(f) => {
-                        if (confirm(t("confirm_restore")))
-                          a.run(async () => {
-                            await req("/api/v1/restore", f, true);
-                            locationReload();
-                          });
-                      }}
-                    />
-                  </fieldset>
+                  <BackupControls a={a} />
                 </>
               )}
               {tab === "security" && (
@@ -905,7 +1076,11 @@ export default function Settings({ previewSection } = {}) {
                       onClick={() =>
                         a.run(async () => {
                           await req("/auth/logout");
-                          sessionStorage.removeItem("editing");
+                          try {
+                            sessionStorage.removeItem("editing");
+                          } catch {
+                            /* Storage unavailable. */
+                          }
                           window.location.assign("/");
                         })
                       }
@@ -928,11 +1103,21 @@ export default function Settings({ previewSection } = {}) {
           </div>
           <footer className="settings-footer">
             <Notice action={a} />
-            {editable && dirty && !a.message && !a.busy && (
-              <span className="dirty-state">{t("unsaved")}</span>
+            {editable && invalidUTM(prefs.utm) && tab !== "site" && (
+              <span role="alert">{t("utm_check_site")}</span>
             )}
+            {editable &&
+              dirty &&
+              !a.message &&
+              !a.busy &&
+              !invalidUTM(prefs.utm) && (
+                <span className="dirty-state">{t("unsaved")}</span>
+              )}
             {editable && (
-              <button disabled={a.busy || loading || !dirty} onClick={save}>
+              <button
+                disabled={a.busy || loading || !dirty || invalidUTM(prefs.utm)}
+                onClick={save}
+              >
                 {t("save")}
               </button>
             )}

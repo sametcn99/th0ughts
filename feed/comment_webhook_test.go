@@ -49,7 +49,8 @@ func TestWebhookRecoveryAndRetry(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer receiver.Close()
-	cfg := CommentWebhookSettings{Enabled: true, URL: receiver.URL + "/events", Secret: ID(32)}
+	minimal := false
+	cfg := CommentWebhookSettings{MetadataOnly: &minimal, Enabled: true, URL: receiver.URL + "/events", Secret: ID(32)}
 	requireOK := func(e error) {
 		t.Helper()
 		if e != nil {
@@ -129,6 +130,36 @@ func TestWebhookRecoveryAndRetry(t *testing.T) {
 	if redirected.Load() || len(bodies) != 4 {
 		t.Fatal("old event forwarded to a new generation")
 	}
+	cfg.URL = receiver.URL + "/events"
+	requireOK(lib.ConfigureCommentWebhook(ctx, owner, cfg))
+	c.Name = "Private reader"
+	c.Images = []string{"private-image"}
+	c.Format = "text"
+	stage()
+	minimal = true
+	requireOK(lib.ConfigureCommentWebhook(ctx, owner, cfg))
+	deliver()
+	if len(bodies) != 4 {
+		t.Fatal("full event forwarded after enabling minimization")
+	}
+	stage()
+	job, e := Read[webhookJob](ctx, lib.Service.DB, "system", "webhook-intent")
+	requireOK(e)
+	checkMetadata := func(data Comment) {
+		t.Helper()
+		if data.Body != "" || data.Name != "" || data.Format != "" || len(data.Images) != 0 || data.ID != c.ID || data.Post != c.Post || data.Status != c.Status {
+			t.Fatal("unexpected metadata projection")
+		}
+	}
+	checkMetadata(job.Event.Data)
+	restart()
+	deliver()
+	if len(bodies) != 5 {
+		t.Fatal("missing metadata event")
+	}
+	var event commentEvent
+	requireOK(json.Unmarshal(bodies[4], &event))
+	checkMetadata(event.Data)
 }
 
 func TestWebhookConfiguration(t *testing.T) {
@@ -157,6 +188,10 @@ func TestWebhookConfiguration(t *testing.T) {
 	}
 	if err := l.ConfigureCommentWebhook(ctx, owner, cfg); err != nil {
 		t.Fatal(err)
+	}
+	initial, err := l.CommentWebhook(ctx, owner)
+	if err != nil || !initial.MetadataOnly {
+		t.Fatal("new receiver should get metadata only")
 	}
 	secret := cfg.Secret
 	cfg.Secret = ""

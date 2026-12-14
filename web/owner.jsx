@@ -8,8 +8,6 @@ import {
   Field,
   Notice,
   useAction,
-  SignIn,
-  ceremony,
 } from "./shared.jsx";
 import { createRoot } from "react-dom/client";
 import { Thread } from "./comments.jsx";
@@ -89,44 +87,106 @@ function blank() {
     revision: 0,
   };
 }
-function savedDraft() {
+function restoreEditor() {
   try {
-    return JSON.parse(sessionStorage.getItem("editing"));
+    const saved = JSON.parse(sessionStorage.getItem("editing"));
+    // Older clients stored a bare post. Treat it as unsaved on upgrade.
+    const post = saved?.post ?? saved;
+    if (post?.text && ["tr", "en"].includes(post.original)) {
+      return {
+        post,
+        lang: saved.lang ?? post.original,
+        clean: saved.clean === true,
+      };
+    }
   } catch {
-    return null;
+    // Storage is optional in private browsing.
+  }
+  return { post: blank(), lang: state.lang, clean: true };
+}
+function clearEditor() {
+  try {
+    sessionStorage.removeItem("editing");
+  } catch {
+    /* Storage unavailable. */
   }
 }
 export function Composer() {
-  const editor = useRef(null);
-  const [post, set] = useState(() => savedDraft() || blank()),
-    [lang, langSet] = useState(post?.original || state.lang);
-  const a = useAction();
-  const hasDraft = Boolean(
-    post.id ||
-    post.pinned ||
-    post.tags?.length ||
-    Object.values(post.text).some(
-      (tr) => tr.body || tr.title || tr.description || tr.media?.length,
-    ),
+  const editor = useRef(null),
+    dialog = useRef(null),
+    switching = useRef(false);
+  const [initial] = useState(restoreEditor);
+  const [post, set] = useState(initial.post),
+    [lang, langSet] = useState(initial.lang);
+  const [baseline, setBaseline] = useState(() =>
+    initial.clean ? JSON.stringify(initial.post) : null,
   );
+  const [pending, ask] = useState(null);
+  const [storageFailed, warn] = useState(false);
+  const a = useAction();
+  const clean = baseline === JSON.stringify(post);
+  const hasDraft = Boolean(post.id || !clean);
+  const publishedPost = Object.values(post.text).some((tr) => tr.published);
   useEffect(() => {
-    if (hasDraft) sessionStorage.setItem("editing", JSON.stringify(post));
-    else sessionStorage.removeItem("editing");
-  }, [post, hasDraft]);
+    try {
+      if (hasDraft)
+        sessionStorage.setItem(
+          "editing",
+          JSON.stringify({ post, lang, clean }),
+        );
+      else sessionStorage.removeItem("editing");
+      warn(false);
+    } catch {
+      warn(hasDraft);
+    }
+  }, [post, lang, clean, hasDraft]);
   useEffect(() => {
-    const click = (e) => {
-      const id = e.target.closest?.("[data-edit]")?.dataset.edit;
-      if (id)
-        a.run(async () => {
-          const p = await api("get_post", { id, private: true });
-          set(p);
-          langSet(p.original);
-          editor.current?.focus();
-        });
+    if (pending !== null) dialog.current?.showModal();
+  }, [pending]);
+  function load(next) {
+    setBaseline(JSON.stringify(next));
+    set(next);
+    langSet(next.original);
+    ask(null);
+    requestAnimationFrame(() => editor.current?.focus());
+  }
+  function switchTo(id, saveFirst = false) {
+    if (switching.current || a.busy) return;
+    switching.current = true;
+    a.run(async () => {
+      try {
+        // Fetch first so a failed switch never duplicates a saved draft.
+        const next = id
+          ? await api("get_post", { id, private: true })
+          : blank();
+        if (saveFirst) await api("save_post", payload(false));
+        load(next);
+      } finally {
+        switching.current = false;
+      }
+    }, "");
+  }
+  function changePost(id) {
+    if (switching.current || a.busy || pending !== null) return;
+    if (id && id === post.id) {
+      editor.current?.focus();
+      return;
+    }
+    if (!clean) {
+      a.set("");
+      ask(id);
+      return;
+    }
+    switchTo(id);
+  }
+  useEffect(() => {
+    const click = (event) => {
+      const id = event.target.closest?.("[data-edit]")?.dataset.edit;
+      if (id) changePost(id);
     };
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
-  }, []);
+  });
   const edit = (key, val) => set((p) => ({ ...p, [key]: val }));
   const tr = post?.text[lang] || translation();
   const shownMedia = [...(post?.media || []), ...(tr.media || [])];
@@ -138,22 +198,24 @@ export function Composer() {
         [lang]: { ...(p.text[lang] || translation()), [key]: val },
       },
     }));
+  function payload(published) {
+    return {
+      ...post,
+      tags: (post.tags || []).filter(Boolean),
+      text: {
+        ...post.text,
+        [lang]: {
+          ...tr,
+          cover: shownMedia.includes(tr.cover) ? tr.cover : "",
+          published,
+        },
+      },
+    };
+  }
   function save(published) {
     a.run(async () => {
-      const body = {
-        ...post,
-        tags: (post.tags || []).filter(Boolean),
-        text: {
-          ...post.text,
-          [lang]: {
-            ...tr,
-            cover: shownMedia.includes(tr.cover) ? tr.cover : "",
-            published,
-          },
-        },
-      };
-      await api("save_post", body);
-      sessionStorage.removeItem("editing");
+      await api("save_post", payload(published));
+      clearEditor();
       location.reload();
     });
   }
@@ -163,207 +225,251 @@ export function Composer() {
       className="panel compose-panel"
       aria-label={t(post.id ? "edit" : "write")}
     >
-      {post.id && <h2>{t("edit")}</h2>}
-      <label className="compose-body">
-        <span className="visually-hidden">{t("body")}</span>
-        <textarea
-          ref={editor}
-          placeholder={t("compose_hint")}
-          rows={2}
-          value={tr.body}
-          onChange={(e) => setTr("body", e.target.value)}
-        />
-      </label>
-      <details className="compose-options" key={post.id || "new"}>
-        <summary>{t("post_options")}</summary>
-        <div className="tabs">
-          {["en", "tr"].map((l) => (
+      {pending !== null && (
+        <dialog
+          ref={dialog}
+          className="switch-dialog"
+          aria-labelledby="switch-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            if (!a.busy) {
+              ask(null);
+              requestAnimationFrame(() => editor.current?.focus());
+            }
+          }}
+        >
+          <h2 id="switch-title">{t("unsaved")}</h2>
+          <p>{t(publishedPost ? "published_switch" : "switch_hint")}</p>
+          <div className="row">
             <button
-              key={l}
-              lang={l}
-              aria-pressed={l === lang}
-              onClick={() => langSet(l)}
+              autoFocus
+              disabled={a.busy}
+              onClick={() => {
+                ask(null);
+                requestAnimationFrame(() => editor.current?.focus());
+              }}
             >
-              {t("lang_" + l)}
+              {t("keep_writing")}
             </button>
-          ))}
-        </div>
-        <label>
-          {t("original")}
-          <select
-            value={post.original}
-            onChange={(e) => edit("original", e.target.value)}
-          >
-            <option value="en">{t("lang_en")}</option>
-            <option value="tr">{t("lang_tr")}</option>
-          </select>
-        </label>
-        <Field
-          label="title"
-          value={tr.title}
-          onChange={(v) => setTr("title", v)}
-        />
-        <Field
-          label="description"
-          value={tr.description}
-          onChange={(v) => setTr("description", v)}
-        />
-        <Field
-          label="tags"
-          value={(post.tags || []).join(",")}
-          onChange={(v) =>
-            edit(
-              "tags",
-              v.split(",").map((s) => s.trim()),
-            )
-          }
-        />
-        <label>
-          {t("media")}
-          <input
-            type="file"
-            multiple
-            accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
-            onChange={(e) => {
-              const files = [...e.target.files];
-              a.run(async () => {
-                for (const file of files) {
-                  const m = await req("/api/v1/upload", file, true);
-                  set((p) => ({
-                    ...p,
-                    text: {
-                      ...p.text,
-                      [lang]: {
-                        ...(p.text[lang] || translation()),
-                        media: [...(p.text[lang]?.media || []), m.id],
-                      },
-                    },
-                  }));
-                }
-              });
-            }}
-          />
-        </label>
-        {shownMedia.length > 0 && (
-          <p>
-            {t(
-              "media_count_" +
-                new Intl.PluralRules(state.lang).select(shownMedia.length),
-            ).replace(
-              "{count}",
-              new Intl.NumberFormat(state.lang).format(shownMedia.length),
+            {!publishedPost && pending && (
+              <button
+                className="secondary"
+                disabled={a.busy || !hasContent}
+                onClick={() => switchTo(pending, true)}
+              >
+                {t("save_switch")}
+              </button>
             )}
-          </p>
-        )}
-        {shownMedia.length > 0 && (
-          <label>
-            {t("post_cover")}
-            <select
-              value={tr.cover || ""}
-              onChange={(e) => setTr("cover", e.target.value)}
-            >
-              <option value="">{t("automatic")}</option>
-              {shownMedia.map((id, index) => (
-                <option key={id} value={id}>
-                  {tr.alt?.[id] || t("media") + " " + (index + 1)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {shownMedia.map((id) => (
-          <div key={id}>
-            <Field
-              label="alt"
-              value={tr.alt?.[id]}
-              onChange={(v) => setTr("alt", { ...tr.alt, [id]: v })}
-            />
             <button
               className="secondary"
-              onClick={() =>
-                post.media?.includes(id)
-                  ? edit(
-                      "media",
-                      post.media.filter((m) => m !== id),
-                    )
-                  : setTr(
-                      "media",
-                      tr.media.filter((m) => m !== id),
-                    )
-              }
+              disabled={a.busy}
+              onClick={() => switchTo(pending)}
             >
-              {t("remove")}
+              {t("discard_switch")}
             </button>
           </div>
-        ))}
-        {["review", "open"].includes(state.site.comments?.mode) && (
+          <Notice action={a} />
+        </dialog>
+      )}
+      {storageFailed && <p role="alert">{t("local_draft_failed")}</p>}
+      <div inert={a.busy}>
+        {post.id && <h2>{t("edit")}</h2>}
+        <label className="compose-body">
+          <span className="visually-hidden">{t("body")}</span>
+          <textarea
+            ref={editor}
+            placeholder={t("compose_hint")}
+            rows={2}
+            value={tr.body}
+            onChange={(e) => setTr("body", e.target.value)}
+          />
+        </label>
+        <details className="compose-options" key={post.id || "new"}>
+          <summary>{t("post_options")}</summary>
+          <div className="tabs">
+            {["en", "tr"].map((l) => (
+              <button
+                key={l}
+                lang={l}
+                aria-pressed={l === lang}
+                onClick={() => langSet(l)}
+              >
+                {t("lang_" + l)}
+              </button>
+            ))}
+          </div>
+          <label>
+            {t("original")}
+            <select
+              value={post.original}
+              onChange={(e) => edit("original", e.target.value)}
+            >
+              <option value="en">{t("lang_en")}</option>
+              <option value="tr">{t("lang_tr")}</option>
+            </select>
+          </label>
+          <Field
+            label="title"
+            value={tr.title}
+            onChange={(v) => setTr("title", v)}
+          />
+          <Field
+            label="description"
+            value={tr.description}
+            onChange={(v) => setTr("description", v)}
+          />
+          <Field
+            label="tags"
+            value={(post.tags || []).join(",")}
+            onChange={(v) =>
+              edit(
+                "tags",
+                v.split(",").map((s) => s.trim()),
+              )
+            }
+          />
+          <label>
+            {t("media")}
+            <input
+              type="file"
+              multiple
+              accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
+              onChange={(e) => {
+                const files = [...e.target.files];
+                a.run(async () => {
+                  for (const file of files) {
+                    const m = await req("/api/v1/upload", file, true);
+                    set((p) => ({
+                      ...p,
+                      text: {
+                        ...p.text,
+                        [lang]: {
+                          ...(p.text[lang] || translation()),
+                          media: [...(p.text[lang]?.media || []), m.id],
+                        },
+                      },
+                    }));
+                  }
+                });
+              }}
+            />
+          </label>
+          {shownMedia.length > 0 && (
+            <p>
+              {t(
+                "media_count_" +
+                  new Intl.PluralRules(state.lang).select(shownMedia.length),
+              ).replace(
+                "{count}",
+                new Intl.NumberFormat(state.lang).format(shownMedia.length),
+              )}
+            </p>
+          )}
+          {shownMedia.length > 0 && (
+            <label>
+              {t("post_cover")}
+              <select
+                value={tr.cover || ""}
+                onChange={(e) => setTr("cover", e.target.value)}
+              >
+                <option value="">{t("automatic")}</option>
+                {shownMedia.map((id, index) => (
+                  <option key={id} value={id}>
+                    {tr.alt?.[id] || t("media") + " " + (index + 1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {shownMedia.map((id) => (
+            <div key={id}>
+              <Field
+                label="alt"
+                value={tr.alt?.[id]}
+                onChange={(v) => setTr("alt", { ...tr.alt, [id]: v })}
+              />
+              <button
+                className="secondary"
+                onClick={() =>
+                  post.media?.includes(id)
+                    ? edit(
+                        "media",
+                        post.media.filter((m) => m !== id),
+                      )
+                    : setTr(
+                        "media",
+                        tr.media.filter((m) => m !== id),
+                      )
+                }
+              >
+                {t("remove")}
+              </button>
+            </div>
+          ))}
+          {["review", "open"].includes(state.site.comments?.mode) && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={!!post.commentsClosed}
+                onChange={(e) => edit("commentsClosed", e.target.checked)}
+              />
+              {t("lock_thread")}
+            </label>
+          )}
           <label className="check">
             <input
               type="checkbox"
-              checked={!!post.commentsClosed}
-              onChange={(e) => edit("commentsClosed", e.target.checked)}
+              checked={post.pinned}
+              onChange={(e) => edit("pinned", e.target.checked)}
             />
-            {t("lock_thread")}
+            {t("pin")}
           </label>
-        )}
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={post.pinned}
-            onChange={(e) => edit("pinned", e.target.checked)}
-          />
-          {t("pin")}
-        </label>
-      </details>
-      <div className="row">
-        <button disabled={a.busy || !hasContent} onClick={() => save(true)}>
-          {t("publish")}
-        </button>
-        <button
-          className="secondary"
-          disabled={a.busy || !hasContent}
-          onClick={() => save(false)}
-        >
-          {t(tr.published ? "unpublish" : "save_draft")}
-        </button>
-        {hasDraft && (
+        </details>
+        <div className="row">
+          <button disabled={a.busy || !hasContent} onClick={() => save(true)}>
+            {t("publish")}
+          </button>
           <button
             className="secondary"
-            disabled={a.busy}
-            onClick={() => {
-              set(blank());
-              langSet(state.lang);
-              editor.current?.focus();
-            }}
+            disabled={a.busy || !hasContent}
+            onClick={() => save(false)}
           >
-            {t("cancel")}
+            {t(tr.published ? "unpublish" : "save_draft")}
           </button>
-        )}
-        {post.id && (
-          <button
-            className="secondary"
-            onClick={() => {
-              if (confirm(t("confirm_delete")))
-                a.run(async () => {
-                  await api("delete_post", { id: post.id });
-                  sessionStorage.removeItem("editing");
-                  location.reload();
-                });
-            }}
-          >
-            {t("delete")}
-          </button>
-        )}
+          {hasDraft && (
+            <button
+              className="secondary"
+              disabled={a.busy}
+              onClick={() => changePost("")}
+            >
+              {t("cancel")}
+            </button>
+          )}
+          {post.id && (
+            <button
+              className="secondary"
+              onClick={() => {
+                if (confirm(t("confirm_delete")))
+                  a.run(async () => {
+                    await api("delete_post", { id: post.id });
+                    clearEditor();
+                    location.reload();
+                  });
+              }}
+            >
+              {t("delete")}
+            </button>
+          )}
+        </div>
       </div>
-      <Notice action={a} />
+      {pending === null && <Notice action={a} />}
     </section>
   );
 }
 if (typeof document !== "undefined") {
   const thread = document.getElementById("comments");
   if (thread && state.thread) createRoot(thread).render(<Thread />);
-  if (location.pathname === "/login") mount("login", <SignIn />);
-  else if (state.setup) mount("composer", <Setup />);
+  if (state.setup) mount("composer", <Setup />);
   else if (state.owner) {
     mount("composer", <Composer />);
     mount("settings", <Settings />);

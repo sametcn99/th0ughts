@@ -20,7 +20,9 @@ import { chromium, expect } from "@playwright/test";
 
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const binary = process.env.TEST_BINARY || path.join(root, "bin/th0ughts");
+// The browser fixture uses the same handlers with a synthetic mail resolver.
+const fixture = process.env.TEST_COMMENT_BINARY;
+const binary = fixture || process.env.TEST_BINARY || path.join(root, "bin/th0ughts");
 const destination = path.join(root, "pages/public/screenshots");
 const photo = path.join(root, "scripts/fixtures/great-wave.jpg");
 const manifest = [];
@@ -372,6 +374,8 @@ async function capturePublishing(owner, detail, draft, shot) {
     { target: form },
   );
   await button(form, "Cancel").click();
+  await button(owner, "Discard changes").click();
+  await expect(form.getByLabel("Post text (Markdown)")).toHaveValue("");
   await navigate(owner, "/?post=" + detail.id + "&lang=en");
   await button(owner, "Edit").click();
   await form.locator("summary").click();
@@ -434,6 +438,21 @@ async function captureSettings(owner, shot) {
     "Site profile and language settings",
     "Site profili ve dil ayarları",
   );
+  const toggle = panel.getByLabel("Add parameters to external post links");
+  await toggle.check();
+  await button(panel, "Remove utm_campaign").click();
+  await panel.locator(".utm-settings").evaluate((element) =>
+    element.scrollIntoView({ block: "start" }),
+  );
+  await panelShot(
+    "outbound-utm",
+    "publishing",
+    "Automatic parameters for external post links",
+    "Gönderilerdeki dış bağlantılar için otomatik parametreler",
+  );
+  // Discard unsaved example values before taking the other settings views.
+  await navigate(owner, "/?lang=en");
+  await button(owner, "Settings").click();
   await tab("Updates");
   await expect(panel.getByText("Running version", {exact:false})).toBeVisible();
   await panelShot("updates", "publishing", "Application updates", "Uygulama güncellemeleri");
@@ -481,7 +500,7 @@ async function captureSettings(owner, shot) {
   for (const title of ["Notebook One", "Notebook Two", "Notebook Three"]) {
     await owner.request.post("/api/v1/install_theme", {
       headers: {"X-Th0ughts-Request":"1"},
-      data: {source:`<meta name="theme" content="notebook" title="${title}">`},
+      data: {source:(await readFile(path.join(root,"themes/starter.html"),"utf8")).replace('content="starter" title="Starter"', `content="notebook" title="${title}"`)},
       failOnStatusCode:true,
     });
   }
@@ -492,6 +511,8 @@ async function captureSettings(owner, shot) {
   await panelShot("theme-history","appearance","Theme downloads and revision history","Tema indirme ve sürüm geçmişi");
   await tab("Access tokens");
   await panel.getByLabel("Token name").fill("Notebook CLI");
+  await panel.getByLabel("Purpose").fill("Publish studio notes");
+  await panel.getByLabel("Responsible person or team").fill("Editorial team");
   await panel.getByLabel("Write posts").check();
   await panelShot(
     "tokens",
@@ -509,7 +530,7 @@ async function captureSettings(owner, shot) {
     { mask: [panel.locator("output")] },
   );
   await tab("Storage");
-  await panel.getByText("Download backup").waitFor();
+  await button(panel, "Download encrypted backup").waitFor();
   await panelShot(
     "storage",
     "storage",
@@ -666,9 +687,10 @@ async function captureAll(staging, dataDir) {
   const master = randomBytes(32).toString("hex");
   const app = spawn(
     binary,
-    [...(process.platform === "linux" && ["x64","arm64"].includes(process.arch) ? ["-managed-updates"] : []), "-listen", "127.0.0.1:0", "-data", dataDir, "serve"],
+    fixture ? ["-test.run=^TestCommentBrowser$"] :
+      [...(process.platform === "linux" && ["x64","arm64"].includes(process.arch) ? ["-managed-updates"] : []), "-listen", "127.0.0.1:0", "-data", dataDir, "serve"],
     {
-      env: { ...process.env, TH0UGHTS_MASTER_KEY: master },
+      env: { ...process.env, TH0UGHTS_MASTER_KEY: master, ...(fixture && { TEST_COMMENT_DIR: dataDir }) },
       stdio: ["ignore", "ignore", "pipe"],
     },
   );

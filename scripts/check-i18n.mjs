@@ -15,10 +15,16 @@ for (const key of Object.keys(en)) {
   assert.ok(en[key].trim() && tr[key].trim(), key);
   assert.deepEqual(placeholders(en[key]), placeholders(tr[key]), key);
 }
-for (const file of fs.readdirSync("web").filter((f) => f.endsWith(".jsx"))) {
+for (const file of fs
+  .readdirSync("web")
+  .filter((f) => /\.tsx?$|\.jsx$/.test(f))) {
   const src = parse(fs.readFileSync("web/" + file, "utf8"), {
     sourceType: "module",
-    plugins: ["jsx"],
+    plugins: file.endsWith(".tsx")
+      ? ["jsx", "typescript"]
+      : file.endsWith(".ts")
+        ? ["typescript"]
+        : ["jsx"],
   });
   function visit(n) {
     if (!n || typeof n !== "object") return;

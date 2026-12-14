@@ -2,7 +2,7 @@
 
 A single-owner microblog with two pages. Readers open the timeline at `/`. The owner opens `/login` directly, signs in, and writes, translates, uploads media, changes themes, and manages the site on the same timeline.
 
-Go serves the initial HTML and the embedded React application. Reading, searching, pagination, per-post links, RSS, and Markdown work without JavaScript. The timeline loads 20 posts at a time and appends the next page as you scroll. One server process owns the data store. On managed installations, a launcher restarts the server during updates.
+Go serves the initial HTML and the embedded React application. Reading, searching, pagination, per-post links, RSS, and Markdown work without JavaScript. The timeline loads 20 posts at a time and appends the next page as you scroll. Select **Load older posts manually** to switch to button-controlled loading for this tab. Search keeps the current tag. Select **Remove tag filter** to search the entire timeline. One server process owns the data store. On managed installations, a launcher restarts the server during updates.
 
 ## Install on a VPS
 
@@ -20,7 +20,7 @@ From the repository root, create a persistent master key and start the service.
 
 ```sh
 umask 077
-openssl rand -hex 32 > master.key
+test -e master.key || openssl rand -hex 32 > master.key
 export TH0UGHTS_MASTER_KEY="$(cat master.key)"
 docker compose -p thoughts -f deploy/compose.sqlite.yaml up -d --build
 ```
@@ -31,7 +31,13 @@ The application requires one environment variable, `TH0UGHTS_MASTER_KEY`. The in
 
 ## Publishing
 
+Use the search box in any built-in theme to combine [search operators](docs/interfaces.md#timeline-search). Try `"night sky" #photo since:2026-03-01 until:2026-04-01 -rain sort:oldest` for March photos tagged **photo** with that phrase and no mention of rain. Dates use UTC. For posts with attachments, add `filter:media`. Custom themes can also offer [removable filters and sort links](docs/themes.md#optional-search-controls).
+
 Write directly in the timeline and select **Publish** or **Save draft**. Short posts appear in full. A title or more than 280 visible characters gives the post an article preview in the same timeline. Its permanent link opens the complete text and attachments. Use **Post options** to add a title, tags, media or a translation. English and Turkish tabs edit the same post. **Original language** controls the fallback when a translation has not been published. The original must be published for the post to appear publicly. **Edit** opens its current revision. Concurrent edits return a conflict so another client's changes survive.
+
+To tag outbound links, open **Settings → Site → External links · UTM**. This is off by default. Enable it to edit the suggested source, medium and campaign, add custom parameters and preview the result. Each row has its own switch. Saving changes updates links in existing and future posts on the site and in RSS. [Parameter rules and examples](docs/interfaces.md#external-link-parameters) explain which links are skipped.
+
+Before switching posts with unsaved changes, choose **Keep writing** or **Discard changes**. For an unpublished draft, **Save draft and switch** saves to the server before changing posts. Published posts keep their publication status when switching. The editor also keeps a working copy in session storage when available. Save to the server before closing a tab or signing out.
 
 Use a fenced `mermaid` block to publish a diagram. Give it an accessible title and description so readers can follow it by ear or in text.
 
@@ -62,14 +68,16 @@ The language in a shared URL takes precedence over a saved reader preference, fo
 - Check **Settings → Updates** for stable GitHub releases. The Linux launcher can install a verified update and restart the server from this panel. [Updating an installation](docs/deployment.md#application-updates) · [GitHub Releases](https://github.com/sametcn99/th0ughts/releases)
 - Send [signed comment webhooks](docs/interfaces.md#signed-comment-webhooks) to your own HTTPS receiver when guests comment or the owner approves or deletes a comment.
 - Enable guest discussions in **Settings → Comments**. Readers can reply with text, Markdown, and images with a required, DNS-checked email address. Inbox codes are optional. The owner can review submissions, delete comments, or lock individual threads. [Comment verification settings](docs/deployment.md#guest-comments-and-verification-mail)
-- Upload a single HTML file from **Settings → Appearance**. Preview it, select its options, and save. Browse community themes and leave feedback in Discussions, or start a thread for your own theme. [Community themes](https://github.com/sametcn99/th0ughts/discussions/categories/show-and-tell) · [Share a theme](https://github.com/sametcn99/th0ughts/discussions/new?category=show-and-tell) · [Theme authoring guide](docs/themes.md)
+- Choose **Twitter Classic** or **X Dark** under **Settings → Appearance** for a dark social timeline. Both include a single-column Minimal edition. [Layout and interaction guide](docs/themes.md#social-timelines)
+- Upload a single HTML file from **Settings → Appearance**. Start with [Starter](themes/starter.html) and change its ID. Keep all four templates. The server validates structure and styles, and the editor checks sample screens at three widths before publishing. Preview the result, select its options, and save. Browse community themes and leave feedback in Discussions, or start a thread for your own theme. [Community themes](https://github.com/sametcn99/th0ughts/discussions/categories/show-and-tell) · [Share a theme](https://github.com/sametcn99/th0ughts/discussions/new?category=show-and-tell) · [Theme authoring guide](docs/themes.md)
 - Choose SQLite, redb, LMDB, PostgreSQL, MySQL, MariaDB, MongoDB, single-file JSON, or directory JSON. Each has a standalone Compose file. Platform-specific instructions cover repository builds, TLS routing, volumes, and secrets. [Deployment guide](docs/deployment.md)
+- Download a [passphrase-encrypted backup](docs/security.md#encrypted-retention-and-recovery-drill) from the storage panel and restore it on a fresh site. Legacy ZIP import remains available.
 - Automate with scoped bearer tokens, the CLI, WebMCP, or standalone MCP. [API and CLI guide](docs/interfaces.md)
 - Review security controls, tests, and load measurements. [Security verification](docs/security.md) · [Performance](docs/performance.md)
 
 ## Local development
 
-For all nine drivers, install Rust 1.100 or later, a C compiler and GNU binutils on Linux. The release executables include both native engines. A Go-only source build supports the original seven drivers. Use the Go toolchain specified in `go.mod` and Bun 1.4.4. The compiled React bundle is included so a Go build can run directly from a checkout.
+For all nine drivers, install Rust 1.100 or later, a C compiler and GNU binutils on Linux. The release executables include both native engines. A Go-only source build supports the original seven drivers. Use the Go toolchain specified in `go.mod` and Bun 1.4.4. The compiled web assets are included so a Go build can run directly from a checkout.
 
 ```sh
 bun install --frozen-lockfile
@@ -84,7 +92,11 @@ bin/th0ughts -listen localhost:8080 -data ./data serve
 
 Set the master key before starting the server. Rebuild the binary after updating frontend assets. Run `bun run --bun playwright install chromium` and `bun run test:browser` for the mobile and desktop browser flows. The browser suite includes keyboard and touch interactions and axe checks for the bundled themes and owner settings. Run the tagged media tests with `bun run test:browser --browser=webkit --grep @media` or `--browser=firefox` after installing the matching Playwright browsers. Source code, comments, documentation, and test names are in English. Product text belongs in both language catalogs. [Contribution guide](CONTRIBUTING.md)
 
+Run `bun run test:themes` with Node 24 or newer and Chromium to exercise every built-in theme. Open `.audit/builtin-themes.html` for the results and screenshots. The [local product review](scripts/audit/README.md) generates separate analysis and improvement reports. The [release benchmark suite](scripts/benchmarks/README.md) generates a detailed Markdown artifact and supports a shorter local rehearsal.
+
 ## Documentation site and screenshots
+
+Use `bun run check:docs` to check repository references, commands, theme coverage and gallery files. See [documentation maintenance](CONTRIBUTING.md#documentation-maintenance) for the repo-local agent skill, offline screenshot capture and browser checks.
 
 The documentation opens in [English](https://sametcn99.github.io/th0ughts/). Select [Türkçe](https://sametcn99.github.io/th0ughts/tr/) for Turkish.
 
@@ -94,7 +106,7 @@ Run `bun run build:pages` to render the English and Turkish React site into `pag
 
 <!-- gallery:start -->
 <details>
-<summary>Application screenshots (59)</summary>
+<summary>Application screenshots (64)</summary>
 
 Build the Go binary (see Local development), install Chromium with `bun run --bun playwright install chromium`, and run `bun run screenshots` to refresh this gallery. The script creates and removes its own demo instance.
 
@@ -173,6 +185,10 @@ Build the Go binary (see Local development), install Chromium with `bun run --bu
 **Site profile and language settings**
 
 ![Site profile and language settings](https://sametcn99.github.io/th0ughts/screenshots/settings.webp)
+
+**Automatic parameters for external post links**
+
+![Automatic parameters for external post links](https://sametcn99.github.io/th0ughts/screenshots/outbound-utm.webp)
 
 **Application updates**
 
@@ -281,6 +297,22 @@ Build the Go binary (see Local development), install Chromium with `bun run --bu
 **Switchyard theme**
 
 ![Switchyard theme](https://sametcn99.github.io/th0ughts/screenshots/theme-switchyard.webp)
+
+**Twitter Classic theme**
+
+![Twitter Classic theme](https://sametcn99.github.io/th0ughts/screenshots/theme-twitter-classic.webp)
+
+**Twitter Classic Minimal theme**
+
+![Twitter Classic Minimal theme](https://sametcn99.github.io/th0ughts/screenshots/theme-twitter-classic-minimal.webp)
+
+**X Dark theme**
+
+![X Dark theme](https://sametcn99.github.io/th0ughts/screenshots/theme-x-dark.webp)
+
+**X Dark Minimal theme**
+
+![X Dark Minimal theme](https://sametcn99.github.io/th0ughts/screenshots/theme-x-dark-minimal.webp)
 
 **Mobile timeline in Turkish**
 

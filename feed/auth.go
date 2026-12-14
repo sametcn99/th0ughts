@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/pquerna/otp"
@@ -62,10 +63,12 @@ func (a Account) WebAuthnDisplayName() string                { return "Owner" }
 func (a Account) WebAuthnCredentials() []webauthn.Credential { return a.Credentials }
 
 type Access struct {
-	Name    string    `json:"name"`
-	Scopes  []string  `json:"scopes"`
-	Expires time.Time `json:"expires"`
-	Issued  time.Time `json:"issued"`
+	Responsible string    `json:"responsible"`
+	Purpose     string    `json:"purpose"`
+	Name        string    `json:"name"`
+	Scopes      []string  `json:"scopes"`
+	Expires     time.Time `json:"expires"`
+	Issued      time.Time `json:"issued,omitempty"`
 }
 type Auth struct {
 	DB    storage.Store
@@ -219,11 +222,24 @@ func (a *Auth) Token(ctx context.Context, user Actor, t Access) (string, error) 
 	if !user.Recent() {
 		return "", Denied
 	}
-	if len(t.Name) == 0 || len(t.Name) > 100 || len(t.Scopes) == 0 || !t.Expires.After(time.Now()) || t.Expires.After(time.Now().AddDate(1, 0, 1)) {
+	t.Name = strings.TrimSpace(t.Name)
+	t.Purpose = strings.TrimSpace(t.Purpose)
+	t.Responsible = strings.TrimSpace(t.Responsible)
+	if utf8.RuneCountInString(t.Purpose) > 240 || utf8.RuneCountInString(t.Responsible) > 100 || t.Purpose == "" || t.Responsible == "" {
 		return "", Invalid
 	}
+	if len(t.Name) == 0 || utf8.RuneCountInString(t.Name) > 100 || len(t.Scopes) == 0 || !t.Expires.After(time.Now()) || t.Expires.After(time.Now().AddDate(1, 0, 1)) {
+		return "", Invalid
+	}
+	seen := make(map[string]bool)
 	for _, s := range t.Scopes {
-		if !strings.Contains("|posts:read|posts:write|settings|themes|media|", "|"+s+"|") || strings.Contains(s, "|") {
+		if seen[s] {
+			return "", Invalid
+		}
+		seen[s] = true
+		switch s {
+		case "posts:read", "posts:write", "settings", "themes", "media":
+		default:
 			return "", Invalid
 		}
 	}

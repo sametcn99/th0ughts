@@ -19,7 +19,6 @@ import (
 
 	"github.com/sametcn99/th0ughts/storage"
 	"golang.org/x/text/cases"
-	"golang.org/x/text/language"
 )
 
 var Denied = errors.New("forbidden")
@@ -68,6 +67,7 @@ type Post struct {
 	Revision       int                    `json:"revision,omitempty"`
 }
 type Settings struct {
+	UTM         *UTMSettings  `json:"utm,omitempty"`
 	Comments    CommentPolicy `json:"comments"`
 	refs        map[string][]string
 	Name        string                       `json:"name"`
@@ -125,7 +125,7 @@ func (s *Service) SaveSettings(ctx context.Context, a Actor, v Settings) error {
 	return e
 }
 func validateSettings(v *Settings) error {
-	if !v.Comments.valid() {
+	if !v.Comments.valid() || !v.UTM.valid() {
 		return Invalid
 	}
 	if !Locale(v.Lang) || v.Name == "" || !storage.ValidKey(v.Theme) || len(v.Name) > 150 || len(v.Description) > 1000 {
@@ -308,12 +308,13 @@ func (s *Service) deletePost(ctx context.Context, a Actor, id string, discard fu
 }
 
 type Filter struct {
-	Lang    string `json:"lang,omitempty"`
-	Search  string `json:"search,omitempty"`
-	Tag     string `json:"tag,omitempty"`
-	Cursor  string `json:"cursor,omitempty"`
-	Private bool   `json:"private,omitempty"`
-	Limit   int    `json:"limit,omitempty"`
+	MediaOnly bool   `json:"-"`
+	Lang      string `json:"lang,omitempty"`
+	Search    string `json:"search,omitempty"`
+	Tag       string `json:"tag,omitempty"`
+	Cursor    string `json:"cursor,omitempty"`
+	Private   bool   `json:"private,omitempty"`
+	Limit     int    `json:"limit,omitempty"`
 }
 type Page struct {
 	Posts []Post `json:"posts"`
@@ -355,12 +356,32 @@ func (s *Service) List(ctx context.Context, a Actor, f Filter) (Page, error) {
 	if limit > 100 {
 		limit = 100
 	}
-	if !f.Private && (f.Search != "" || f.Tag != "") {
-		return s.search(ctx, f, q, limit)
+	query, err := ParseSearch(f.Search, f.Lang)
+	if err != nil {
+		return out, err
+	}
+	page := orderedPage{order: query.Sort(), limit: limit, before: q.Before}
+	filtered := f.MediaOnly || f.Search != "" || f.Tag != ""
+	if !f.Private && filtered {
+		return s.search(ctx, f, query, page)
 	}
 	q.Limit = limit + 1
-	lower := cases.Lower(language.Make(f.Lang))
-	needle := lower.String(f.Search)
+	if page.order != "" {
+		// An owner-only scan must never populate the public index.
+		s.mu.RLock()
+		defer s.mu.RUnlock()
+		q.Before = nil
+		q.Limit = 128
+	}
+	if !Locale(f.Lang) {
+		f.Lang = "en"
+	}
+	column := searchColumn(f.Lang)
+	var lower *cases.Caser
+	if query.needsText {
+		writer := newIndexWriter()
+		lower = &writer[column]
+	}
 	last := ""
 	for {
 		if e := ctx.Err(); e != nil {
@@ -382,19 +403,14 @@ func (s *Service) List(ctx context.Context, a Actor, f Filter) (Page, error) {
 					continue
 				}
 			}
-			_, t := p.Select(f.Lang)
-			if needle != "" && !strings.Contains(lower.String(t.Body+" "+t.Title), needle) {
-				continue
-			}
-			if f.Tag != "" {
-				ok := false
-				for _, tag := range p.Tags {
-					if tag == f.Tag {
-						ok = true
-						break
-					}
+			if filtered {
+				entry := describePost(p)
+				entry.text[column] = describeText(p, f.Lang, lower)
+				if !query.matches(f, &entry) {
+					continue
 				}
-				if !ok {
+				if page.order != "" {
+					page.add(&entry)
 					continue
 				}
 			}
@@ -406,6 +422,9 @@ func (s *Service) List(ctx context.Context, a Actor, f Filter) (Page, error) {
 			last = cursor(r)
 		}
 		if len(rows) < q.Limit {
+			if page.order != "" {
+				return page.load(ctx, s, a, true)
+			}
 			return out, nil
 		}
 	}

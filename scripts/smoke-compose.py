@@ -31,7 +31,7 @@ try:
     status = request("/api/v1/update_status", {})
     assert status["managed"] and status["current"] == (root/"updates/VERSION").read_text().strip()
     post = request("/api/v1/posts",{"original":"en","text":{"en":{"body":"Persisted post","published":True}}})
-    theme = '<meta name="theme" content="compose" title="Compose">'
+    theme = (root/"themes/starter.html").read_text().replace('content="starter"', 'content="compose"')
     site = request("/api/v1/get_settings", {})
     site["theme"] = "compose"
     site["comments"] = {"mode":"review","images":2,"markdown":True}

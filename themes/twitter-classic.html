@@ -1,0 +1,133 @@
+<meta name="theme" content="twitter-classic" title="Twitter Classic">
+<script type="application/json" id="options">
+[
+  {"key":"accent","labels":{"en":"Twitter blue","tr":"Twitter mavisi"},"default":"#1da1f2"},
+  {"key":"row-pad","type":"range","labels":{"en":"Post padding","tr":"Gönderi iç boşluğu"},"min":10,"max":22,"unit":"px","default":"11"},
+  {"key":"media-radius","type":"range","labels":{"en":"Media corners","tr":"Medya köşeleri"},"min":0,"max":24,"unit":"px","default":"12"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --ui-font: Arial, Helvetica, sans-serif;
+  --on-accent: #06131e;
+  --focus: #77cfff;
+  --shadow: #00000055;
+  --backdrop: rgba(45,61,75,0.65);
+  --footer-surface: var(--canvas);
+  --footer-ink: var(--muted);
+  --canvas: #10171e;
+  --surface: #15202b;
+  --subtle: #1c2938;
+  --ink: #ffffff;
+  --muted: #9baebf;
+  --line: #38444d;
+  --accent-surface: #15314a;
+  --panel-shadow: #00000099;
+}
+.tw-classic {
+  --avatar-size: 48px;
+  --avatar-gap: 10px;
+  --inset: 12px;
+  --gap: 10px;
+  --row-hover: #192734;
+  font-size: 14px;
+  line-height: 20px;
+}
+.tw-bar { background: var(--surface); border: 0 solid var(--line); border-width: 0 0 1px; }
+.tw-inner { max-width: 1190px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding-inline: 6px; }
+.tw-inner .social-nav { gap: 24px; color: var(--muted); font-weight: 700; font-size: 14px; }
+.tw-inner .social-nav .si { width: 21px; }
+.tw-inner .social-nav a, .tw-inner .social-nav button { gap: 6px; }
+.tw-inner .social-logo .si-bird { display: block; color: var(--accent); width: 25px; }
+.tw-inner .sn-rss,.tw-inner .sn-profile,.tw-inner .sn-explore,.tw-inner .social-nav .sn-bookmark { display: none; }
+.tw-inner .social-nav .sn-home { color: var(--accent); padding: 12px 2px; box-shadow: 0 3px var(--accent); }
+.tw-inner .social-nav a:hover,.tw-inner .social-nav button:hover { color: var(--accent); }
+.tw-inner .social-nav .sn-compose { padding: 7px 17px; background: var(--accent); color: var(--on-accent); }
+.tw-inner .social-search { margin-inline: auto 0; width: 225px; background: var(--canvas); gap: 0; }
+.tw-inner .social-search input { font-size: 13px; }
+.tw-inner .wordmark .social-name { display: none; }
+.tw-inner .mast { gap: 10px; }
+.tw-inner .wordmark { --avatar-size: 32px; }
+.tw-grid { display: grid; grid-template-columns: minmax(230px,290px) minmax(0,590px) minmax(230px,290px); align-items: start; gap: 10px; max-width: 1190px; margin: 11px auto; }
+.tw-grid .social-cover { padding: 44px 0; background: linear-gradient(135deg,#0e78af,var(--accent) 60%,#3fbddf); }
+.tw-grid .social-person { align-items: start; padding: 8px 12px 10px; }
+.tw-grid .social-person .social-avatar { --avatar-size: 76px; font-size: 32px; border: 4px solid var(--surface); margin: -34px 0 0; }
+.tw-grid .social-name strong { font-size: 18px; }
+.tw-grid .social-follow { display: none; }
+.tw-grid .social-topics a { padding: 5px 16px; display: flex; flex-direction: column; color: var(--accent); }
+.tw-grid .social-topics small { order: 1; font-size: 12px; }
+.tw-grid .social-topics { padding: 0 0 12px; }
+.tw-grid .social-picks a { border: 0 solid var(--line); border-width: 0 0 1px; }
+.tw-grid .social-meta { font-size: 14px; }
+.tw-grid .social-meta .si-more { display: none; }
+.tw-grid .social-meta .si-down { width: 16px; }
+.tw-grid .social-actions { max-width: 390px; font-size: 14px; }
+.tw-classic .tw-grid .social-actions .sa-bookmark { display: none; }
+.tw-grid .social-tabs { justify-content: start; background: var(--surface); border: 0 solid var(--line); border-width: 0 0 1px; }
+.tw-grid .social-tabs a { font-size: 17px; font-weight: 700; }
+.tw-grid .social-tabs a span { line-height: 45px; }
+.tw-grid .social-card h2 { font-size: 18px; }
+.social-login { background: var(--surface); }
+.social-signin { max-width: 590px; }
+@media (max-width: 1030px) {
+  .tw-grid { grid-template-columns: minmax(215px,290px) minmax(0,590px); max-width: 890px; }
+  .tw-right { display: none; }
+  .tw-inner { max-width: 890px; }
+  .tw-inner .social-search { width: 155px; }
+  .tw-inner .social-nav { gap: 14px; }
+  .tw-inner .wordmark { display: none; }
+}
+@media (max-width: 790px) {
+  .tw-grid { display: flex; flex-direction: column; max-width: 590px; margin: 0 auto; align-items: center; }
+  .tw-left { order: 2; width: 100%; }
+  .tw-grid .social-main { width: 100%; }
+  .tw-inner { max-width: 590px; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 0 12px 8px; }
+  .tw-inner .social-search { order: 3; width: 100%; }
+  .tw-inner .social-nav { gap: 10px; }
+  .tw-inner .social-nav span { display: none; }
+  .tw-inner .sn-compose span { display: block; }
+  .tw-inner .social-nav .sn-compose { font-size: 13px; padding: 6px 9px; }
+  .tw-inner .social-nav .sn-media { display: none; }
+  .tw-inner .mast { gap: 6px; }
+  .tw-inner .wordmark { display: none; }
+  .tw-classic { --avatar-size: 41px; --avatar-gap: 8px; --inset: 10px; }
+}
+</style>
+<template id="feed">
+  <div class="social-shell tw-classic">
+    <header class="tw-bar"><div class="tw-inner"><slot name="social-nav"></slot><slot name="filters"></slot><slot name="header"></slot></div></header>
+    <div class="tw-grid">
+      <aside class="tw-left"><slot name="social-profile"></slot><slot name="social-topics"></slot></aside>
+      <main class="social-main">
+        <slot name="social-tabs"></slot><slot name="composer"></slot><slot name="settings"></slot>
+        <slot name="posts"></slot><slot name="pagination"></slot>
+      </main>
+      <aside class="tw-right"><slot name="social-picks"></slot></aside>
+    </div>
+  </div>
+</template>
+<template id="post">
+  <div class="social-shell tw-classic">
+    <header class="tw-bar"><div class="tw-inner"><slot name="social-nav"></slot><slot name="social-search"></slot><slot name="header"></slot></div></header>
+    <div class="tw-grid">
+      <aside class="tw-left"><slot name="social-profile"></slot><slot name="social-topics"></slot></aside>
+      <main class="social-main">
+        <slot name="social-tabs"></slot><slot name="composer"></slot><slot name="settings"></slot>
+        <slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+      </main>
+      <aside class="tw-right"><slot name="social-picks"></slot></aside>
+    </div>
+  </div>
+</template>
+<template id="item">
+  <div class="social-meta">
+    <slot name="avatar"></slot><slot name="author"></slot><slot name="social-handle"></slot><slot name="date"></slot><slot name="status"></slot><slot name="social-menu"></slot>
+  </div>
+  <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="tags"></slot><slot name="media"></slot>
+  <footer class="social-actions"><slot name="actions"></slot></footer>
+</template>
+<template id="login">
+  <header class="social-login"><slot name="header"></slot></header>
+  <main class="social-signin"><slot name="login"></slot></main>
+</template>

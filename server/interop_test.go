@@ -28,7 +28,7 @@ func TestCLIAndStdio(t *testing.T) {
 	defer h.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	token, e := s.A.Token(ctx, a, feed.Access{Name: "publisher", Scopes: []string{"posts:write", "posts:read"}, Expires: time.Now().Add(time.Hour)})
+	token, e := s.A.Token(ctx, a, feed.Access{Name: "publisher", Purpose: "Local publisher fixture", Responsible: "Test runner", Scopes: []string{"posts:write", "posts:read"}, Expires: time.Now().Add(time.Hour)})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -102,7 +102,7 @@ func TestMCPBearerRevocation(t *testing.T) {
 	a, _ := owner(t, s)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	token, err := s.A.Token(ctx, a, feed.Access{Name: "read only", Scopes: []string{"posts:read"}, Expires: time.Now().Add(time.Hour)})
+	token, err := s.A.Token(ctx, a, feed.Access{Name: "read only", Purpose: "Local read only fixture", Responsible: "Test runner", Scopes: []string{"posts:read"}, Expires: time.Now().Add(time.Hour)})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -83,6 +83,11 @@ func (t *Themes) sourceAt(ctx context.Context, id string, refs map[string][]stri
 	return v, nil
 }
 func (t *Themes) Source(ctx context.Context, id string) (Version, error) {
+	// Show the shipped source for reserved IDs. Backup export can still
+	// recover older overrides as text through sourceAt.
+	if src, ok := t.built[id]; ok {
+		return Version{Source: src}, nil
+	}
 	rec, e := t.record(ctx)
 	if e != nil {
 		return Version{}, e
@@ -92,6 +97,11 @@ func (t *Themes) Source(ctx context.Context, id string) (Version, error) {
 func (t *Themes) load(ctx context.Context, id string, refs map[string][]string) (theme.Theme, error) {
 	key := "legacy/" + id
 	hashes, ok := refs[id]
+	builtin, bundled := t.built[id]
+	if bundled {
+		ok = false
+		key = "builtin/" + id
+	}
 	if ok {
 		if len(hashes) == 0 {
 			return theme.Theme{}, storage.ErrMissing
@@ -99,12 +109,20 @@ func (t *Themes) load(ctx context.Context, id string, refs map[string][]string) 
 		key = hashes[0]
 	}
 	if v, ok := t.cache[key]; ok {
+		if v.ID != id {
+			return theme.Theme{}, Invalid
+		}
 		return v, nil
 	}
 	var src string
 	var e error
-	if ok {
+	if bundled {
+		src = builtin
+	} else if ok {
 		src, e = Read[string](ctx, t.DB, "theme-source", key)
+		if e == nil && Digest(src) != key {
+			return theme.Theme{}, Invalid
+		}
 	} else {
 		var v Version
 		v, e = t.legacy(ctx, id)
@@ -114,6 +132,9 @@ func (t *Themes) load(ctx context.Context, id string, refs map[string][]string) 
 		return theme.Theme{}, e
 	}
 	v, e := theme.Compile(src)
+	if e == nil && v.ID != id {
+		return theme.Theme{}, Invalid
+	}
 	if e == nil {
 		if len(t.cache) >= 128 {
 			clear(t.cache)
@@ -172,10 +193,16 @@ func (t *Themes) List(ctx context.Context) ([]theme.Theme, error) {
 	var out []theme.Theme
 	for _, id := range ids {
 		v, e := t.LoadAt(ctx, id, rec.Settings)
+		if unavailableTheme(e) {
+			out = append(out, theme.Theme{ID: id, Name: id, Blocked: true})
+			continue
+		}
 		if e != nil {
 			return nil, e
 		}
-		if hashes, ok := rec.Refs[id]; ok {
+		if _, ok := t.built[id]; ok {
+			v.Builtin = true
+		} else if hashes, ok := rec.Refs[id]; ok {
 			v.Revisions = len(hashes) - 1
 		} else {
 			previous, e := t.legacy(ctx, id)
@@ -184,7 +211,6 @@ func (t *Themes) List(ctx context.Context) ([]theme.Theme, error) {
 			}
 			v.Revisions = len(sources(previous)) - 1
 		}
-		_, v.Builtin = t.built[id]
 		out = append(out, v)
 	}
 	return out, nil
@@ -246,12 +272,16 @@ func (t *Themes) Publish(ctx context.Context, a Actor, prefs Settings, src strin
 	if e != nil {
 		return e
 	}
+	// Older clients omit the optional setting when saving unrelated changes.
+	if prefs.UTM == nil {
+		prefs.UTM = rec.UTM
+	}
 	if prefs.Comments.Mode == "" {
 		prefs.Comments = rec.Comments
 	}
 	var design theme.Theme
 	if src != "" {
-		design, e = theme.Compile(src)
+		design, e = theme.CompileUpload(src)
 		if e != nil {
 			return e
 		}
@@ -271,6 +301,9 @@ func (t *Themes) Publish(ctx context.Context, a Actor, prefs Settings, src strin
 			if e != nil {
 				return e
 			}
+		}
+		if err := schema.CheckPalette(values); err != nil {
+			return err
 		}
 		if key := schema.InvalidOption(values); key != "" {
 			return fmt.Errorf("%w: %s/%s", Invalid, id, key)
@@ -295,6 +328,9 @@ func (t *Themes) Install(ctx context.Context, a Actor, source, rollback string) 
 		return theme.Theme{}, e
 	}
 	if rollback != "" {
+		if _, ok := t.built[rollback]; ok {
+			return theme.Theme{}, Invalid
+		}
 		v, e := t.sourceAt(ctx, rollback, rec.Refs)
 		if e != nil {
 			return theme.Theme{}, e
@@ -304,14 +340,20 @@ func (t *Themes) Install(ctx context.Context, a Actor, source, rollback string) 
 		}
 		source = v.Previous
 	}
-	v, e := theme.Compile(source)
+	v, e := theme.CompileUpload(source)
 	if e != nil {
 		return v, e
+	}
+	if rollback != "" && rollback != v.ID {
+		return theme.Theme{}, Invalid
+	}
+	v.Normalize(rec.Options[v.ID])
+	if err := v.CheckPalette(rec.Options[v.ID]); err != nil {
+		return theme.Theme{}, err
 	}
 	if e = t.stage(ctx, &rec, v.ID, source); e != nil {
 		return v, e
 	}
-	v.Normalize(rec.Options[v.ID])
 	return v, t.commit(ctx, rec)
 }
 func (t *Themes) Delete(ctx context.Context, a Actor, id string) error {
@@ -336,13 +378,25 @@ func (t *Themes) Delete(ctx context.Context, a Actor, id string) error {
 }
 func (t *Themes) clearCache() { t.mu.Lock(); defer t.mu.Unlock(); clear(t.cache) }
 
+func unavailableTheme(err error) bool {
+	var d *theme.Diagnostic
+	return errors.As(err, &d) || errors.Is(err, storage.ErrMissing) || errors.Is(err, Invalid)
+}
+
 // Earlier releases accepted arbitrary option maps. Discard stale overrides when reading them.
 func (t *Themes) normalize(ctx context.Context, site *Settings) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	// Leave the stored source intact. A revoked layout must never lock the
+	// owner out of sign-in or prevent the settings panel from loading.
+	if _, err := t.load(ctx, site.Theme, site.refs); unavailableTheme(err) {
+		site.Theme = "paper"
+	} else if err != nil {
+		return err
+	}
 	for id, values := range site.Options {
 		v, e := t.load(ctx, id, site.refs)
-		if errors.Is(e, storage.ErrMissing) {
+		if unavailableTheme(e) {
 			delete(site.Options, id)
 			continue
 		}
@@ -350,6 +404,9 @@ func (t *Themes) normalize(ctx context.Context, site *Settings) error {
 			return e
 		}
 		v.Normalize(values)
+		if v.CheckPalette(values) != nil {
+			delete(site.Options, id)
+		}
 	}
 	return nil
 }

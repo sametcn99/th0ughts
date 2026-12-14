@@ -135,7 +135,8 @@ func run() error {
 				return e
 			}
 			v.Theme = "paper"
-			return s.T.Publish(ctx, feed.Actor{Owner: true}, v, s.DefaultTheme())
+			delete(v.Options, "paper")
+			return s.T.Publish(ctx, feed.Actor{Owner: true}, v, "")
 		}
 		httpd := http.Server{Addr: o.listen, Handler: s, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 3 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
 		listener, e := net.Listen("tcp", o.listen)

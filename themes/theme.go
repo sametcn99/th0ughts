@@ -33,6 +33,7 @@ type Option struct {
 }
 type Theme struct {
 	Revisions int               `json:"revisions,omitempty"`
+	Blocked   bool              `json:"blocked,omitempty"`
 	Builtin   bool              `json:"builtin,omitempty"`
 	Missing   []string          `json:"missing,omitempty"`
 	ID        string            `json:"id"`
@@ -57,38 +58,48 @@ func attr(n *html.Node, k string) string {
 	return ""
 }
 
-var slots = map[string][]string{"feed": {"header", "filters", "posts", "composer", "settings", "pagination"}, "post": {"header", "posts", "composer", "settings", "pagination"}, "login": {"header", "login"}, "item": {"byline", "title", "body", "media", "tags", "actions"}}
+var slots = map[string][]string{
+	"feed":  {"header", "filters", "posts", "composer", "settings", "pagination"},
+	"post":  {"header", "posts", "comments", "composer", "settings", "pagination"},
+	"login": {"header", "login"},
+	"item":  {"byline", "title", "body", "readmore", "media", "tags", "actions"},
+}
 
-var itemSlots = []string{"author", "date", "avatar", "status", "readmore"}
+var itemSlots = []string{"author", "date", "avatar", "status", "social-handle", "social-menu"}
+var searchSlots = []string{"search-chips", "search-sort"}
+var timelineSlots = []string{"social-nav", "social-profile", "social-topics", "social-picks", "social-tabs", "social-search"}
+
+func (t Theme) Social() bool { return strings.Contains(t.Layouts["feed"], "[[social-nav]]") }
+
+// CompileUpload reserves bundled IDs for the embedded catalog.
+func CompileUpload(src string) (Theme, error) {
+	v, err := Compile(src)
+	if err != nil {
+		return Theme{}, err
+	}
+	if _, err := builtins.ReadFile(v.ID + ".html"); err == nil {
+		return Theme{}, problem(1, "reserved", v.ID)
+	}
+	return v, nil
+}
 
 func Compile(src string) (Theme, error) {
 	var t Theme
 	if len(src) > 65536 {
 		return t, problem(1, "size", "64 KiB")
 	}
-	doc, e := html.Parse(strings.NewReader(src))
+	doc, positions, e := parseMarkup(src)
 	if e != nil {
 		return t, e
 	}
 	t.Layouts = map[string]string{}
-	positions := elementLines(src)
+	optionsSeen, metaSeen, embedded := false, false, false
 	line := 1
 	element := "theme"
 	var visit func(*html.Node) error
 	visit = func(n *html.Node) error {
-		if n.Type == html.TextNode {
-			if strings.TrimSpace(n.Data) != "" {
-				return invalid
-			}
-			return nil
-		}
-		if n.Type == html.CommentNode || n.Type == html.DoctypeNode {
-			return nil
-		}
-		if pos := positions[n.Data]; n.Type == html.ElementNode && len(pos) > 0 {
-			line = pos[0]
-			positions[n.Data] = pos[1:]
-			element = n.Data
+		if n.Type == html.ElementNode {
+			line, element = positions[n], n.Data
 		}
 		switch n.Data {
 		case "html", "head", "body", "":
@@ -98,20 +109,27 @@ func Compile(src string) (Theme, error) {
 				}
 			}
 		case "meta":
-			if attr(n, "name") != "theme" {
+			if metaSeen || attr(n, "name") != "theme" {
 				return invalid
 			}
 			if version := attr(n, "data-version"); version != "" && version != "1" {
 				return invalid
 			}
+			metaSeen = true
 			t.ID = attr(n, "content")
 			t.Name = attr(n, "title")
+			if data, err := builtins.ReadFile(t.ID + ".html"); storage.ValidKey(t.ID) && err == nil {
+				embedded = string(data) == src
+				if !embedded {
+					return problem(line, "reserved", t.ID)
+				}
+			}
 		case "style":
 			var raw string
 			if n.FirstChild != nil {
 				raw = n.FirstChild.Data
 			}
-			s, e := css(raw, line)
+			s, e := css(raw, line, embedded)
 			if e != nil {
 				return e
 			}
@@ -123,11 +141,20 @@ func Compile(src string) (Theme, error) {
 			}
 			t.Styles += s
 		case "script":
-			if attr(n, "type") != "application/json" || attr(n, "id") != "options" || n.FirstChild == nil {
+			if optionsSeen || attr(n, "type") != "application/json" || attr(n, "id") != "options" || n.FirstChild == nil {
 				return invalid
 			}
-			if e := json.Unmarshal([]byte(n.FirstChild.Data), &t.Options); e != nil {
+			optionsSeen = true
+			dec := json.NewDecoder(strings.NewReader(n.FirstChild.Data))
+			dec.DisallowUnknownFields()
+			if !json.Valid([]byte(n.FirstChild.Data)) || !uniqueJSON(n.FirstChild.Data) {
+				return problem(line, "options", "JSON")
+			}
+			if e := dec.Decode(&t.Options); e != nil {
 				return problem(line, "options", e.Error())
+			}
+			if t.Options == nil || len(t.Options) > 64 {
+				return problem(line, "options", "array")
 			}
 			seenOptions := map[string]bool{}
 			for _, o := range t.Options {
@@ -135,22 +162,7 @@ func Compile(src string) (Theme, error) {
 					return problem(line, "option", o.Key)
 				}
 				seenOptions[o.Key] = true
-				for _, l := range []string{"en", "tr"} {
-					if o.Labels[l] == "" {
-						t.Missing = append(t.Missing, o.Key+" ("+l+")")
-					}
-					for _, c := range o.Choices {
-						if c.Labels[l] == "" {
-							t.Missing = append(t.Missing, o.Key+"/"+c.Value+" ("+l+")")
-						}
-					}
-				}
-				for _, c := range o.Choices {
-					if !choiceValue.MatchString(c.Value) || len(c.Labels) == 0 {
-						return invalid
-					}
-				}
-				if !storage.ValidKey(o.Key) || !o.accept(o.Default) || len(o.Labels) == 0 {
+				if !o.valid() {
 					return problem(line, "option", o.Key)
 				}
 			}
@@ -168,21 +180,8 @@ func Compile(src string) (Theme, error) {
 			seen := map[string]bool{}
 			var layout func(*html.Node, int) error
 			layout = func(x *html.Node, depth int) error {
-				if pos := positions[x.Data]; x.Type == html.ElementNode && len(pos) > 0 {
-					line = pos[0]
-					positions[x.Data] = pos[1:]
-					element = x.Data
-				}
-				if x.Type == html.CommentNode {
-					return nil
-				}
+				line, element = positions[x], x.Data
 				if depth > 12 {
-					return invalid
-				}
-				if x.Type == html.TextNode && strings.TrimSpace(x.Data) == "" {
-					return nil
-				}
-				if x.Type != html.ElementNode {
 					return invalid
 				}
 				if cond := attr(x, "data-if"); cond != "" {
@@ -202,8 +201,14 @@ func Compile(src string) (Theme, error) {
 				}
 				if x.Data == "slot" {
 					k := attr(x, "name")
-					if (!slices.Contains(allowed, k) && !(base == "post" && k == "comments") && !(base == "item" && slices.Contains(itemSlots, k))) || seen[k] {
+					optional := base == "item" && slices.Contains(itemSlots, k) ||
+						base == "feed" && slices.Contains(searchSlots, k) ||
+						(base == "feed" || base == "post") && slices.Contains(timelineSlots, k)
+					if seen[k] || !optional && !slices.Contains(allowed, k) {
 						return problem(line, "slot", k)
+					}
+					if !reachable(x, name, k) && !slices.Contains(searchSlots, k) {
+						return problem(line, "unreachable", name+"."+k)
 					}
 					seen[k] = true
 					buf.WriteString("[[" + k + "]]")
@@ -212,7 +217,19 @@ func Compile(src string) (Theme, error) {
 				if !slices.Contains([]string{"div", "section", "aside", "header", "main", "footer", "article"}, x.Data) {
 					return invalid
 				}
+				if x.Data == "main" {
+					if base == "item" || seen["main"] {
+						return problem(line, "element", "main")
+					}
+					seen["main"] = true
+				}
 				class := attr(x, "class")
+				for _, name := range strings.Fields(class) {
+					switch name {
+					case "visually-hidden", "feed-status", "skip-content", "secure-slot", "login-loading", "themed", "social-notice", "social-library", "ready":
+						return problem(line, "unreachable", name)
+					}
+				}
 				if class != "" && !classes.MatchString(class) {
 					return invalid
 				}
@@ -231,24 +248,17 @@ func Compile(src string) (Theme, error) {
 				}
 			}
 			for _, k := range allowed {
-				if k == "byline" && seen["date"] && seen["author"] {
+				if k == "byline" && seen["date"] && seen["author"] && seen["status"] {
 					continue
 				}
 				if !seen[k] {
-					return problem(line, "slot", k)
+					return problem(positions[n], "slot", name+"."+k)
 				}
 			}
 			if seen["byline"] && (seen["date"] || seen["author"] || seen["avatar"] || seen["status"]) {
 				return problem(line, "slot", "byline")
 			}
-			layoutText := buf.String()
-			if base == "post" && !seen["comments"] {
-				layoutText = strings.Replace(layoutText, "[[posts]]", "[[posts]][[comments]]", 1)
-			}
-			if base == "item" && !seen["readmore"] {
-				layoutText = strings.Replace(layoutText, "[[body]]", "[[body]][[readmore]]", 1)
-			}
-			t.Layouts[name] = layoutText
+			t.Layouts[name] = buf.String()
 		default:
 			return invalid
 		}
@@ -261,8 +271,28 @@ func Compile(src string) (Theme, error) {
 		}
 		return t, e
 	}
-	if !storage.ValidKey(t.ID) || t.Name == "" {
+	if !storage.ValidKey(t.ID) || strings.TrimSpace(t.Name) == "" || len(t.Name) > 160 {
 		return t, problem(1, "metadata", "theme")
+	}
+	for _, view := range []string{"feed", "post", "item", "login"} {
+		if t.Layouts[view] == "" {
+			return t, problem(1, "template", view)
+		}
+	}
+	if t.Social() {
+		for _, view := range []string{"feed", "post"} {
+			for _, slot := range []string{"social-nav", "social-tabs"} {
+				if !strings.Contains(t.Layouts[view], "[["+slot+"]]") {
+					return t, problem(1, "slot", view+"."+slot)
+				}
+			}
+		}
+		if !strings.Contains(t.Layouts["post"], "[[social-search]]") {
+			return t, problem(1, "slot", "post.social-search")
+		}
+	}
+	if err := t.CheckPalette(nil); err != nil {
+		return t, err
 	}
 	return t, nil
 }
@@ -312,12 +342,7 @@ func (t Theme) RenderLocale(view string, parts map[string]string, lang string, f
 	if layout == "" {
 		for _, s := range slots[view] {
 			layout += "[[" + s + "]]"
-			if view == "post" && s == "posts" {
-				layout += "[[comments]]"
-			}
-			if view == "item" && s == "body" {
-				layout += "[[readmore]]"
-			}
+
 		}
 	}
 	if strings.Contains(layout, "[[?") {
@@ -347,11 +372,23 @@ func (t Theme) RenderLocale(view string, parts map[string]string, lang string, f
 		layout = out.String()
 	}
 	pairs := []string{}
-	if view == "post" {
-		pairs = append(pairs, "[[comments]]", parts["comments"])
-	}
+
 	for _, k := range slots[view] {
 		pairs = append(pairs, "[["+k+"]]", parts[k])
+	}
+	if view == "feed" {
+		for _, k := range searchSlots {
+			if strings.Contains(layout, "[["+k+"]]") {
+				pairs = append(pairs, "[["+k+"]]", parts[k])
+			}
+		}
+	}
+	if view == "feed" || view == "post" {
+		for _, k := range timelineSlots {
+			if strings.Contains(layout, "[["+k+"]]") {
+				pairs = append(pairs, "[["+k+"]]", parts[k])
+			}
+		}
 	}
 	if view == "item" {
 		for _, k := range itemSlots {

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"slices"
 	"strings"
@@ -44,7 +45,37 @@ func (l *Library) Export(ctx context.Context, a Actor, w io.Writer) error {
 		if e != nil {
 			return e
 		}
-		m.Themes = append(m.Themes, v)
+		// Keep incompatible legacy sources available as inert text without
+		// producing an archive that fails its own restore validation.
+		var clean Version
+		for i, src := range sources(v) {
+			design, err := theme.CompileUpload(src)
+			if err != nil || design.ID != id {
+				name := fmt.Sprintf("rejected-themes/%s-%d.txt", id, i)
+				if !storage.ValidKey(id) {
+					return Invalid
+				}
+				file, err := z.Create(name)
+				if err != nil {
+					return err
+				}
+				if _, err = io.WriteString(file, src); err != nil {
+					return err
+				}
+				continue
+			}
+			switch {
+			case clean.Source == "":
+				clean.Source = src
+			case clean.Previous == "":
+				clean.Previous = src
+			default:
+				clean.History = append(clean.History, src)
+			}
+		}
+		if clean.Source != "" {
+			m.Themes = append(m.Themes, clean)
+		}
 	}
 	for _, kind := range []string{"post", "comment", "media"} {
 		rows, e := l.Service.DB.List(ctx, storage.Query{Kind: kind})
@@ -222,7 +253,7 @@ func (l *Library) Import(ctx context.Context, a Actor, z *zip.Reader) (err error
 		j.Comments = append(j.Comments, c.ID)
 	}
 	for _, v := range m.Themes {
-		t, e := theme.Compile(v.Source)
+		t, e := theme.CompileUpload(v.Source)
 		if e != nil {
 			return Invalid
 		}
@@ -230,7 +261,7 @@ func (l *Library) Import(ctx context.Context, a Actor, z *zip.Reader) (err error
 			return Invalid
 		}
 		for _, source := range sources(v)[1:] {
-			past, e := theme.Compile(source)
+			past, e := theme.CompileUpload(source)
 			if e != nil || past.ID != t.ID {
 				return Invalid
 			}
@@ -281,7 +312,7 @@ func (l *Library) Import(ctx context.Context, a Actor, z *zip.Reader) (err error
 		}
 	}
 	for _, v := range m.Themes {
-		t, _ := theme.Compile(v.Source)
+		t, _ := theme.CompileUpload(v.Source)
 		if e = Write(ctx, l.Service.DB, "theme", t.ID, v, 0, false); e != nil {
 			return e
 		}

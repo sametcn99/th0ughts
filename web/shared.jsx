@@ -1,33 +1,7 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-export const state =
-  typeof document === "undefined"
-    ? {}
-    : JSON.parse(document.querySelector("#state").textContent);
-export const t = (k) => state.messages[k] || k;
-export async function req(url, body = {}, raw = false) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "X-Th0ughts-Request": "1",
-      ...(!raw && { "Content-Type": "application/json" }),
-    },
-    body: raw ? body : JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({ error: "internal_error" }));
-  if (!res.ok) {
-    const d = data.diagnostic;
-    if (d)
-      throw Error(
-        t("theme_diagnostic")
-          .replace("{line}", d.line)
-          .replace("{kind}", t("theme_error_" + d.kind))
-          .replace("{token}", () => d.token),
-      );
-    throw Error(t(data.error));
-  }
-  return data;
-}
+import { state, t, req, ceremony } from "./request.ts";
+export { state, t, req, ceremony };
 export const api = (name, data) => req("/api/v1/" + name, data);
 export function mount(id, node) {
   const host = document.getElementById(id);
@@ -85,28 +59,15 @@ export function Notice({ action }) {
     </p>
   );
 }
-export async function ceremony(register) {
-  const opts = await req("/auth/passkey-" + (register ? "register" : "login"));
-  const pk = opts.publicKey;
-  const publicKey = register
-    ? PublicKeyCredential.parseCreationOptionsFromJSON(pk)
-    : PublicKeyCredential.parseRequestOptionsFromJSON(pk);
-  const credential = await navigator.credentials[register ? "create" : "get"]({
-    publicKey,
-  });
-  return req(
-    "/auth/" + (register ? "register" : "login") + "-finish",
-    credential.toJSON(),
-  );
-}
 export function SignIn({
   reauth = false,
+  bootstrap = false,
   onDone = () => location.assign("/?lang=" + state.lang),
 }) {
   const [password, p] = useState(""),
     [code, c] = useState("");
   const a = useAction();
-  const init = state.newSite && !reauth;
+  const init = bootstrap || (state.newSite && !reauth);
   return (
     <form
       onSubmit={(e) => {
@@ -131,7 +92,7 @@ export function SignIn({
       />
       {!init && (
         <Field
-          label="otp"
+          label="login_otp"
           value={code}
           onChange={c}
           autoComplete="one-time-code"

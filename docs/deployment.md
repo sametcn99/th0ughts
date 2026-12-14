@@ -56,10 +56,22 @@ Create a **Docker Compose** service, connect the Git repository, and set its Com
 
 Both platform files expose the container port internally, use `/healthz`, and mount a named volume at `/data`. The deployment check validates Compose's resolved build context, HTTP port, required environment, and volume. The platform instructions were reviewed against the linked documentation. A public-domain deployment has not been exercised on a connected Coolify or Dokploy instance.
 
+## HTTPS acceptance before publication
+
+Assign one operator to the canonical public HTTPS URL, TLS termination and certificate renewal. Preserve the public Host at the proxy, restrict access to the upstream, and set that URL in the site settings. Check the certificate chain, hostname, expiry alert and automated renewal. Verify HTTPS coverage for all descendants of that hostname before enabling this deployment. The application sets HSTS for one year with `includeSubDomains`.
+
+1. Run `go test -count=1 ./server -run '^TestHTTPSProxySession$'` to check a local TLS reverse proxy and the HTTP upstream. The release build includes this test in the race suite.
+2. On an isolated staging host with the actual proxy configuration, check the canonical address, reader timeline and login form. Verify HSTS and `Cache-Control: no-store` on login and authenticated responses. Confirm that the proxy preserves these headers.
+3. Sign in with a disposable test account and confirm that `__Host-session` has Secure, HttpOnly, SameSite=Strict, Path=/, no Domain and a 12-hour lifetime. Sign out and confirm that a fresh page no longer displays the editor.
+4. Record the revision, environment, date, certificate expiry and pass/fail results only. Keep cookies, request bodies, credentials and session captures out of logs. Resolve failures before routing user traffic.
+
 ## Backup, migration, and recovery
 
-- Download a ZIP under **Settings → Storage** with a recently verified owner session. The archive contains posts, translations, media bytes, site preferences, and custom themes. It contains private drafts. Store it accordingly.
-- Set up a fresh target on the desired driver, configure disk or S3, and restore the ZIP. A restore requires an empty content store and keeps the target's credentials. Post and attachment IDs survive migration. The restore journal rolls back an interrupted import the next time the application opens.
+Follow the [encrypted retention and recovery drill](security.md#encrypted-retention-and-recovery-drill) before upgrades.
+
+- Open **Settings → Storage** in a recently verified owner session. Over HTTPS or localhost, enter a unique passphrase of at least 16 characters twice and download an encrypted `.tbackup` file. Store the passphrase separately. Losing it makes the archive unrecoverable. The export includes drafts, translations, comments, media, preferences and custom themes.
+- For existing ZIP files or ZIPs larger than 128 MiB, expand **Unencrypted ZIP import and export**. Limit access and keep the download directory and archive store on encrypted volumes. The underlying HTTP endpoint still returns plaintext ZIP data. Use HTTPS and disable shared caching at the proxy.
+- Set up a fresh target on the desired driver, configure disk or S3, then enter the passphrase once and select the encrypted file. The browser authenticates and decrypts it before uploading the ZIP. The passphrase stays in the browser. Older releases can only import the ZIP format. A restore requires an empty content store and keeps the target's credentials. Post and attachment IDs survive migration. The restore journal rolls back an interrupted import the next time the application opens.
 - To preserve sessions, passkeys, and encrypted connection details in a full infrastructure backup, retain the database, all volumes, any S3 objects, and the original master key.
 - Stop the serving process before offline maintenance. With the same data directory and master key, run `th0ughts -data /data recover` and supply the replacement password on standard input. Recovery invalidates old sessions and API tokens. Run `th0ughts -data /data theme-reset` to restore the built-in Paper theme.
 - Keep the Compose project name stable when upgrading. Rebuild, deploy, and check `/healthz`. Retain the existing volume and master key.
@@ -76,4 +88,4 @@ Display names are optional. Email addresses and codes are excluded from publishe
 
 Use the moderation queue to approve or delete submissions. Deleting a published comment removes its content and images while keeping replies in context. The moderation interface does not offer text editing. Backups preserve the tree, attachments, pending submissions, moderation states, and post locks.
 
-To notify another service when guests comment or you moderate a thread, open **Signed comment webhook** in the same settings panel. Configure one trusted HTTPS receiver and signing secret per site. The panel shows the time and HTTP result of the most recent attempt. [Events, retry schedule and receiver verification example](interfaces.md#signed-comment-webhooks)
+To notify another service when guests comment or you moderate a thread, open **Signed comment webhook** in the same settings panel. Configure one trusted HTTPS receiver and signing secret per site. Keep **Send metadata only** enabled unless the receiver needs comment content. A mode change cancels pending deliveries. Review retention and deletion with the receiver owner. The panel shows the time and HTTP result of the most recent attempt. [Events, retry schedule and receiver verification example](interfaces.md#signed-comment-webhooks)

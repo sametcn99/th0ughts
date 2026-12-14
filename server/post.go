@@ -18,7 +18,7 @@ var diagramBlock = regexp.MustCompile(`(?s)<pre><code class="language-mermaid">.
 const timelineTextLimit = 280
 const articleExcerptLength = 160
 
-func (s *Server) postHTML(r *http.Request, p feed.Post, lang string, words map[string]string, site feed.Settings, design theme.Theme, private, detail bool, prioritizePhoto *bool) string {
+func (s *Server) postHTML(r *http.Request, p feed.Post, lang string, words map[string]string, site feed.Settings, design theme.Theme, private, detail, checkMedia bool, prioritizePhoto *bool) string {
 	l, t := p.Select(lang)
 	dt := time.UnixMilli(p.Created).UTC()
 	parts := map[string]string{}
@@ -26,7 +26,7 @@ func (s *Server) postHTML(r *http.Request, p feed.Post, lang string, words map[s
 	initial, _ := utf8.DecodeRuneInString(strings.TrimSpace(author))
 	parts["avatar"] = fmt.Sprintf(`<span class="avatar" aria-hidden="true">%s</span>`, esc(strings.ToUpper(string(initial))))
 	parts["author"] = "<strong>" + esc(author) + "</strong>"
-	rendered := bodyHTML(t.Body)
+	rendered := postBodyHTML(r, site, t.Body)
 	visible := plainHTML(rendered)
 	subject := first(t.Title, first(excerpt(visible, 72), site.Name))
 	context := `<span class="visually-hidden"> · ` + esc(subject) + `</span>`
@@ -101,6 +101,10 @@ func (s *Server) postHTML(r *http.Request, p feed.Post, lang string, words map[s
 		}
 	}
 	parts["media"] = media.String()
+	if checkMedia {
+		// Use a local 1px sample. No user attachments or network fetches.
+		parts["media"] = `<img class="attachment" width="160" height="90" alt="Sample" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ZkAAAAASUVORK5CYII=">`
+	}
 	for _, tag := range p.Tags {
 		fmt.Fprintf(&tags, "<a class=\"tag\" href=\"/?lang=%s&amp;tag=%s\">#%s</a>", lang, url.QueryEscape(tag), esc(tag))
 	}
@@ -111,5 +115,8 @@ func (s *Server) postHTML(r *http.Request, p feed.Post, lang string, words map[s
 	if !detail && site.Comments.Enabled() && p.Visible() {
 		parts["actions"] += `<a class="thread-link" href="` + permalink + `#comments">` + esc(words["comments"]) + `</a>`
 	}
-	return "<article data-post-id=\"" + esc(p.ID) + "\" class=\"" + class + "\" lang=\"" + esc(l) + "\">" + design.RenderLocale("item", parts, lang, map[string]bool{"article": article, "short": !article, "detail": detail, "list": !detail, "owner": private, "pinned": p.Pinned, "draft": !t.Published, "media": len(p.Attachments(t)) > 0, "tags": len(p.Tags) > 0, "title": t.Title != ""}) + "</article>"
+	if design.Social() {
+		socialItem(parts, site, words, lang, permalink, p.ID, private, t.Published && p.Visible(), detail)
+	}
+	return "<article data-post-id=\"" + esc(p.ID) + "\" class=\"" + class + "\" lang=\"" + esc(l) + "\">" + design.RenderLocale("item", parts, lang, map[string]bool{"article": article, "short": !article, "detail": detail, "list": !detail, "owner": private, "pinned": p.Pinned, "draft": !t.Published, "media": checkMedia || len(attachments) > 0, "tags": len(p.Tags) > 0, "title": t.Title != ""}) + "</article>"
 }

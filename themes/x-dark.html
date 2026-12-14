@@ -1,0 +1,132 @@
+<meta name="theme" content="x-dark" title="X Dark">
+<script type="application/json" id="options">
+[
+  {"key":"accent","labels":{"en":"Accent color","tr":"Vurgu rengi"},"default":"#1d9bf0"},
+  {"key":"row-pad","type":"range","labels":{"en":"Post padding","tr":"Gönderi iç boşluğu"},"min":10,"max":24,"unit":"px","default":"12"},
+  {"key":"media-radius","type":"range","labels":{"en":"Media corners","tr":"Medya köşeleri"},"min":0,"max":28,"unit":"px","default":"16"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --ui-font: Arial, Helvetica, sans-serif;
+  --on-accent: #06131e;
+  --focus: #77cfff;
+  --shadow: #00000055;
+  --backdrop: rgba(45,61,75,0.65);
+  --footer-surface: var(--canvas);
+  --footer-ink: var(--muted);
+  --canvas: #000000;
+  --surface: #000000;
+  --subtle: #16181c;
+  --ink: #e7e9ea;
+  --muted: #8b98a5;
+  --line: #2f3336;
+  --accent-surface: #031825;
+  --panel-shadow: #ffffff38;
+}
+.x-black {
+  --avatar-gap: 8px;
+  --inset: 16px;
+  --gap: 16px;
+  --row-hover: #080808;
+  max-width: 1265px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(225px,275px) minmax(0,600px) minmax(300px,390px);
+  align-items: start;
+}
+.x-rail { display: flex; flex-direction: column; padding: 2px 24px 12px 10px; }
+.x-rail .social-nav { flex-direction: column; align-items: start; gap: 4px; font-size: 20px; }
+.x-rail .social-nav a, .x-rail .social-nav button { gap: 19px; padding: 13px 20px 13px 12px; border-radius: 64px; }
+.x-rail .social-nav a:hover, .x-rail .social-nav button:hover { background: var(--subtle); }
+.x-rail .social-nav .si-x { display: block; }
+.x-rail .social-nav .sn-compose { width: 100%; background: var(--ink); color: var(--surface); margin: 12px 0; padding: 16px; font-size: 17px; }
+.x-rail .mast { margin: auto 0 0; }
+.x-rail .language-picker summary { border: 0; padding: 4px; }
+.x-black .social-main { border: 0 solid var(--line); border-width: 0 1px; }
+.x-tabs { border: 0 solid var(--line); border-width: 0 0 1px; background: rgba(0,0,0,0.88); }
+.x-black .si-down { display: none; }
+.x-black .social-menu .si-more { width: 20px; }
+.x-black .social-actions .sa-share { margin-inline: 2px 0; }
+.x-black .social-back { font-size: 20px; }
+.x-discover { padding: 6px 10px 0 30px; min-width: 0; }
+.x-discover .social-search { margin: 0 0 16px; background: var(--surface); }
+.x-discover .social-search button { order: -1; width: 24px; }
+.x-discover .social-card { border: 1px solid var(--line); border-radius: 16px; padding: 0 0 6px; }
+.x-discover .social-stats { display: none; }
+.x-discover .social-cover { display: none; }
+.x-discover .social-card p { color: var(--ink); padding: 0 16px 9px; }
+.x-discover .social-card h2 { font-size: 20px; }
+.social-signin { max-width: 600px; border: 0; }
+@media (max-width: 1160px) {
+  .x-black { grid-template-columns: 86px minmax(0,600px) minmax(300px,370px); justify-content: center; }
+  .x-rail { padding-inline: 0; align-items: center; }
+  .x-rail .social-nav { align-items: center; }
+  .x-rail .social-nav a, .x-rail .social-nav button { padding: 13px; }
+  .x-rail .social-nav span,.x-rail .wordmark { display: none; }
+  .x-rail .social-nav .sn-compose .si { display: block; }
+  .x-rail .social-nav .sn-compose { padding: 13px; }
+  .x-discover { padding-inline: 16px 8px; }
+}
+@media (max-width: 990px) {
+  .x-black { grid-template-columns: 76px minmax(0,600px); }
+  .x-rail { grid-row: 1 / 3; }
+  .x-discover { grid-column: 2; grid-row: 1; border: 0 solid var(--line); border-width: 0 1px; padding: 8px 16px; }
+  .x-discover .social-search { margin: 0; }
+  .x-discover .social-card,.x-rail .social-nav .sn-profile { display: none; }
+  .x-black .social-main { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 620px) {
+  .x-black { display: flex; flex-direction: column; align-items: stretch; --inset: 12px; --avatar-gap: 8px; }
+  .x-rail { padding: 0 14px; align-items: stretch; }
+  .x-rail .mast { margin: 0; }
+  .x-rail .wordmark { display: flex; --avatar-size: 32px; }
+  .x-rail .wordmark .social-name { display: none; }
+  .x-rail .social-nav { flex-direction: row; justify-content: space-around; gap: 0; padding: 0; }
+  .x-rail .social-nav a,.x-rail .social-nav button { padding: 12px; }
+  .x-rail .social-nav .sn-rss,.x-rail .social-nav .sn-follow { display: none; }
+  .x-rail .social-nav .sn-compose { width: auto; margin: 0; background: var(--accent); color: var(--on-accent); }
+  .x-rail .social-nav .social-logo { padding: 10px; }
+  .x-rail .social-nav .si { width: 24px; }
+  .x-black .social-main { border: 0; }
+  .x-discover { padding: 0 12px 8px; border: 0; }
+}
+</style>
+<template id="feed">
+  <div class="social-shell x-black">
+    <aside class="x-rail"><slot name="social-nav"></slot><slot name="header"></slot></aside>
+    <main class="social-main">
+      <header class="x-tabs"><slot name="social-tabs"></slot></header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+    <aside class="x-discover">
+      <slot name="filters"></slot>
+      <slot name="social-profile"></slot><slot name="social-topics"></slot><slot name="social-picks"></slot>
+    </aside>
+  </div>
+</template>
+<template id="post">
+  <div class="social-shell x-black">
+    <aside class="x-rail"><slot name="social-nav"></slot><slot name="header"></slot></aside>
+    <main class="social-main">
+      <header class="x-tabs"><slot name="social-tabs"></slot></header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+    <aside class="x-discover">
+      <slot name="social-search"></slot>
+      <slot name="social-profile"></slot><slot name="social-topics"></slot><slot name="social-picks"></slot>
+    </aside>
+  </div>
+</template>
+<template id="item">
+  <div class="social-meta">
+    <slot name="avatar"></slot><slot name="author"></slot><slot name="social-handle"></slot><slot name="date"></slot><slot name="status"></slot><slot name="social-menu"></slot>
+  </div>
+  <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="tags"></slot><slot name="media"></slot>
+  <footer class="social-actions"><slot name="actions"></slot></footer>
+</template>
+<template id="login">
+  <header class="social-login"><slot name="header"></slot></header>
+  <main class="social-signin"><slot name="login"></slot></main>
+</template>

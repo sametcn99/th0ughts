@@ -20,6 +20,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          package-manager-cache: false
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
         with:
           go-version-file: go.mod
@@ -29,6 +33,7 @@ jobs:
           version=$(cat updates/VERSION)
           [[ "$version" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           test "$version" = "v$(jq -r .version package.json)"
+          test "$version" = "v$(cargo metadata --manifest-path native/Cargo.toml --locked --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "th0ughts-kv") | .version')"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$version" = "$GITHUB_REF_NAME"; fi
       - name: Build and verify the embedded application
         run: |
@@ -37,14 +42,26 @@ jobs:
           bun run build
           git diff --exit-code -- server/assets server/preview
           bash scripts/build-native.sh
-          go build -o bin/th0ughts ./cmd/th0ughts
-          TEST_BINARY="$PWD/bin/th0ughts" go test -race ./...
+          go mod download
+          go vet ./...
       - name: Package Linux executables
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
           rustup target add aarch64-unknown-linux-gnu
           bash scripts/build-release.sh bin/release
+      - name: Require advisory checks, all storage services and startup rollback
+        run: |
+          cargo install cargo-audit --locked
+          node node_modules/@playwright/test/cli.js install --with-deps chromium
+          node scripts/audit/security/release.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-security-${{ github.sha }}
+          path: .audit/release-security.md
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-release
@@ -83,3 +100,8 @@ jobs:
             test "$remote" = "sha256:$digest"
           done
           gh release edit "$tag" --draft=false
+
+  # Publishing with GITHUB_TOKEN does not emit a downstream release workflow run.
+  benchmarks:
+    needs: publish
+    uses: ./.github/workflows/release-benchmarks.yml

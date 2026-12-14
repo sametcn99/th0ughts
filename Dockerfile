@@ -17,7 +17,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-COPY --from=web /src/server/assets/owner.js /src/server/assets/thread.js server/assets/
+COPY --from=web /src/server/assets/social.js /src/server/assets/login.js /src/server/assets/owner.js /src/server/assets/thread.js server/assets/
 COPY --from=kv /src/native/lib native/lib
 COPY --from=kv /src/storage/nativekv_build.h storage/nativekv_build.h
 COPY --from=web /src/server/vendor server/vendor

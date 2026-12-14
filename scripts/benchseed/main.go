@@ -49,7 +49,7 @@ func main() {
 	}
 	must(s.A.Setup(ctx, feed.ID(24), false))
 	owner := feed.Actor{Owner: true, Fresh: time.Now()}
-	token, e := s.A.Token(ctx, owner, feed.Access{Name: "Benchmark", Scopes: []string{"posts:write", "posts:read"}, Expires: time.Now().Add(2 * time.Hour)})
+	token, e := s.A.Token(ctx, owner, feed.Access{Name: "Benchmark", Purpose: "Local Benchmark fixture", Responsible: "Test runner", Scopes: []string{"posts:write", "posts:read"}, Expires: time.Now().Add(2 * time.Hour)})
 	must(e)
 	must(storage.Atomic(filepath.Join(*dir, "bench-token"), []byte(token)))
 	sample, _ := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ZkAAAAASUVORK5CYII=")

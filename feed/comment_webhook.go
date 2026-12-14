@@ -20,9 +20,15 @@ import (
 const hookConfigKey = "comment-webhook"
 
 type CommentWebhookSettings struct {
-	Enabled bool   `json:"enabled"`
-	URL     string `json:"url"`
-	Secret  string `json:"secret,omitempty"`
+	MetadataOnly *bool  `json:"metadataOnly,omitempty"`
+	Enabled      bool   `json:"enabled"`
+	URL          string `json:"url"`
+	Secret       string `json:"secret,omitempty"`
+}
+
+func (s CommentWebhookSettings) minimal() bool {
+	// Existing configurations without a mode historically sent full comments.
+	return s.MetadataOnly != nil && *s.MetadataOnly
 }
 
 type webhookConfig struct {
@@ -39,10 +45,11 @@ type deliveryReceipt struct {
 }
 
 type WebhookInfo struct {
-	Enabled   bool             `json:"enabled"`
-	URL       string           `json:"url"`
-	HasSecret bool             `json:"hasSecret"`
-	Last      *deliveryReceipt `json:"last,omitempty"`
+	MetadataOnly bool             `json:"metadataOnly"`
+	Enabled      bool             `json:"enabled"`
+	URL          string           `json:"url"`
+	HasSecret    bool             `json:"hasSecret"`
+	Last         *deliveryReceipt `json:"last,omitempty"`
 }
 
 func (l *Library) hookConfig(ctx context.Context) (webhookConfig, error) {
@@ -71,6 +78,7 @@ func (l *Library) CommentWebhook(ctx context.Context, a Actor) (WebhookInfo, err
 	if err != nil {
 		return info, err
 	}
+	info.MetadataOnly = cfg.Settings.minimal()
 	info.Enabled, info.URL, info.HasSecret = cfg.Settings.Enabled, cfg.Settings.URL, cfg.Settings.Secret != ""
 	last, err := Read[deliveryReceipt](ctx, l.Service.DB, "system", "webhook-last")
 	if errors.Is(err, storage.ErrMissing) {
@@ -112,8 +120,12 @@ func (l *Library) ConfigureCommentWebhook(ctx context.Context, a Actor, settings
 	if settings.URL != "" && (len(settings.Secret) < 32 || len(settings.Secret) > 512) {
 		return Invalid
 	}
+	if settings.MetadataOnly == nil {
+		minimal := settings.URL != old.Settings.URL || old.Settings.minimal()
+		settings.MetadataOnly = &minimal
+	}
 	generation := old.Generation
-	if old.Settings.URL != settings.URL || old.Settings.Enabled != settings.Enabled {
+	if old.Settings.URL != settings.URL || old.Settings.Enabled != settings.Enabled || old.Settings.minimal() != settings.minimal() {
 		generation = ID(16)
 	}
 	raw, err := json.Marshal(webhookConfig{Settings: settings, Generation: generation})
@@ -170,6 +182,10 @@ func (l *Library) stageCommentEvent(ctx context.Context, kind string, c Comment)
 	cfg, err := l.hookConfig(ctx)
 	if err != nil || !cfg.Settings.Enabled {
 		return err
+	}
+	// Minimize before persistence so retries and the intent journal share the same boundary.
+	if cfg.Settings.minimal() {
+		c = Comment{ID: c.ID, Post: c.Post, Parent: c.Parent, Status: c.Status, Depth: c.Depth, Created: c.Created}
 	}
 	ev := commentEvent{ID: ID(16), Type: kind, OccurredAt: time.Now().UTC(), Data: c}
 	err = Write(ctx, s.DB, "system", "webhook-intent", webhookJob{Generation: cfg.Generation, Event: ev}, 0, false)

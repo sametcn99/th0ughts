@@ -6,8 +6,6 @@ import (
 	"slices"
 	"strings"
 	"unicode"
-
-	"golang.org/x/net/html"
 )
 
 type Diagnostic struct {
@@ -26,24 +24,6 @@ func problem(line int, kind, token string) error {
 	}
 	return &Diagnostic{line, kind, token}
 }
-func elementLines(src string) map[string][]int {
-	z := html.NewTokenizer(strings.NewReader(src))
-	line := 1
-	out := map[string][]int{}
-	for {
-		kind := z.Next()
-		if kind == html.ErrorToken {
-			return out
-		}
-		count := strings.Count(string(z.Raw()), "\n")
-		if kind == html.StartTagToken || kind == html.SelfClosingTagToken {
-			tag, _ := z.TagName()
-			k := string(tag)
-			out[k] = append(out[k], line)
-		}
-		line += count
-	}
-}
 
 var selector = regexp.MustCompile(`^\.[A-Za-z][\w-]*(?::(?:hover|focus|focus-visible|focus-within|active|disabled|checked))?(?:(?:\s+|\s*>\s*)\.?[A-Za-z][\w-]*(?::(?:hover|focus|focus-visible|focus-within|active|disabled|checked))?)*$`)
 var customProperty = regexp.MustCompile(`^--[a-zA-Z][a-zA-Z0-9_-]{0,63}$`)
@@ -53,7 +33,7 @@ var cssFunctions = regexp.MustCompile(`^(repeat|minmax|clamp|min|max|var|calc|rg
 var mediaQuery = regexp.MustCompile(`^\((?:(min|max)-width:\s*[0-9]{1,4}px|prefers-color-scheme:\s*(dark|light)|prefers-reduced-motion:\s*(reduce|no-preference))\)$`)
 var properties = strings.Fields("color background background-color border border-radius border-color border-width border-style font-family font-weight font-size font-style line-height letter-spacing text-align text-transform text-decoration padding padding-block padding-inline margin margin-block margin-inline gap row-gap column-gap display flex-direction flex-wrap grid-template-columns align-items justify-content max-width min-width width grid-template-rows grid-column grid-row order align-self text-wrap box-shadow outline outline-color outline-offset opacity")
 
-func css(raw string, firstLine int) (string, error) {
+func css(raw string, firstLine int, embedded bool) (string, error) {
 	// Replace each comment with whitespace, retaining line numbers and token boundaries.
 	b := []byte(raw)
 	for pos := 0; pos < len(b); {
@@ -131,6 +111,7 @@ func css(raw string, firstLine int) (string, error) {
 				}
 			}
 			out.WriteByte('{')
+			var foreground, background string
 			for {
 				skip()
 				if pos >= len(src) {
@@ -163,11 +144,23 @@ func css(raw string, firstLine int) (string, error) {
 						return problem(line, "value", fn)
 					}
 				}
+				if !safeDeclaration(key, val, embedded) {
+					return problem(line, "visibility", key+" = "+val)
+				}
+				switch key {
+				case "color":
+					foreground = val
+				case "background", "background-color":
+					background = val
+				}
 				out.WriteString(key + ":" + val + ";")
 				advance(end)
 				if src[pos] == ';' {
 					advance(1)
 				}
+			}
+			if foreground != "" && (strings.EqualFold(foreground, background) || Color(foreground) && Color(background) && contrast(foreground, background) < 4.5) {
+				return problem(at, "contrast", head)
 			}
 		}
 	}

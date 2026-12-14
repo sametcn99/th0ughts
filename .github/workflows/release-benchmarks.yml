@@ -1,0 +1,175 @@
+name: Release benchmarks
+on:
+  workflow_call:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: benchmark
+        ports: ['127.0.0.1:5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: benchmark
+          MYSQL_ROOT_PASSWORD: benchmark
+          MYSQL_ROOT_HOST: '%'
+        ports: ['127.0.0.1:3306:3306']
+        options: --health-cmd "mysqladmin ping" --health-interval 5s --health-retries 30
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_DATABASE: benchmark
+          MARIADB_ROOT_PASSWORD: benchmark
+        ports: ['127.0.0.1:3307:3306']
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 30
+      mongo:
+        image: mongo:8
+        ports: ['127.0.0.1:27017:27017']
+    env:
+      TEST_postgres: postgres://postgres:benchmark@127.0.0.1:5432/postgres?sslmode=disable
+      TEST_mysql: root:benchmark@tcp(127.0.0.1:3306)/benchmark
+      TEST_mariadb: root:benchmark@tcp(127.0.0.1:3307)/benchmark
+      TEST_mongodb: mongodb://127.0.0.1:27017/benchmark
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version-file: go.mod
+      - run: bash scripts/build-native.sh
+      - run: node scripts/benchmarks/run.ts storage store
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: sample-storage-store
+          path: .audit/release/storage-store.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        driver: [sqlite, redb, lmdb, postgres]
+        profile: [heavy, steady]
+    services:
+      postgres:
+        image: ${{ matrix.driver == 'postgres' && 'postgres:18' || '' }}
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version-file: go.mod
+      - run: bash scripts/build-native.sh
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: Build the tagged source and install Chromium
+        run: |
+          bun install --frozen-lockfile
+          node node_modules/@playwright/test/cli.js install --with-deps chromium
+          mkdir -p .audit/bin
+          go build -tags nativekv -o .audit/bin/release-app ./cmd/th0ughts
+          go build -tags nativekv -o .audit/bin/release-seed ./scripts/benchseed
+          go build -o .audit/bin/scale ./scripts/scalebench
+      - name: Measure HTTP and mobile workloads
+        run: |
+          ulimit -Sn 65536
+          node scripts/benchmarks/run.ts "${{ matrix.driver }}" "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: sample-${{ matrix.driver }}-${{ matrix.profile }}
+          path: .audit/release/${{ matrix.driver }}-${{ matrix.profile }}.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+      - name: Measure SQLite routes, transfer sizes and feed growth
+        if: always() && matrix.driver == 'sqlite' && matrix.profile == 'steady'
+        run: |
+          cp .audit/bin/release-app .audit/bin/app
+          cp .audit/bin/release-seed .audit/bin/seed
+          failed=0
+          for workload in measure routes editor scroll search; do
+            node "scripts/audit/performance/$workload.ts" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && matrix.driver == 'sqlite' && matrix.profile == 'steady'
+        with:
+          name: sample-sqlite-diagnostics
+          path: |
+            .audit/raw/http.json
+            .audit/raw/pages.json
+            .audit/raw/mobile.json
+            .audit/raw/routes.json
+            .audit/raw/editor.json
+            .audit/raw/long-feed.json
+            .audit/raw/search-scale.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  report:
+    needs: [storage, http]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        continue-on-error: true
+        with:
+          pattern: sample-*
+          path: .audit/release
+          merge-multiple: true
+      - name: Generate the full Markdown report even for partial runs
+        env:
+          STORAGE_STATUS: ${{ needs.storage.result }}
+          HTTP_STATUS: ${{ needs.http.result }}
+        run: node scripts/benchmarks/report.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: release-benchmarks-${{ github.sha }}-${{ github.run_attempt }}
+          path: .audit/release/benchmarks.md
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

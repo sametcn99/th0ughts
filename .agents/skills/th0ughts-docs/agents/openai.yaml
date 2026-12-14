@@ -1,0 +1,4 @@
+interface:
+  display_name: "th0ughts Dokümantasyon Bakımı"
+  short_description: "Proje belgelerini kod ve arayüzle eşleştir"
+  default_prompt: "$th0ughts-docs ile yerel kodu ve proje belgelerini karşılaştır, eksikleri düzelt ve dokümantasyon sitesini doğrula."

@@ -52,7 +52,7 @@
     },
     "file": "setup-database.webp",
     "width": 698,
-    "height": 380
+    "height": 377
   },
   {
     "id": "login",
@@ -173,7 +173,7 @@
     },
     "file": "edit-media.webp",
     "width": 698,
-    "height": 942
+    "height": 898
   },
   {
     "id": "translation",
@@ -184,7 +184,7 @@
     },
     "file": "translation.webp",
     "width": 698,
-    "height": 942
+    "height": 898
   },
   {
     "id": "draft",
@@ -205,6 +205,17 @@
       "tr": "Site profili ve dil ayarları"
     },
     "file": "settings.webp",
+    "width": 900,
+    "height": 744
+  },
+  {
+    "id": "outbound-utm",
+    "group": "publishing",
+    "title": {
+      "en": "Automatic parameters for external post links",
+      "tr": "Gönderilerdeki dış bağlantılar için otomatik parametreler"
+    },
+    "file": "outbound-utm.webp",
     "width": 900,
     "height": 744
   },
@@ -514,6 +525,54 @@
     "height": 860
   },
   {
+    "id": "theme-twitter-classic",
+    "group": "appearance",
+    "theme": "Twitter Classic",
+    "title": {
+      "en": "Twitter Classic theme",
+      "tr": "Twitter Classic teması"
+    },
+    "file": "theme-twitter-classic.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-twitter-classic-minimal",
+    "group": "appearance",
+    "theme": "Twitter Classic Minimal",
+    "title": {
+      "en": "Twitter Classic Minimal theme",
+      "tr": "Twitter Classic Minimal teması"
+    },
+    "file": "theme-twitter-classic-minimal.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-x-dark",
+    "group": "appearance",
+    "theme": "X Dark",
+    "title": {
+      "en": "X Dark theme",
+      "tr": "X Dark teması"
+    },
+    "file": "theme-x-dark.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-x-dark-minimal",
+    "group": "appearance",
+    "theme": "X Dark Minimal",
+    "title": {
+      "en": "X Dark Minimal theme",
+      "tr": "X Dark Minimal teması"
+    },
+    "file": "theme-x-dark-minimal.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
     "id": "mobile",
     "group": "reader",
     "title": {
@@ -577,7 +636,7 @@
     },
     "file": "comment-thread.webp",
     "width": 700,
-    "height": 478
+    "height": 460
   },
   {
     "id": "comment-mobile",
@@ -588,7 +647,7 @@
     },
     "file": "comment-mobile.webp",
     "width": 390,
-    "height": 478
+    "height": 460
   },
   {
     "id": "guest-comment",
@@ -599,7 +658,7 @@
     },
     "file": "guest-comment.webp",
     "width": 366,
-    "height": 466
+    "height": 430
   },
   {
     "id": "comment-verification",
@@ -610,7 +669,7 @@
     },
     "file": "comment-verification.webp",
     "width": 629,
-    "height": 291
+    "height": 337
   },
   {
     "id": "comment-webhook",
@@ -621,7 +680,7 @@
     },
     "file": "comment-webhook.webp",
     "width": 629,
-    "height": 499
+    "height": 584
   },
   {
     "id": "comment-moderation",

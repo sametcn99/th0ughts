@@ -366,7 +366,7 @@ export default function CommentSettings({ policy, change }) {
             onChange={(e) => update("requireEmailCode", e.target.checked)} />
           {t("require_comment_code")}
         </label>
-        {policy.requireEmailCode && <p>{t("optional_mail_hint")}</p>}
+        <p>{t(policy.requireEmailCode ? "optional_mail_hint" : "comment_dns_hint")}</p>
       </fieldset>
       <MailSettings />
       <CommentWebhook />

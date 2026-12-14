@@ -1,0 +1,4 @@
+interface:
+  display_name: "th0ughts Analizi"
+  short_description: "Yerel UI, UX, güvenlik ve performans analizi"
+  default_prompt: "$th0ughts-audit ile bu çalışma ağacını yerelde incele, bulguları ve öncelikli iyileştirme planını iki ayrı koyu temalı HTML raporu olarak hazırla."

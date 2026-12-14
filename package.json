@@ -1,13 +1,15 @@
 {
   "name": "th0ughts-web",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "packageManager": "bun@1.4.4",
   "type": "module",
   "scripts": {
-    "build": "bun run --bun esbuild web/owner.jsx --bundle --minify --format=esm --outfile=server/assets/owner.js && bun run --bun esbuild web/thread.jsx --bundle --minify --format=esm --outfile=server/assets/thread.js && bun web/build-previews.jsx && bun web/build-mermaid.mjs",
+    "build": "bun run --bun esbuild web/social.ts --bundle --minify --format=esm --outfile=server/assets/social.js && bun run --bun esbuild web/login.ts --bundle --minify --format=esm --outfile=server/assets/login.js && bun run --bun esbuild web/owner.jsx --bundle --minify --format=esm --outfile=server/assets/owner.js && bun run --bun esbuild web/thread.jsx --bundle --minify --format=esm --outfile=server/assets/thread.js && bun web/build-previews.jsx && bun web/build-mermaid.mjs",
     "check:i18n": "bun scripts/check-i18n.mjs",
+    "check:docs": "bun scripts/docs/check.ts",
     "test:browser": "bun run --bun playwright test",
+    "test:themes": "node scripts/audit/themes/run.ts && node scripts/audit/themes/verify.ts",
     "build:pages": "bun pages/build.mjs",
     "screenshots": "bun scripts/screenshots.mjs"
   },

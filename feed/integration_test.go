@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/minio/minio-go/v7"
+	"github.com/minio/minio-go/v7/pkg/credentials"
 	"github.com/pquerna/otp/totp"
 	"github.com/sametcn99/th0ughts/feed"
 	"github.com/sametcn99/th0ughts/storage"
@@ -51,6 +53,15 @@ func TestPublishingMatrix(t *testing.T) {
 			rows, e := s.List(ctx, feed.Actor{}, feed.Filter{Search: "ığdır " + key, Lang: "tr", Tag: key})
 			if e != nil || len(rows.Posts) != 1 {
 				t.Fatal(rows, e)
+			}
+			for _, f := range []feed.Filter{
+				{Search: "private " + key, Lang: "en", Tag: key},
+				{Search: "ığdır " + key, Lang: "tr", Tag: key + "-other"},
+			} {
+				rows, e := s.List(ctx, feed.Actor{}, f)
+				if e != nil || len(rows.Posts) != 0 {
+					t.Fatalf("incorrect filtered visibility: %d %v", len(rows.Posts), e)
+				}
 			}
 			var wg sync.WaitGroup
 			results := make(chan error, 2)
@@ -121,7 +132,7 @@ func TestTOTPAndRevocation(t *testing.T) {
 	if e = auth.Check(ctx, pwd, codes[0]); e == nil {
 		t.Fatal("recovery code reused")
 	}
-	key, e := auth.Token(ctx, a, feed.Access{Name: "writer", Scopes: []string{"posts:write"}, Expires: time.Now().Add(time.Hour)})
+	key, e := auth.Token(ctx, a, feed.Access{Name: "writer", Purpose: "Local writer fixture", Responsible: "Test runner", Scopes: []string{"posts:write"}, Expires: time.Now().Add(time.Hour)})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -156,7 +167,17 @@ func TestS3RoundTrip(t *testing.T) {
 	s := feed.New(db)
 	l := feed.Library{Service: s, Dir: t.TempDir(), Vault: v}
 	a := feed.Actor{Owner: true, Fresh: time.Now()}
-	e = l.Configure(ctx, a, feed.S3{Endpoint: endpoint, Bucket: "thoughts-test", Access: os.Getenv("TEST_S3_ACCESS"), Secret: os.Getenv("TEST_S3_SECRET")})
+	cfg := feed.S3{Endpoint: endpoint, Bucket: "thoughts-test", Access: os.Getenv("TEST_S3_ACCESS"), Secret: os.Getenv("TEST_S3_SECRET")}
+	if os.Getenv("TEST_S3_CREATE") == "1" {
+		client, err := minio.New(endpoint, &minio.Options{Creds: credentials.NewStaticV4(cfg.Access, cfg.Secret, "")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = client.MakeBucket(ctx, cfg.Bucket, minio.MakeBucketOptions{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e = l.Configure(ctx, a, cfg)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -235,5 +256,45 @@ func TestSearchCursorAfterPublicationChanges(t *testing.T) {
 	}
 	if check(filter, "db").Next != "" {
 		t.Fatal("stale search index")
+	}
+}
+
+func TestTokenGrantBoundaries(t *testing.T) {
+	ctx := context.Background()
+	db, err := storage.Open(ctx, storage.Config{Driver: "json", Address: filepath.Join(t.TempDir(), "data")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	vault, _ := feed.NewVault(feed.ID(32))
+	auth := feed.NewAuth(db, vault)
+	if err = auth.Setup(ctx, feed.ID(32), false); err != nil {
+		t.Fatal(err)
+	}
+	actor := feed.Actor{Owner: true, Fresh: time.Now()}
+	grant := feed.Access{Name: "Writer", Scopes: []string{"posts:write"}, Purpose: "Publish", Responsible: "Editor", Expires: time.Now().Add(time.Hour)}
+	for _, change := range []func(*feed.Access){
+		func(g *feed.Access) { g.Name = " " },
+		func(g *feed.Access) { g.Purpose = ""; g.Responsible = "" },
+		func(g *feed.Access) { g.Responsible = " " },
+		func(g *feed.Access) { g.Purpose = "" },
+		func(g *feed.Access) { g.Scopes = nil },
+		func(g *feed.Access) { g.Scopes = []string{"posts:read", "posts:read"} },
+		func(g *feed.Access) { g.Scopes = []string{"all"} },
+		func(g *feed.Access) { g.Expires = time.Now().Add(-time.Second) },
+	} {
+		invalid := grant
+		change(&invalid)
+		if _, err := auth.Token(ctx, actor, invalid); !errors.Is(err, feed.Invalid) {
+			t.Fatal("invalid grant accepted")
+		}
+	}
+	raw, err := auth.Token(ctx, actor, grant)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writer := auth.Resolve(ctx, "token", raw)
+	if writer.Owner || writer.Can("posts:read") || !writer.Can("posts:write") {
+		t.Fatal("unexpected token permissions")
 	}
 }

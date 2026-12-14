@@ -24,6 +24,7 @@
 .quay .mast { flex-direction: column; align-items: start; padding: 0; gap: 12px; border: 0; background: transparent; }
 .quay .wordmark { font-size: 26px; }
 .quay .intro { padding: 24px 0 6px; align-items: start; }
+.quay .intro p { color: var(--ink); }
 .quay .intro h1 { font-size: 20px; }
 .quay .search { flex-wrap: wrap; padding: 6px 0; border: 0; }
 .quay .search input { width: 100%; }
@@ -65,7 +66,7 @@
 </template>
 <template id="item">
   <section class="bubble">
-    <slot name="byline"></slot><slot name="title"></slot><slot name="body"></slot><slot name="media"></slot>
+    <slot name="byline"></slot><slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
     <footer class="bubble-foot"><slot name="tags"></slot><slot name="actions"></slot></footer>
   </section>
 </template>

@@ -1,5 +1,11 @@
 # Performance verification
 
+## Running benchmarks for the current code
+
+The [release benchmark workflow](../.github/workflows/release-benchmarks.yml) runs after publication and also supports manual runs. Download `benchmarks.md` from the `release-benchmarks-<sha>-<attempt>` artifact. Check its revision, missing samples and budget failures before comparing results. The workflow keeps this artifact for 30 days.
+
+For a local rehearsal, follow the [benchmark guide](../scripts/benchmarks/README.md#local-rehearsal). The shorter run omits external databases and still includes 10,000-reader bursts. The tables below retain the versions, environments and workloads of the original measurements.
+
 ## v0.1.1 verification
 
 On November 26, 2026, we repeated the HTTP and mobile workloads on SQLite, PostgreSQL 16.16, redb 5.0.0 and LMDB. The full storage benchmark covered all nine drivers. Each of the four HTTP deployments had its own database and media files. The measured Linux/amd64 application used Go 1.27.4, Rust 1.100.0 and the runtime sources at `071d5ea`. The raw report includes executable hashes, every burst and browser sample, per-route percentiles and cgroup counters. [Raw HTTP and mobile results](measurements/v0.1.1.json) · [Storage output](measurements/storage-v0.1.1.txt)
@@ -105,7 +111,7 @@ The two-photo burst transferred **6.97 GB before and 1.12 GB after**, excluding 
 - Simultaneous public requests for the same page and publication version share one render. The 128-reader cold burst consistently went from 128 renders to one. The bounded cache retains identity and gzip representations, negotiates each client's encoding and validates each representation separately. Authorized pages bypass the shared cache.
 - The timeline sends the translations its public browser tools use. Owner and comment interfaces retain their catalogs. The browser prioritizes the first photo in the first two posts, receives accurate responsive widths and lazy-loads later images.
 - A 480 px JPEG derivative now takes **54,651 bytes**, down from a 333,417-byte PNG. Alpha-bearing input keeps PNG output. The server can return a cached derivative without opening the original object, releases image workers before streaming, and supports conditional reads. Public post attachment checks are bounded and invalidated on publication changes. Comment media goes through its moderation and visibility checks on every request. For this fixture the originals occupy 832 MB. Generating a 480 px preview for every photo would add about 273 MB on disk. The benchmark requests only the previews reached by the workload.
-- Search keeps entries in feed order and starts after the supplied cursor. Concurrent readers share the index and stop when they have found a page plus one match. Rare or absent terms can still scan all indexed text. The first search builds the index from published posts and its memory use scales with the searchable text.
+- The first public search builds a shared index from published posts. Its memory use scales with the searchable text. In default feed order, reads start after the supplied cursor and stop after a page plus one match. Rare or absent terms can still scan the full index. Explicit [sort operators](interfaces.md#timeline-search) scan the index for each page, retaining at most a page of matching keys and one lookahead key. Private searches read storage directly. A private sort scans all posts in batches, leaving drafts out of the shared index. The historical results above cover default order.
 - SQLite and PostgreSQL now seek directly to the compound rank and ID cursor. Both JSON drivers reuse ordered per-kind snapshots across reads and invalidate the affected snapshot on writes. In the existing 500-record Go microbenchmark, median 20-record reads fell from 87.8 to 0.99 µs for single JSON and from 127.3 to 0.49 µs for directory JSON (three runs, 500 iterations each). Single-file JSON still serializes and durably replaces the whole database on every mutation.
 
 ### Mobile and sustained load

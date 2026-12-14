@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdtemp, rm, stat, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { once } from "node:events";
@@ -228,13 +228,14 @@ for (const [lang, mobile] of [
       expect(overflow).toBe(false);
       if (!mobile) {
         // Upload the exact format accepted from a repository contributor.
+        const layouts = (await readFile("themes/starter.html","utf8")).split('<template id="item">')[0].split('<template id="feed">')[1];
         const source = (version) =>
           '<meta name="theme" content="folio" title="Folio">' +
-          '<style>:root { --surface:#faf3ed; --footer-surface:#deeedd; } @media (prefers-color-scheme: dark) { :root { --surface:#203040; } }</style>' +
+          '<style>:root { --surface:#faf3ed; --footer-surface:#deeedd; } @media (prefers-color-scheme: dark) { :root { --surface:#203040; --ink:#f5f7f8; --canvas:#101820; --focus:#ffdd77; } }</style>' +
           '<script id="options" type="application/json">[{"key":"gap","type":"range","min":0,"max":2,"step":0.25,"unit":"rem","default":"0.5","labels":{"en":"Gap","tr":"Aralık"}}]</script>' +
-          '<template id="item"><header class="folio-' +
+          '<template id="feed">' + layouts + '<template id="item"><header class="folio-' +
           version +
-          '"><theme-text en="Field notes" tr="Saha notları"></theme-text><slot name="title"></slot><slot name="byline"></slot></header><slot name="body"></slot><slot name="media"></slot><slot name="tags"></slot><slot name="actions"></slot></template>';
+          '"><theme-text en="Field notes" tr="Saha notları"></theme-text><slot name="title"></slot><slot name="byline"></slot></header><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot><slot name="tags"></slot><slot name="actions"></slot></template>';
         async function appearance() {
           await page
             .getByRole("button", { name: "Settings", exact: true })

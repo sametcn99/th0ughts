@@ -179,3 +179,38 @@ summary { min-block-size: 24px; cursor: pointer; }
 @media (pointer: coarse) {
   summary { min-block-size: 44px; align-content: center; }
 }
+
+.switch-dialog {
+  width: min(30rem, calc(100% - 28px));
+  padding: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.switch-dialog::backdrop { background: var(--backdrop); }
+.switch-dialog .row { margin-top: 18px; }
+.contrast-warning { grid-column: 1 / -1; }
+
+.backup-group {
+  min-inline-size: 0;
+}
+.backup-group summary {
+  margin-top: 14px;
+  cursor: pointer;
+}
+.grant-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+:host(.social-composer) .compose-panel { padding-top: 0; background: transparent; }
+:host(.social-composer) .compose-panel textarea { background: transparent; min-height: 48px; font-size: 19px; }
+:host(.social-composer) .compose-panel textarea::placeholder { color: var(--muted); opacity: 1; }
+:host(.social-composer) .compose-panel .row { justify-content: flex-end; }
+:host(.social-composer) .compose-panel .row button { border-radius: 999px; }
+:host(.social-composer) .compose-panel .row button:first-child { order: 1; }

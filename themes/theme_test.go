@@ -57,8 +57,8 @@ func FuzzCompile(f *testing.F) {
 
 func TestThemeVariantsAndDiagnostics(t *testing.T) {
 	const meta = "<meta name=theme content=test title=Test>\n"
-	const fields = "<slot name=author></slot><slot name=date></slot><slot name=title></slot><slot name=body></slot><slot name=media></slot><slot name=tags></slot><slot name=actions></slot>"
-	source := meta + "<template id=item-article-detail><header data-if=detail>" + fields + "</header></template>"
+	const fields = "<slot name=author></slot><slot name=date></slot><slot name=status></slot><slot name=title></slot><slot name=body></slot><slot name=readmore></slot><slot name=media></slot><slot name=tags></slot><slot name=actions></slot>"
+	source := strings.Replace(Builtins()["starter"], `content="starter"`, `content="test"`, 1) + "<template id=item-article-detail><header data-if=detail>" + fields + "</header></template>"
 	design, e := Compile(source)
 	if e != nil {
 		t.Fatal(e)

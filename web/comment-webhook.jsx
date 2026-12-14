@@ -15,6 +15,7 @@ function WebhookForm() {
   const [saved, setSaved] = useState(null);
   const [enabled, setEnabled] = useState(false);
   const [url, setURL] = useState("");
+  const [metadataOnly, setMetadataOnly] = useState(true);
   const [secret, setSecret] = useState("");
   const [error, setError] = useState("");
   const [revision, reload] = useState(0);
@@ -26,6 +27,7 @@ function WebhookForm() {
       setSaved(info);
       setEnabled(info.enabled);
       setURL(info.url);
+      setMetadataOnly(info.url ? info.metadataOnly : true);
       setSecret("");
       setError("");
     }).catch((err) => { if (active) setError(err.message); });
@@ -38,7 +40,7 @@ function WebhookForm() {
     <form onSubmit={(e) => {
       e.preventDefault();
       action.run(async () => {
-        await api("configure_comment_webhook", {enabled, url, secret});
+        await api("configure_comment_webhook", {enabled, url, secret, metadataOnly});
         setSecret("");
         reload(n => n + 1);
       });
@@ -48,7 +50,15 @@ function WebhookForm() {
         {t("enable_comment_webhook")}
       </label>
       <p>{t("webhook_event_hint")}</p>
-      <Field type="url" label="webhook_endpoint" value={url} onChange={setURL} required={enabled} maxLength={2048} />
+      <label className="check">
+        <input type="checkbox" checked={metadataOnly} onChange={(e) => setMetadataOnly(e.target.checked)} />
+        {t("webhook_minimal")}
+      </label>
+      <p>{t("webhook_minimal_hint")}</p>
+      <Field type="url" label="webhook_endpoint" value={url} onChange={next => {
+        if (saved.url && url === saved.url && next !== saved.url) setMetadataOnly(true);
+        setURL(next);
+      }} required={enabled} maxLength={2048} />
       <Field type="password" label="webhook_secret" value={secret} onChange={setSecret}
         required={!!url && (!saved.hasSecret || url !== saved.url)} minLength={32} maxLength={512} autoComplete="new-password" />
       <p>{t("webhook_secret_hint")}</p>

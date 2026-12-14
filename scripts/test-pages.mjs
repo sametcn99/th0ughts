@@ -84,10 +84,26 @@ try {
       await page.request.get(origin + "/th0ughts/screenshots/manifest.json")
     ).json();
     const themeShots = manifest.filter((shot) => shot.theme);
+    if (lang === "en") {
+      await page.evaluate(async (shots) => {
+        for (const shot of shots) {
+          const image = new Image();
+          image.src = "./screenshots/" + shot.file;
+          await image.decode();
+          if (image.naturalWidth !== shot.width || image.naturalHeight !== shot.height)
+            throw Error("Screenshot dimensions differ from manifest: " + shot.file);
+        }
+      }, manifest);
+    }
     await expect(page.locator("#themes figure")).toHaveCount(themeShots.length + 1);
     for (const shot of themeShots) {
-      const specimen = page.locator("#themes figure").filter({ hasText: shot.theme });
-      await expect(specimen.locator("a")).toHaveAttribute("href", new RegExp(shot.file + "$"));
+      const specimen = page.locator("#themes figure").filter({
+        has: page.getByText(shot.theme, { exact: true }),
+      });
+      await expect(specimen.locator("a")).toHaveAttribute(
+        "href",
+        (lang === "en" ? "./" : "../") + "screenshots/" + shot.file,
+      );
     }
     await expect(page.locator(".card")).toHaveCount(manifest.length);
     for (const shot of manifest) {

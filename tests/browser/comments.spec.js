@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { createServer } from "node:https";
-import { createHmac } from "node:crypto";
+import { commentReceiver } from "../../scripts/fixtures/comment-receiver.ts";
 import { randomBytes } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,24 +18,33 @@ test("guest email, image moderation and nested replies", async ({
     key = randomBytes(32).toString("hex");
   const events = [];
   const hookSecret = randomBytes(32).toString("hex");
+  const accept = commentReceiver(hookSecret);
   const receiver = createServer({key: await readFile(mail.key), cert: await readFile(mail.cert)}, async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const body = Buffer.concat(chunks);
-    const timestamp = req.headers["x-th0ughts-timestamp"];
-    const signature = "v1=" + createHmac("sha256", hookSecret).update(timestamp + ".").update(body).digest("hex");
-    events.push({event:JSON.parse(body), valid: signature === req.headers["x-th0ughts-signature"] && Math.abs(Date.now()/1000 - Number(timestamp)) < 300});
+    const event = accept(req.headers,body);
+    if (!event) return res.writeHead(400).end();
+    if (event !== "duplicate") {
+      const valid = accept(req.headers,body) === "duplicate" &&
+        accept(req.headers,Buffer.concat([body,Buffer.from(" ")])) === null &&
+        accept(req.headers,body,Date.now()+360000) === null;
+      events.push({event,valid});
+    }
     res.writeHead(204).end();
   });
   receiver.listen(0, "127.0.0.1");
   await once(receiver, "listening");
+  const fixture=join(dir,"comment-server");
+  execFileSync("go", ["test","-c","-tags=browserfixture","-o",fixture,"./server"]);
   const app = spawn(
-    process.env.TEST_BINARY || "bin/th0ughts",
-    ["-listen", "127.0.0.1:0", "-data", dir, "serve"],
+    fixture,
+    ["-test.run=^TestCommentBrowser$"],
     {
       env: {
         ...process.env,
         SSL_CERT_FILE: mail.cert,
+        TEST_COMMENT_DIR: dir,
         TH0UGHTS_MASTER_KEY: key,
       },
       stdio: ["ignore", "ignore", "pipe"],
@@ -84,6 +93,8 @@ test("guest email, image moderation and nested replies", async ({
     const hook = settings.locator(".webhook-settings");
     await hook.locator("summary").click();
     await hook.getByLabel("Send comment events").check();
+    await expect(hook.getByLabel("Send metadata only")).toBeChecked();
+    await hook.getByLabel("Send metadata only").uncheck();
     await hook.getByLabel("Receiver URL (HTTPS)").fill("https://127.0.0.1:" + receiver.address().port);
     await hook.getByLabel("Signing secret").fill(hookSecret);
     await hook.getByRole("button", {name:"Save webhook"}).click();
@@ -135,7 +146,7 @@ test("guest email, image moderation and nested replies", async ({
       await import("node:fs/promises")
     ).readFile("scripts/fixtures/great-wave.jpg");
     await thread.getByRole("button", { name: "Add a comment" }).click();
-    await submit("reader@iana.org", "A **guest** note.", true);
+    await submit("reader@example.test", "A **guest** note.", true);
     await expect(thread.getByRole("status")).toContainText(
       "Submitted for approval",
     );
@@ -178,7 +189,7 @@ test("guest email, image moderation and nested replies", async ({
     );
     await page.reload();
     await thread.getByRole("button", { name: "Reply", exact: true }).click();
-    await submit("another@iana.org", "A nested reply", false, true);
+    await submit("another@example.test", "A nested reply", false, true);
     await expect(thread.locator(".comment-branch")).toContainText(
       "A nested reply",
     );
@@ -206,7 +217,7 @@ test("guest email, image moderation and nested replies", async ({
     expect(events[2].event.data.parent).toBe(root.id);
     expect(events[0].event.data.images).toHaveLength(2);
     expect(events[3].event.data).not.toHaveProperty("body");
-    expect(JSON.stringify(events)).not.toContain("reader@iana.org");
+    expect(JSON.stringify(events)).not.toContain("reader@example.test");
     expect(await api("/api/v1/get_comment_webhook")).toMatchObject({hasSecret:true,last:{state:"delivered",code:204}});
     await api("/api/v1/set_thread_lock", { id: post.id, closed: true });
     await page.reload();

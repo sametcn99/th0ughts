@@ -1,13 +1,42 @@
 # Single-file themes
 
-The same UTF-8 HTML file can be uploaded at runtime or added to `themes/` in a pull request. Start with two lines.
+The same UTF-8 HTML file can be uploaded at runtime or added to `themes/` in a pull request. Use a unique ID and include all four templates. Start with [Starter](../themes/starter.html) or save this example as `violet.html`.
 
 ```html
 <meta name="theme" content="violet" title="Violet">
 <style>.entry { border-color: #7666a1; border-radius: 2px; }</style>
+<template id="feed">
+  <slot name="header"></slot>
+  <slot name="filters"></slot>
+  <slot name="posts"></slot>
+  <slot name="composer"></slot>
+  <slot name="settings"></slot>
+  <slot name="pagination"></slot>
+</template>
+<template id="post">
+  <slot name="header"></slot>
+  <slot name="posts"></slot>
+  <slot name="comments"></slot>
+  <slot name="composer"></slot>
+  <slot name="settings"></slot>
+  <slot name="pagination"></slot>
+</template>
+<template id="login">
+  <slot name="header"></slot>
+  <slot name="login"></slot>
+</template>
+<template id="item">
+  <slot name="byline"></slot>
+  <slot name="title"></slot>
+  <slot name="body"></slot>
+  <slot name="readmore"></slot>
+  <slot name="media"></slot>
+  <slot name="tags"></slot>
+  <slot name="actions"></slot>
+</template>
 ```
 
-The metadata names the stable theme ID and its display name. The default provides every layout you omit. Selecting a file creates a session-bound preview. Saving installs and activates the file. When replacing a theme with the same ID, its previous source remains available for rollback. Site preferences are stored by theme ID.
+A file must define one theme name and ID. Built-in IDs are reserved. Every upload is checked before the editor selects it. A valid file gets a session-bound preview. Saving installs and activates that revision. A later upload with the same custom ID keeps the previous source for rollback.
 
 ## Built-in layouts
 
@@ -15,13 +44,57 @@ Select a theme under **Settings → Appearance → Active theme**. Use **Preview
 
 | Theme | Feed layout | Adjustable details |
 | --- | --- | --- |
+| Paper | Default single-column feed with article cards | Accent, reading font and post padding |
+| Index | Filters and settings beside a wider feed on large screens, stacked on phones | Fixed styling |
+| Dusk | Single column with warm light and dark palettes that follow the system preference | Fixed styling |
+| Starter | Default layout with square entry corners, intended as a starting point for authors | Fixed styling |
+| Twitter Classic | Dark navy timeline with a horizontal toolbar, profile card and tag rankings | Accent, post padding and media corners |
+| Twitter Classic Minimal | Centered navy column with compact navigation | Accent, post padding and media corners |
+| X Dark | Black timeline, vertical navigation, discovery rail and mobile bottom bar | Accent, post padding and media corners |
+| X Dark Minimal | Centered black column with compact navigation | Accent, post padding and media corners |
 | Switchyard | Compact dark rows with a separate timestamp column and amber signal stripe | Signal color and row padding |
 | Postmark | Cream letter sheets with airmail edging and a date stamp | Seal ink and space between letters |
 | Contact Sheet | A dark three-column proof sheet with images above their captions, collapsing to a single column on phones | Frame color and gutter width |
 | Lagoon | A mint sidebar alongside a stream of rounded speech bubbles | Sidebar color and bubble corners |
 | Risograph | Bold masthead, ink outlines, and offset shadows on stacked print cards | Masthead stock color and print offset |
 
-Paper, Index, Dusk, and Starter are also included. All nine themes are available as single files in the repository’s `themes/` directory.
+Each built-in is a single file in the `themes/` directory. For a contribution, use the theme ID as the filename, such as `violet.html`. Run `go test ./themes` to check compilation and required slots, then `bun run test:themes` to exercise the full catalog on a local site. The [browser test guide](../scripts/audit/README.md#all-built-in-themes) explains the test data, screenshots and offline report.
+
+### Social timelines
+
+These four layouts stay dark regardless of system appearance. The media tab filters by attachments visible in the selected language and works with search, tags and pagination. Share the filtered HTML feed with `/?tab=media&lang=en`. RSS and Markdown ignore this tab. The full layouts use the current page of results for topic counts and suggested reading. The profile handle is derived from the author name or falls back to the site name.
+
+Follow opens the site's RSS feed. The two arrows copy a link. The heart and bookmark controls on public posts store post IDs and dates in this tab's session storage. They have no server-side counters or connection to Twitter or X. Classic uses the four-action row without bookmarks. The minimal variants keep the timeline and controls and omit the side panels.
+
+These files use host-rendered social slots and require a build containing the social timeline components. A feed with `social-nav` enables the shared controls. Use `social-tabs`, `social-profile`, `social-topics` and `social-picks` on feed or post layouts, `social-search` for a permalink, and `social-handle` and `social-menu` inside an item. The host fills the standard filters slot with the timeline search form. Themes still contain no executable scripts.
+
+## Optional search controls
+
+All built-in themes accept [search operators](interfaces.md#timeline-search) in the existing search box. A custom theme can add either or both of the following slots once inside the `feed` template. Keep the required `filters` slot for the search form.
+
+```html
+<template id="feed">
+  <header><slot name="header"></slot></header>
+  <main class="reading">
+    <slot name="filters"></slot>
+    <slot name="search-chips"></slot>
+    <aside class="orders"><slot name="search-sort"></slot></aside>
+    <slot name="composer"></slot>
+    <slot name="settings"></slot>
+    <slot name="posts"></slot>
+    <slot name="pagination"></slot>
+  </main>
+</template>
+```
+
+The host renders removable `.search-chip` links inside `.search-chips` when the query has terms. A `.search-or` separator marks alternatives. The `.search-sort` navigation contains localized `.search-order` links with the current order marked by `aria-current`. The links work without JavaScript, preserve the language, tag scope, media tab and public view, and start at the first page.
+
+Style the slots independently. For example, add these rules to the theme's style block for a vertical list of sort links and rectangular filters.
+
+```css
+.orders .search-sort { flex-direction: column; align-items: flex-start; }
+.search-chips .search-chip { border-radius: 4px; }
+```
 
 ## Share your theme
 
@@ -36,8 +109,8 @@ A named `template` wraps slots in semantic HTML. Keep every slot of the layout e
 | Template | Slots |
 | --- | --- |
 | `feed` | `header`, `filters`, `posts`, `composer`, `settings`, `pagination` |
-| `post` | `header`, `posts`, `composer`, `settings`, `pagination` |
-| `item` | `byline`, `title`, `body`, `media`, `tags`, `actions` |
+| `post` | `header`, `posts`, `comments`, `composer`, `settings`, `pagination` |
+| `item` | `byline`, `title`, `body`, `readmore`, `media`, `tags`, `actions` |
 | `login` | `header`, `login` |
 
 ```html
@@ -47,7 +120,7 @@ A named `template` wraps slots in semantic HTML. Keep every slot of the layout e
     <slot name="byline"></slot>
   </header>
   <section data-if="media"><slot name="media"></slot></section>
-  <section><slot name="body"></slot></section>
+  <section><slot name="body"></slot><slot name="readmore"></slot></section>
   <footer><slot name="tags"></slot><slot name="actions"></slot></footer>
 </template>
 ```
@@ -58,7 +131,7 @@ Use `div`, `section`, `aside`, `header`, `main`, `footer`, or `article` as conta
 
 CSS accepts class selectors and descendant elements or classes. Supported properties cover typography, spacing, borders, color, flex, and grid. Functions include `var`, `minmax`, `repeat`, `clamp`, and `linear-gradient`. Use a separate style element with `media="(max-width: 650px)"` for a breakpoint. The validator scopes rules to the theme, rejects network-loading declarations and active content, and caps source size at 64 KiB and layout nesting at 12 levels.
 
-Declare color controls inside the same file. The selected value is available as a CSS custom property. Option labels fall back to English and then to an available theme label.
+Declare color controls inside the same file. The selected value is available as a CSS custom property. Supply nonempty English and Turkish labels for every option and choice. Use one JSON options array with up to 64 uniquely named options and at most 64 distinct choices per select. Unknown fields and duplicate JSON keys fail validation.
 
 ```html
 <script type="application/json" id="options">
@@ -79,7 +152,7 @@ Use `data-if="article"`, `short`, `detail`, or `list` on an item container, slot
 
 ```html
 <template id="item-article">
-  <header><slot name="author"></slot><slot name="title"></slot></header>
+  <header><slot name="author"></slot><slot name="status"></slot><slot name="title"></slot></header>
   <section><slot name="body"></slot><slot name="media"></slot></section>
   <footer>
     <slot name="readmore"></slot><slot name="date"></slot>
@@ -88,7 +161,7 @@ Use `data-if="article"`, `short`, `detail`, or `list` on an item container, slot
 </template>
 ```
 
-Replace `byline` with both `author` and `date` to position them independently. Add `avatar` and `status` wherever you want the initial, pin, or draft indicator. The default byline includes all four. When you omit `readmore`, the compiler places the Article link after `body`.
+Replace `byline` with `author`, `date` and `status` together. The decorative `avatar` is optional when splitting the byline. Include `readmore` in every item variant. The host supplies its link only for Article previews.
 
 ### Shared palette and responsive CSS
 
@@ -117,15 +190,21 @@ See `themes/dusk.html` for a complete light and dark palette. A range can use fr
 
 ### Validate, preview and manage revisions
 
+The server checks template structure, component reachability, CSS, option schemas and shared color contrast. Close every container and slot. Leave slots empty. Inline event handlers, inline style attributes, extra attributes, executable elements and external CSS resources are rejected. An enclosing condition must hold whenever its slot is needed. For example, `data-if="media"` can wrap the media slot. Putting the login form inside an owner-only section would hide it from signed-out readers and fails validation.
+
+Custom themes cannot hide components with `display: none`, reduced opacity, zero-size text or a suppressed focus outline. Keep the shared ink, canvas, surface, accent, on-accent and focus colors in six-digit hex. The validator requires at least 4.5 to 1 for ink against surface and canvas and for button text against accent, and 3 to 1 for focus against surface. Keep each palette in one root block. Built-in social layouts use reviewed responsive exceptions for secondary controls.
+
+In Appearance the browser also opens sandboxed samples at 320, 768 and 1280 CSS pixels. The checks cover the timeline with owner controls, Article preview, short and Article permalinks, sign-in and settings. They inspect layout overflow, key controls, keyboard eligibility and sample post contrast on solid backgrounds. An error identifies the screen, width and component. The browser repeats these checks before publishing or restoring a custom file. Direct CLI and API operations use server checks only. Test real content, keyboard navigation, gradients and other breakpoints separately.
+
 Run `th0ughts -file ./my-theme.html theme-check` locally, before uploading anything. Add `-lang tr` before the command for Turkish diagnostics. The UI and API also report the line, the affected rule or field, and its token.
 
 In **Settings → Appearance**, upload an HTML file, choose **Preview**, and select the timeline, a short permalink, an Article card or permalink, sign-in, composer, or settings. The controls shown in previews are inert snapshots rendered from the application components. **Save** commits the new active revision and site settings together. A failed save keeps the last published revision visible.
 
-**Download theme file** exports the selected source. **Version history** lists earlier distinct revisions, newest first. Restoring a revision takes effect immediately and keeps the replaced version in history. To delete a custom theme, activate another theme first, then select the inactive custom theme and choose **Delete theme**. Built-in themes are protected. Site backups include custom themes and their revision histories, and the importer accepts earlier backups containing a single previous revision.
+**Download theme file** exports the selected source. **Version history** lists earlier distinct revisions, newest first. Restoring a revision takes effect immediately and keeps the replaced version in history. To delete a custom theme, activate another theme first, then select the inactive custom theme and choose **Delete theme**. Built-in themes are protected. If an installed theme fails validation after an upgrade, the site serves Paper and marks the invalid entry as blocked. The original file stays in storage. Upload a corrected version under its original custom ID. New ZIP exports keep incompatible revisions as inert text in `rejected-themes/`, outside the list of restorable themes. Restores validate every theme and historical revision in the manifest before writing. Earlier archives that list incompatible themes in the manifest fail validation.
 
 ### Comment threads
 
-A post template can place `<slot name="comments"></slot>` anywhere in its layout. Existing themes receive the thread after the posts slot automatically. Both short posts and Articles use the same thread. The preview of a post permalink includes a sample comment.
+Every post template must place `<slot name="comments"></slot>` exactly once. Both short posts and Articles use the same thread. The preview of a post permalink includes a sample comment.
 
 The thread uses the shared surface, text, accent, border, and focus tokens. Use class selectors such as `.comment-thread`, `.thread-heading`, `.thread-node`, `.comment-branch`, `.comment-meta`, `.comment-images`, and `.guest-comment` to change its layout. The reply tree and guest form render inside the themed document.
 

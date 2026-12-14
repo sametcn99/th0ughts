@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 
 	"github.com/sametcn99/th0ughts/feed"
 )
@@ -20,13 +21,26 @@ func (s *Server) backup(w http.ResponseWriter, r *http.Request) {
 		fail(w, e)
 		return
 	}
+	// Unlink the private temporary file while it is open where supported.
+	// Otherwise close it before cleanup (e.g. Windows).
+	if os.Remove(f.Name()) != nil {
+		defer os.Remove(f.Name())
+	}
 	defer f.Close()
-	defer os.Remove(f.Name())
 	if e = s.L.Export(r.Context(), a, f); e != nil {
 		fail(w, e)
 		return
 	}
-	f.Seek(0, 0)
+	info, err := f.Stat()
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	if _, err = f.Seek(0, io.SeekStart); err != nil {
+		fail(w, err)
+		return
+	}
+	w.Header().Set("Content-Length", strconv.FormatInt(info.Size(), 10))
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", "attachment; filename=th0ughts.zip")
 	io.Copy(w, f)
@@ -42,8 +56,12 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 		fail(w, e)
 		return
 	}
+	// Unlink the private temporary file while it is open where supported.
+	// Otherwise close it before cleanup (e.g. Windows).
+	if os.Remove(f.Name()) != nil {
+		defer os.Remove(f.Name())
+	}
 	defer f.Close()
-	defer os.Remove(f.Name())
 	n, e := io.Copy(f, http.MaxBytesReader(w, r.Body, 4<<30))
 	if e != nil {
 		fail(w, feed.Invalid)

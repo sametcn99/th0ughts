@@ -83,7 +83,7 @@ export const text = {
       "Both platform recipes use SQLite with a persistent /data volume. After setup, save the public HTTPS origin in Settings → Site.",
     source: "Build the Go server",
     sourceDetail:
-      "Install the Go toolchain from go.mod. Go embeds the included React bundle. To change the frontend, install the version of Bun in package.json, then run bun install --frozen-lockfile and bun run build before compiling.",
+      "Install the Go toolchain from go.mod. The command below embeds the bundled frontend and supports seven drivers. For redb and LMDB, first run bash scripts/build-native.sh on Linux and add -tags=nativekv to go build. For frontend changes, use the Bun version in package.json and run bun install --frozen-lockfile and bun run build before compiling.",
     full: "Deployment reference",
     back: "Back to top",
     guides: [
@@ -188,7 +188,7 @@ export const text = {
       "İki platform da SQLite ve kalıcı /data birimi kullanır. Kurulumun ardından herkese açık HTTPS adresini Ayarlar → Site bölümüne kaydet.",
     source: "Go sunucusunu derle",
     sourceDetail:
-      "go.mod içinde belirtilen Go sürümünü kur. Go, repodaki React derlemesini içine alır. Ön yüzü değiştirmek için package.json içindeki Bun sürümünü kur, ardından derlemeden önce bun install --frozen-lockfile ve bun run build çalıştır.",
+      "go.mod içinde belirtilen Go sürümünü kur. Aşağıdaki komut hazır arayüzü uygulamaya gömer ve yedi sürücüyü destekler. redb ve LMDB için Linux’ta önce bash scripts/build-native.sh çalıştır ve go build komutuna -tags=nativekv ekle. Arayüzü değiştirdiysen derlemeden önce package.json içindeki Bun sürümüyle bun install --frozen-lockfile ve bun run build çalıştır.",
     full: "Dağıtım rehberi",
     back: "Başa dön",
     guides: [

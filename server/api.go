@@ -63,7 +63,9 @@ var commands = []Command{
 	}),
 	command("install_update", "owner", false, func(ctx context.Context, s *Server, a feed.Actor, x struct {
 		Version string `json:"version"`
-	}) (any, error) { return true, s.installUpdate(ctx, a, x.Version) }),
+	}) (any, error) {
+		return true, s.installUpdate(ctx, a, x.Version)
+	}),
 	command("comment_context", "", true, func(c context.Context, s *Server, a feed.Actor, x identify) (any, error) {
 		return s.commentContext(c, x.ID)
 	}),
@@ -107,7 +109,13 @@ var commands = []Command{
 	command("delete_post", "posts:write", false, func(c context.Context, s *Server, a feed.Actor, x identify) (any, error) {
 		return true, s.L.DeletePost(c, a, x.ID)
 	}),
-	command("get_settings", "", true, func(c context.Context, s *Server, a feed.Actor, _ empty) (any, error) { return s.S.Settings(c) }),
+	command("get_settings", "", true, func(c context.Context, s *Server, a feed.Actor, _ empty) (any, error) {
+		site, err := s.S.Settings(c)
+		if !a.Can("settings") {
+			site.UTM = nil
+		}
+		return site, err
+	}),
 	command("save_settings", "settings", false, func(c context.Context, s *Server, a feed.Actor, x feed.Settings) (any, error) {
 		return true, s.S.SaveSettings(c, a, x)
 	}),
@@ -115,6 +123,9 @@ var commands = []Command{
 		Settings feed.Settings `json:"settings"`
 		Source   string        `json:"source"`
 	}) (any, error) {
+		if x.Source == "" {
+			return nil, feed.Invalid
+		}
 		return true, s.T.Publish(c, a, x.Settings, x.Source)
 	}),
 	command("get_theme", "themes", true, func(c context.Context, s *Server, a feed.Actor, x identify) (any, error) { return s.T.Source(c, x.ID) }),
@@ -126,12 +137,15 @@ var commands = []Command{
 		Source  string                       `json:"source"`
 		Options map[string]map[string]string `json:"options,omitempty"`
 	}) (any, error) {
-		design, err := theme.Compile(x.Source)
+		design, err := theme.CompileUpload(x.Source)
 		if err != nil {
 			return nil, err
 		}
 		values := x.Options[design.ID]
 		design.Normalize(values)
+		if err := design.CheckPalette(values); err != nil {
+			return nil, err
+		}
 		token := s.issueTicket(design, "preview:"+a.Session)
 		return map[string]any{"theme": design, "ticket": token, "options": values}, nil
 	}),

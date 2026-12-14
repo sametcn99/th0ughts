@@ -99,16 +99,22 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		private = true
 	}
 	page := feed.Page{}
+	searchTooLong := false
 	f := feed.Filter{Search: q.Get("q"), Tag: q.Get("tag"), Cursor: q.Get("cursor"), Lang: lang, Private: private, Limit: 20}
 	if sample {
 		title := words["sample_title"]
-		if screen == "short" {
+		if screen == "short" || screen == "feed" && q.Get("check") == "1" {
 			title = ""
 		}
 		now := time.Now().UnixMilli()
 		page.Posts = []feed.Post{{ID: "sample", Original: lang, Created: now, Updated: now, Text: map[string]feed.Translation{lang: {Body: words["sample_body"], Title: title, Published: true}}, Tags: []string{"th0ughts"}}}
+		if q.Get("check") == "1" {
+			page.Posts[0].Pinned = true
+		}
 		if screen == "short" || screen == "article" {
 			id = "sample"
+		} else if q.Get("check") == "1" {
+			page.Next = "sample"
 		}
 	} else if !login {
 		if id != "" {
@@ -119,11 +125,20 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 			}
 			page.Posts = []feed.Post{p}
 		} else {
+			f.MediaOnly = q.Get("tab") == "media" && !rss && !isMD
 			page, e = h.S.List(ctx, a, f)
-			if e != nil {
+			if errors.Is(e, feed.ErrSearch) && !isMD && !rss {
+				searchTooLong = true
+			} else if e != nil {
 				fail(w, e)
 				return
 			}
+		}
+	}
+	pageWord := func(key string) string { return words[key] }
+	if page.Next != "" && f.Search != "" {
+		if query, err := feed.ParseSearch(f.Search, lang); err == nil && query.Sort() != "" {
+			pageWord = func(key string) string { return words["results_"+key] }
 		}
 	}
 	w.Header().Set("Vary", "Accept, Cookie, Authorization")
@@ -140,7 +155,7 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		}
 		if page.Next != "" {
 			q.Set("cursor", page.Next)
-			fmt.Fprintf(w, "[%s](%s/feed.md?%s)\n", words["older"], base, q.Encode())
+			fmt.Fprintf(w, "[%s](%s/feed.md?%s)\n", pageWord("older"), base, q.Encode())
 		}
 		return
 	}
@@ -154,7 +169,7 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 				title = plain(t.Body, 80)
 			}
 			u := esc(link(base, p.ID, l))
-			fmt.Fprintf(w, "<item><guid>%s</guid><link>%s</link><title>%s</title><description>%s</description><pubDate>%s</pubDate></item>", u, u, esc(title), esc(bodyHTML(t.Body)), time.UnixMilli(p.Created).UTC().Format(time.RFC1123Z))
+			fmt.Fprintf(w, "<item><guid>%s</guid><link>%s</link><title>%s</title><description>%s</description><pubDate>%s</pubDate></item>", u, u, esc(title), esc(postBodyHTML(r, site, t.Body)), time.UnixMilli(p.Created).UTC().Format(time.RFC1123Z))
 		}
 		fmt.Fprint(w, "</channel></rss>")
 		return
@@ -173,6 +188,10 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		design = value.(theme.Theme)
+		if design.ID != themeID {
+			fail(w, feed.Invalid)
+			return
+		}
 	} else {
 		design, e = h.T.LoadAt(ctx, themeID, site)
 		if e != nil {
@@ -193,7 +212,7 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		if i >= 2 {
 			prioritizePhoto = false
 		}
-		items.WriteString(h.postHTML(r, p, lang, words, site, design, private, id != "", &prioritizePhoto))
+		items.WriteString(h.postHTML(r, p, lang, words, site, design, private, id != "", sample && q.Get("check") == "1", &prioritizePhoto))
 	}
 	themeVersion := fmt.Sprintf("%s/%d", design.ID, design.Revisions)
 	if fragment {
@@ -254,6 +273,13 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		}
 		fmt.Fprintf(&head, "<meta %s=\"%s\" content=\"%s\">", attribute, k, esc(v))
 	}
+	_, setup := h.ticket(cookie(r, "bootstrap"), "setup", false)
+	if (private || setup) && !preview && !login {
+		fmt.Fprintf(&head, `<link rel="modulepreload" href="%s">`, assetURL("owner.js"))
+	}
+	if login && !preview {
+		fmt.Fprintf(&head, `<link rel="modulepreload" href="%s"><link rel="preload" as="style" href="%s">`, assetURL("login.js"), assetURL("panel.css"))
+	}
 	if login || preview || private || q.Get("q") != "" {
 		head.WriteString("<meta name=\"robots\" content=\"noindex,nofollow\">")
 	}
@@ -301,6 +327,10 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(&head, "<script type=\"application/ld+json\">%s</script><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml?lang=%s\">", jsonText(structured), lang)
 	}
 	head.WriteString("<link rel=\"stylesheet\" href=\"/assets/app.css\">")
+	social := design.Social() && !login
+	if social {
+		fmt.Fprintf(&head, `<link rel="stylesheet" href="%s">`, assetURL("social.css"))
+	}
 	nonce := feed.ID(16)
 	w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "style-src 'self'", "style-src 'self' 'nonce-"+nonce+"'", 1))
 	fmt.Fprintf(&head, "<style nonce=\"%s\">%s", nonce, design.Styles)
@@ -318,20 +348,45 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	for _, l := range []string{"en", "tr"} {
 		v := r.URL.Query()
 		v.Set("lang", l)
+		if l != lang && f.Search != "" {
+			v.Del("cursor")
+		}
 		fmt.Fprintf(&banner, `<a lang="%s" href="?%s" aria-current="%t">%s</a>`, l, esc(v.Encode()), l == lang, esc(words["lang_"+l]))
 	}
 	banner.WriteString("</nav></details></div>")
+	publicView := q.Get("view") == "public"
 	var posts strings.Builder
 	fmt.Fprintf(&posts, `<div id="feed-content" tabindex="-1" class="entries" data-feed-theme="%s">`, esc(themeVersion))
 	posts.WriteString(items.String())
 	if len(page.Posts) == 0 {
-		fmt.Fprintf(&posts, "<div class=\"empty\"><span aria-hidden=\"true\">◌</span><p>%s</p></div>", esc(words["empty"]))
+		message, reset := words["empty"], ""
+		if f.MediaOnly || f.Search != "" || f.Tag != "" {
+			message = words["empty_results"]
+			if searchTooLong {
+				message = words["search_too_long"]
+			}
+			clear := searchParams(feed.Filter{Lang: lang}, publicView)
+			reset = fmt.Sprintf(`<a href="/?%s">%s</a>`, esc(clear.Encode()), esc(words["clear_filters"]))
+		}
+		fmt.Fprintf(&posts, `<div class="empty"><span aria-hidden="true">◌</span><p>%s</p>%s</div>`, esc(message), reset)
 	}
 	posts.WriteString("</div>")
 	parts := map[string]string{"header": banner.String(), "posts": posts.String()}
-	parts["filters"] = fmt.Sprintf("<section class=\"intro\"><div><h1>%s</h1><p>%s</p></div><a class=\"rss\" href=\"/feed.xml?lang=%s\">RSS ↗</a></section><form class=\"search\" role=\"search\" action=\"/\"><input type=hidden name=lang value=\"%s\"><input name=q type=search aria-label=\"%s\" placeholder=\"%s\" value=\"%s\"><button>%s</button></form>", esc(words["timeline"]), esc(site.Description), lang, lang, esc(words["search"]), esc(words["search_hint"]), esc(f.Search), esc(words["search"]))
+	hint, scope := words["search_hint"], ""
+	if f.Tag != "" {
+		hint = strings.ReplaceAll(words["search_tag"], "{tag}", f.Tag)
+		clear := searchParams(f, publicView)
+		clear.Del("tag")
+		scope = fmt.Sprintf(`<div class="filter-scope"><a href="/?%s">#%s · %s <span aria-hidden="true">×</span></a></div>`, esc(clear.Encode()), esc(f.Tag), esc(words["remove_tag"]))
+	}
+	parts["filters"] = fmt.Sprintf(`<section class="intro"><div><h1>%s</h1><p>%s</p></div><a class="rss" href="/feed.xml?lang=%s">RSS ↗</a></section>%s<form class="search" role="search" action="/"><input type=hidden name=lang value="%s">%s<input name=q type=search aria-label="%s" placeholder="%s" value="%s"><button>%s</button></form>`, esc(words["timeline"]), esc(site.Description), lang, scope, lang, searchInputs(f, publicView), esc(hint), esc(hint), esc(f.Search), esc(words["search"]))
 	if nextURL != "" {
-		parts["pagination"] = fmt.Sprintf(`<a class="older" data-feed-next rel="next" href="%s" data-loading="%s" data-retry="%s" data-loaded="%s">%s →</a><span class="feed-status" role="status"></span>`, esc(nextURL), esc(words["loading_posts"]), esc(words["retry_posts"]), esc(words["posts_loaded"]), esc(words["older"]))
+		parts["pagination"] = fmt.Sprintf(`<a class="older" data-feed-next rel="next" href="%s" data-loading="%s" data-retry="%s" data-loaded="%s" data-manual="%s" data-auto="%s">%s →</a><span class="feed-status" role="status"></span>`, esc(nextURL), esc(pageWord("loading_posts")), esc(pageWord("retry_posts")), esc(pageWord("posts_loaded")), esc(pageWord("manual_pages")), esc(pageWord("auto_pages")), esc(pageWord("older")))
+	}
+	newSite := false
+	if login && !preview {
+		_, acctErr := h.A.Account(ctx)
+		newSite = errors.Is(acctErr, storage.ErrMissing)
 	}
 	view := "feed"
 	if id != "" {
@@ -339,9 +394,20 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	}
 	if login {
 		view = "login"
-		parts["login"] = "<section id=\"login\" tabindex=\"-1\" class=\"secure-slot\"></section>"
+		parts["login"] = fmt.Sprintf(`<section id="login" tabindex="-1" class="secure-slot"><p class="login-loading" role="status">%s</p><noscript><p>%s</p></noscript><a href="/login?lang=%s">%s</a>`, esc(words["login_loading"]), esc(words["login_nojs"]), lang, esc(words["retry"]))
+		if !preview {
+			control := "login"
+			if newSite {
+				control = "bootstrap"
+			}
+			markup, err := assets.ReadFile("preview/" + lang + "-" + control + ".html")
+			if err != nil {
+				fail(w, err)
+				return
+			}
+			parts["login"] += `<template><link rel="stylesheet" href="` + assetURL("panel.css") + `">` + string(markup) + `</template></section>`
+		}
 	}
-	_, setup := h.ticket(cookie(r, "bootstrap"), "setup", false)
 	if private || setup {
 		parts["composer"] = "<section id=\"composer\" tabindex=\"-1\" class=\"secure-slot\"></section>"
 		parts["settings"] = "<section id=\"settings\" class=\"secure-slot\"></section>"
@@ -352,6 +418,9 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		}
 		control := func(name string) string {
 			markup, _ := assets.ReadFile("preview/" + lang + "-" + name + ".html")
+			if name == "launcher" {
+				name = "settings"
+			}
 			return `<section inert id="` + name + `" class="secure-slot"><template shadowrootmode="open"><link rel="stylesheet" href="` + assetURL("panel.css") + `">` + string(markup) + `</template></section>`
 		}
 		if login {
@@ -373,6 +442,12 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 				parts["composer"] = ""
 			}
 		}
+	}
+	if view == "feed" && screen != "settings" && screen != "composer" {
+		searchControls(parts, words, design.Layouts[view], f, publicView)
+	}
+	if social {
+		socialPage(parts, site, page.Posts, words, lang, f, scope, private, id != "", design.Layouts[view])
 	}
 	var thread *threadPageResult
 	var readonly bool
@@ -436,11 +511,15 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	}
 	if !preview {
 		messages := words
-		newSite := false
-		if private || setup || login {
-			_, acctErr := h.A.Account(ctx)
-			newSite = errors.Is(acctErr, storage.ErrMissing)
-		} else if thread == nil {
+		if login {
+			messages = make(map[string]string)
+			for _, key := range []string{"working", "invalid_input", "forbidden", "internal_error", "conflict", "passkey_domain", "not_found"} {
+				messages[key] = words[key]
+			}
+			for _, op := range tools {
+				messages[op.Name] = words[op.Name]
+			}
+		} else if !private && !setup && thread == nil {
 			messages = make(map[string]string, len(tools))
 			for key, value := range words {
 				if key == "close" || strings.HasPrefix(key, "viewer_") || strings.HasPrefix(key, "diagram_") {
@@ -450,6 +529,9 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 			for _, op := range tools {
 				messages[op.Name] = words[op.Name]
 			}
+		}
+		if !private {
+			site.UTM = nil
 		}
 		data := map[string]any{"site": site, "lang": lang, "owner": private, "setup": setup, "newSite": newSite, "messages": messages, "tools": tools, "viewerModule": assetURL("viewer.js")}
 		if thread != nil {
@@ -462,8 +544,15 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 			data["nativeKV"] = storage.NativeKVEnabled
 		}
 		out += "<script id=\"state\" type=\"application/json\">" + jsonText(data) + "</script><script src=\"/assets/reader.js\" defer></script>"
-		out += `<script type="module" src="` + assetURL("media.js") + `"></script>`
-		if private || setup || login {
+		if social {
+			out += `<script type="module" src="` + assetURL("social.js") + `"></script>`
+		}
+		if !login {
+			out += `<script type="module" src="` + assetURL("media.js") + `"></script>`
+		}
+		if login {
+			out += `<script type="module" src="` + assetURL("login.js") + `"></script>`
+		} else if private || setup {
 			out += "<script type=\"module\" src=\"/assets/owner.js\"></script>"
 		} else if thread != nil {
 			out += `<script type="module" src="/assets/thread.js"></script>`

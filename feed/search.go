@@ -13,21 +13,55 @@ import (
 	"golang.org/x/text/language"
 )
 
-type searchEntry struct {
-	id    string
-	rank  int64
-	terms [2]string
-	tags  []string
+type searchText struct {
+	terms, lang                string
+	media, title, links, draft bool
 }
 
-func indexPost(p Post) searchEntry {
-	r := searchEntry{id: p.ID, rank: p.Created, tags: slices.Clone(p.Tags)}
+type searchEntry struct {
+	id                     string
+	rank, created, updated int64
+	pinned, edited         bool
+	text                   [2]searchText
+	tags                   []string
+}
+
+func describePost(p Post) searchEntry {
+	r := searchEntry{id: p.ID, rank: p.Created, created: p.Created, updated: p.Updated,
+		pinned: p.Pinned, edited: p.Revision > 1, tags: p.Tags}
 	if p.Pinned {
 		r.rank += 1 << 54
 	}
+	return r
+}
+
+func describeText(p Post, lang string, lower *cases.Caser) searchText {
+	l, t := p.Select(lang)
+	text := searchText{lang: l, draft: !p.Visible() || !t.Published,
+		media: len(p.Media)+len(t.Media) > 0, title: t.Title != ""}
+	if lower != nil {
+		text.terms = lower.String(t.Body + " " + t.Title)
+		text.links = strings.Contains(text.terms, "https://") || strings.Contains(text.terms, "http://")
+	}
+	return text
+}
+
+// Each writer owns its casers. They keep mutable transformer state and
+// must not be shared between concurrent searches.
+type indexWriter [2]cases.Caser
+
+func newIndexWriter() indexWriter {
+	return indexWriter{cases.Lower(language.English), cases.Lower(language.Turkish)}
+}
+
+func (lower indexWriter) entry(p Post) searchEntry {
+	r := describePost(p)
+	r.tags = slices.Clone(p.Tags)
 	for i, l := range []string{"en", "tr"} {
-		_, t := p.Select(l)
-		r.terms[i] = cases.Lower(language.Make(l)).String(t.Body + " " + t.Title)
+		r.text[i] = describeText(p, l, &lower[i])
+	}
+	if r.text[1].terms == r.text[0].terms {
+		r.text[1].terms = r.text[0].terms
 	}
 	return r
 }
@@ -63,7 +97,7 @@ func (s *Service) updateIndex(p Post) {
 		idx.remove(p.ID)
 		return
 	}
-	entry := indexPost(pub)
+	entry := newIndexWriter().entry(pub)
 	if rank, ok := idx.ranks[p.ID]; ok && rank != entry.rank {
 		idx.remove(p.ID)
 	}
@@ -83,6 +117,7 @@ func (s *Service) buildIndex(ctx context.Context) error {
 		return nil
 	}
 	idx := &searchIndex{ranks: make(map[string]int64)}
+	lower := newIndexWriter()
 	all := storage.Query{Kind: "post", Public: true, Limit: 256}
 	for {
 		rows, e := s.DB.List(ctx, all)
@@ -95,7 +130,7 @@ func (s *Service) buildIndex(ctx context.Context) error {
 				return e
 			}
 			if pub, e := p.Public(); e == nil {
-				entry := indexPost(pub)
+				entry := lower.entry(pub)
 				idx.entries = append(idx.entries, entry)
 				idx.ranks[p.ID] = entry.rank
 			}
@@ -110,7 +145,63 @@ func (s *Service) buildIndex(ctx context.Context) error {
 	s.index = idx
 	return nil
 }
-func (s *Service) search(ctx context.Context, f Filter, q storage.Query, limit int) (Page, error) {
+
+// orderedPage keeps at most one page of keys plus a lookahead, independent
+// of the number of matches. A sort cursor is in result order, not DB order.
+type orderedPage struct {
+	order  string
+	before *storage.Cursor
+	limit  int
+	keys   []storage.Cursor
+}
+
+func compareKeys(a, b storage.Cursor) int {
+	if a.Rank != b.Rank {
+		return cmp.Compare(b.Rank, a.Rank)
+	}
+	return strings.Compare(b.ID, a.ID)
+}
+
+func (page *orderedPage) add(r *searchEntry) {
+	key := storage.Cursor{ID: r.id, Rank: r.created}
+	switch page.order {
+	case "oldest":
+		key.Rank = -r.created
+	case "updated":
+		key.Rank = r.updated
+	}
+	if page.before != nil && compareKeys(key, *page.before) <= 0 {
+		return
+	}
+	n := len(page.keys)
+	if n > page.limit && compareKeys(key, page.keys[n-1]) >= 0 {
+		return
+	}
+	at, _ := slices.BinarySearchFunc(page.keys, key, compareKeys)
+	if n > page.limit {
+		page.keys = page.keys[:n-1]
+	}
+	page.keys = slices.Insert(page.keys, at, key)
+}
+
+func (page orderedPage) load(ctx context.Context, s *Service, actor Actor, private bool) (Page, error) {
+	out := Page{Posts: []Post{}}
+	if len(page.keys) > page.limit {
+		page.keys = page.keys[:page.limit]
+		last := page.keys[page.limit-1]
+		out.Next = cursor(storage.Record{ID: last.ID, Rank: last.Rank})
+	}
+	for _, key := range page.keys {
+		p, err := s.Get(ctx, actor, key.ID, private)
+		if err != nil {
+			return out, err
+		}
+		out.Posts = append(out.Posts, p)
+	}
+	return out, nil
+}
+
+func (s *Service) search(ctx context.Context, f Filter, query SearchQuery, page orderedPage) (Page, error) {
 	out := Page{Posts: []Post{}}
 	s.mu.RLock()
 	for s.index == nil {
@@ -122,28 +213,26 @@ func (s *Service) search(ctx context.Context, f Filter, q storage.Query, limit i
 	}
 	defer s.mu.RUnlock()
 	entries := s.index.entries
-	if before := q.Before; before != nil {
+	if before := page.before; before != nil && page.order == "" {
 		pos := sort.Search(len(entries), func(i int) bool {
 			return compareEntries(entries[i], searchEntry{id: before.ID, rank: before.Rank}) > 0
 		})
 		entries = entries[pos:]
 	}
-	lang := language.English
-	column := 0
-	if f.Lang == "tr" {
-		lang = language.Turkish
-		column = 1
-	}
-	text := cases.Lower(lang).String(f.Search)
 	var last storage.Record
-	for i, r := range entries {
+	for i := range entries {
 		if i%256 == 0 && ctx.Err() != nil {
 			return out, ctx.Err()
 		}
-		if !strings.Contains(r.terms[column], text) || f.Tag != "" && !slices.Contains(r.tags, f.Tag) {
+		r := &entries[i]
+		if !query.matches(f, r) {
 			continue
 		}
-		if len(out.Posts) == limit {
+		if page.order != "" {
+			page.add(r)
+			continue
+		}
+		if len(out.Posts) == page.limit {
 			out.Next = cursor(last)
 			break
 		}
@@ -153,6 +242,9 @@ func (s *Service) search(ctx context.Context, f Filter, q storage.Query, limit i
 		}
 		out.Posts = append(out.Posts, p)
 		last = storage.Record{ID: r.id, Rank: r.rank}
+	}
+	if page.order != "" {
+		return page.load(ctx, s, Actor{}, false)
 	}
 	return out, nil
 }

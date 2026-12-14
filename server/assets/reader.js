@@ -40,7 +40,15 @@ function formatDates(root) {
     if (!Number.isFinite(date.getTime())) continue;
     el.title = dateFormat.format(date);
     const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
-    if (minutes >= 0 && minutes < 1440) {
+    if (el.closest(".social-meta")) {
+      if (minutes >= 0 && minutes < 1440) {
+        el.textContent = minutes < 1 ? (readerLocale === "tr" ? "şimdi" : "now") :
+          minutes < 60 ? minutes + (readerLocale === "tr" ? " dk" : "m") :
+          Math.floor(minutes/60) + (readerLocale === "tr" ? " sa" : "h");
+      } else {
+        el.textContent = date.toLocaleDateString(readerLocale,{day:"numeric",month:"short",...(date.getFullYear() !== new Date().getFullYear() && {year:"numeric"})});
+      }
+    } else if (minutes >= 0 && minutes < 1440) {
       el.textContent = relativeFormat.format(
         minutes < 60 ? -minutes : -Math.floor(minutes / 60),
         minutes < 60 ? "minute" : "hour",
@@ -70,8 +78,25 @@ function enableFeedScroll(list, link) {
   const seen = new Set(Array.from(list.children, (item) => item.dataset.postId));
   const mediaType = "application/vnd.th0ughts.timeline+json";
   let loading = false;
+  let manual = false;
+  try { manual = sessionStorage.getItem("manual-pages") === "1"; } catch {}
+  const mode = document.createElement("button");
+  mode.type = "button";
+  mode.className = "page-mode";
+  if (list.closest(".social-main")) status.after(mode);
+  else list.before(mode);
+  function syncMode() {
+    mode.textContent = manual ? link.dataset.auto : link.dataset.manual;
+    if (manual) observer.disconnect();
+    else if (!loading) observer.observe(list.lastElementChild);
+  }
+  mode.addEventListener("click", () => {
+    manual = !manual;
+    try { sessionStorage.setItem("manual-pages", manual ? "1" : "0"); } catch {}
+    syncMode();
+  });
   const observer = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting && entry.target === list.lastElementChild)) load();
+    if (!manual && entries.some((entry) => entry.isIntersecting && entry.target === list.lastElementChild)) load();
   }, { rootMargin: "0px 0px 400px" });
 
   async function load() {
@@ -92,6 +117,7 @@ function enableFeedScroll(list, link) {
       if (page.owner !== readerState.owner || page.lang !== readerLocale || page.theme !== list.dataset.feedTheme) {
         // A session, language or theme change requires a fresh document.
         link.removeEventListener("click", follow);
+        mode.remove();
         link.textContent = label;
         status.textContent = "";
         return;
@@ -118,12 +144,13 @@ function enableFeedScroll(list, link) {
       }
       status.textContent = link.dataset.loaded.replace("{n}", count);
       if (!page.next) {
+        mode.remove();
         link.remove();
         return;
       }
       link.href = page.next;
       link.textContent = label;
-      observer.observe(list.lastElementChild);
+      if (!manual) observer.observe(list.lastElementChild);
     } catch {
       // Keep the cursor for an explicit retry. Do not loop on service failures.
       link.textContent = link.dataset.retry;
@@ -140,7 +167,7 @@ function enableFeedScroll(list, link) {
     load();
   }
   link.addEventListener("click", follow);
-  observer.observe(list.lastElementChild);
+  syncMode();
 }
 
 const timeline = document.querySelector("[data-feed-theme]");
