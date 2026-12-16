@@ -1,3 +1,4 @@
+import { appRoot } from "./platform.ts";
 import React, { useEffect, useRef, useState } from "react";
 import { state, t, api, req } from "./shared.jsx";
 
@@ -17,10 +18,10 @@ export function CommentBody({ item }) {
       {!!item.images?.length && (
         <div className="comment-images">
           {item.images.map((id, i) => (
-            <a href={"/media/" + id} key={id}>
+            <a href={appRoot + "/media/" + id} key={id}>
               <img
                 loading="lazy"
-                src={"/media/" + id + "?w=480"}
+                src={appRoot + "/media/" + id + "?w=480"}
                 alt={t("comment_image_n").replace("{n}", i + 1)}
               />
             </a>
@@ -69,7 +70,7 @@ function GuestForm({ parent = "", cancel, submitted }) {
       if (!policy.requireEmailCode) payload.set("email", address);
       for (const f of files) payload.append("image", f);
       const response = await fetch(
-        "/api/v1/comments/" + encodeURIComponent(state.threadPost),
+        appRoot + "/api/v1/comments/" + encodeURIComponent(state.threadPost),
         {
           method: "POST",
           headers: {

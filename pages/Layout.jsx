@@ -49,6 +49,7 @@ export function Layout({ lang, prefix, release, route = "", children }) {
             </a>
           </div>
           <nav className="contents" aria-label={t.docs}>
+            <a href={prefix + "demo/?lang=" + lang}>{t.demo} ↗</a>
             {links.map(([id, name]) => (
               <a key={id} href={home + "#" + id}>
                 {name}

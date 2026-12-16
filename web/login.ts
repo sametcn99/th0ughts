@@ -1,3 +1,4 @@
+import { appRoot, simulatePasskey } from "./platform.ts";
 // Only mount the static form once its submit handler is ready. The host's
 // fallback remains readable if the module fails to load.
 import { state, t, req, ceremony } from "./request.ts";
@@ -25,7 +26,7 @@ async function submit(useKey: boolean) {
     else
       await req("/auth/login", { password: password.value, code: code?.value });
     form.reset();
-    location.assign("/?lang=" + state.lang);
+    location.assign(appRoot + "/?lang=" + state.lang);
   } catch (e) {
     status.setAttribute("role", "alert");
     status.textContent =
@@ -40,7 +41,7 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   void submit(false);
 });
-if (!window.PublicKeyCredential) passkey?.remove();
+if (!simulatePasskey && !window.PublicKeyCredential) passkey?.remove();
 else passkey?.addEventListener("click", () => void submit(true));
 host.attachShadow({ mode: "open" }).append(content);
 host.replaceChildren();

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>th0ughts · Demo</title>
+    <link rel="stylesheet" href="./demo.css" />
+    <script type="module" src="./demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <a id="home" href="../">th<span>0</span>ughts</a>
+      <strong>Demo</strong>
+      <span data-label="local" class="local"></span>
+      <nav>
+        <button id="owner" data-label="owner" disabled></button>
+        <button id="reader" data-label="reader" disabled></button>
+      </nav>
+      <button id="options" data-label="options" aria-haspopup="dialog"></button>
+    </header>
+    <output hidden></output>
+    <main>
+      <section role="status">
+        <div class="loader"></div>
+        <h1 data-label="loading"></h1>
+        <p data-label="hint"></p>
+        <noscript
+          >Enable JavaScript to run the demo. · Demo için JavaScript’i
+          etkinleştir.</noscript
+        >
+        <button hidden id="retry" data-label="retry"></button>
+      </section>
+      <iframe
+        title="th0ughts"
+        hidden
+        allow="
+          publickey-credentials-create 'none';
+          publickey-credentials-get 'none';
+        "
+      ></iframe>
+    </main>
+    <dialog aria-labelledby="title">
+      <form method="dialog"><button data-label="close"></button></form>
+      <h2 id="title" data-label="title"></h2>
+      <p data-label="about"></p>
+      <p data-label="loginHint"></p>
+      <p data-label="theme"></p>
+      <a href="./ink.html" download="ink.html" data-label="download"></a>
+      <hr />
+      <h3 data-label="restart"></h3>
+      <p data-label="warning"></p>
+      <div class="actions">
+        <button id="reset" data-label="reset"></button>
+        <button id="setup" data-label="setup"></button>
+      </div>
+    </dialog>
+  </body>
+</html>

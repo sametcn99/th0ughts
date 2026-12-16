@@ -1,4 +1,4 @@
-//go:build !nativekv || !cgo
+//go:build (!nativekv || !cgo) && !js
 
 package storage
 

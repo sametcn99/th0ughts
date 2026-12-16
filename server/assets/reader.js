@@ -9,7 +9,7 @@ const readerState = JSON.parse(document.querySelector("#state").textContent);
       description: readerState.messages[tool.name],
       inputSchema: tool.inputSchema,
       async execute(input) {
-        const response = await fetch("/api/v1/" + tool.name, {
+        const response = await fetch("./api/v1/" + tool.name, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

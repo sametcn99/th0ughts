@@ -15,6 +15,8 @@ export const drivers = {
 };
 export const text = {
   en: {
+    demo: "Try the live demo",
+    demoIntro: "Publish a post or upload a theme. Changes stay in this browser.",
     documents: "Documentation",
     latestRelease: "Latest release",
     benchmarkRuns: "Release benchmarks on GitHub Actions",
@@ -119,6 +121,8 @@ export const text = {
     ],
   },
   tr: {
+    demo: "Canlı demoyu dene",
+    demoIntro: "Gönderi yayımla veya tema yükle. Değişikliklerin bu tarayıcıda kalır.",
     documents: "Belgeler",
     latestRelease: "Son sürüm",
     benchmarkRuns: "GitHub Actions’ta sürüm performans raporları",

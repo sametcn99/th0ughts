@@ -1,3 +1,4 @@
+import { testDemo } from "./test-demo.mjs";
 // Smoke-test the built site at its GitHub project path, including direct Turkish navigation.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -44,9 +45,11 @@ const mime = {
   ".webp": "image/webp",
   ".woff2": "font/woff2",
 };
+const leaks = [];
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
+    if (req.method !== "GET" || url.pathname.startsWith("/th0ughts/demo/app/")) leaks.push(url.pathname);
     if (!url.pathname.startsWith("/th0ughts/")) throw Error();
     let file = path.resolve(dist, "." + url.pathname.slice("/th0ughts".length));
     if (
@@ -65,6 +68,8 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch();
 try {
+  await testDemo(browser, origin);
+  assert.deepEqual(leaks, []);
   for (const [lang, width] of [
     ["en", 1360],
     ["tr", 390],

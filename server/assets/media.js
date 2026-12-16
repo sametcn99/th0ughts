@@ -12,7 +12,7 @@ function openRenderer() {
   frame.setAttribute("aria-hidden", "true");
   frame.title = "Mermaid";
   frame.sandbox = "allow-scripts";
-  frame.src = "/assets/diagram.html";
+  frame.src = new URL("./diagram.html", import.meta.url).href;
   renderer = new Promise((resolve, reject) => {
     const timeout = setTimeout(fail, 20000);
     function fail() {

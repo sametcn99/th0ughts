@@ -1,3 +1,4 @@
+import { appRoot, assetRoot, simulatePasskey } from "./platform.ts";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { state, t, req, ceremony } from "./request.ts";
@@ -9,7 +10,7 @@ export function mount(id, node) {
   const root = host.attachShadow({ mode: "open" });
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/assets/panel.css";
+  css.href = assetRoot + "panel.css";
   root.append(css);
   const box = document.createElement("div");
   root.append(box);
@@ -62,7 +63,7 @@ export function Notice({ action }) {
 export function SignIn({
   reauth = false,
   bootstrap = false,
-  onDone = () => location.assign("/?lang=" + state.lang),
+  onDone = () => location.assign(appRoot + "/?lang=" + state.lang),
 }) {
   const [password, p] = useState(""),
     [code, c] = useState("");
@@ -101,7 +102,7 @@ export function SignIn({
       <div className="row">
         <button disabled={a.busy}>{t("login")}</button>
         {!init &&
-          (typeof window === "undefined" || window.PublicKeyCredential) && (
+          (simulatePasskey || typeof window === "undefined" || window.PublicKeyCredential) && (
             <button
               type="button"
               className="secondary"

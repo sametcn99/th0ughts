@@ -27,6 +27,9 @@ func (s *Server) thumbnail(w http.ResponseWriter, r *http.Request, m feed.Media,
 	}
 	key := m.ID + "-" + m.Object + "-" + strconv.Itoa(width) + ext
 	file := filepath.Join(s.dir, "thumbnails", key)
+	if s.dir == "" {
+		file = ""
+	}
 	open := func() bool {
 		f, e := os.Open(file)
 		if e != nil {
@@ -37,7 +40,7 @@ func (s *Server) thumbnail(w http.ResponseWriter, r *http.Request, m feed.Media,
 		http.ServeContent(w, r, m.ID, time.Time{}, f)
 		return true
 	}
-	if m.Comment == "" && open() {
+	if file != "" && m.Comment == "" && open() {
 		return nil
 	}
 	encoded, e := renderThumbnail(r.Context(), m, original, width, file)
@@ -63,7 +66,7 @@ func renderThumbnail(ctx context.Context, m feed.Media, original func() (feed.Re
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
-	if m.Comment == "" {
+	if m.Comment == "" && file != "" {
 		if _, err := os.Stat(file); err == nil {
 			return nil, nil
 		}
@@ -92,7 +95,7 @@ func renderThumbnail(ctx context.Context, m feed.Media, original func() (feed.Re
 	if e != nil {
 		return nil, e
 	}
-	if m.Comment == "" {
+	if m.Comment == "" && file != "" {
 		if e = storage.Atomic(file, out.Bytes()); e != nil {
 			return nil, e
 		}

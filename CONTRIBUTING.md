@@ -24,6 +24,12 @@ git diff --check
 
 `check:docs` checks local Markdown links and anchors, documented package commands, version consistency, deployment recipes, handbook entries and the theme gallery. The Pages test serves the local build on loopback, checks mobile and desktop layouts, and follows both language routes with JavaScript disabled. Build output under `pages/dist/` is disposable.
 
+### Browser demo
+
+The Pages build compiles `cmd/demo` with the project Go toolchain for `GOOS=js GOARCH=wasm`. The demo uses the same Go handlers, theme compiler and web sources as the server. Browser-only adapters use Go’s `_js.go` suffix. Keep driver, file, email, WebAuthn and network interactions out of this target. The service worker controls only `/th0ughts/demo/app/` and commits changed records and media together to IndexedDB. Use HTTPS or loopback with JavaScript, service workers, WebAssembly and site storage enabled. Serve `pages/dist` at the project path `/th0ughts/`, as the Pages test does. When adding routes or browser requests, check the project prefix and test that no API request reaches the static host.
+
+### Screenshot capture
+
 After UI changes, rebuild the embedded bundles and regenerate the gallery. The following offline procedure uses the browser test server with synthetic mail DNS and requires a populated Go module cache.
 
 ```sh

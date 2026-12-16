@@ -1,3 +1,4 @@
+import { appRoot } from "./platform.ts";
 import { t } from "./request.ts";
 
 // v1 = magic | random salt (16) | random IV (12) | ciphertext | GCM tag (16).
@@ -36,7 +37,7 @@ async function derive(password: string, header: Uint8Array<ArrayBuffer>) {
 export async function downloadEncrypted(password: string) {
   if (!globalThis.crypto?.subtle) throw Error(t("backup_https"));
   if (password.trim().length < 16) throw Error(t("backup_length"));
-  const response = await fetch("/api/v1/backup", {
+  const response = await fetch(appRoot + "/api/v1/backup", {
     cache: "no-store",
     redirect: "error",
     mode: "same-origin",

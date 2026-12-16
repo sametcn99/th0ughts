@@ -1,10 +1,11 @@
+import { appRoot, simulatePasskey } from "./platform.ts";
 export const state =
   typeof document === "undefined"
     ? {}
     : JSON.parse(document.querySelector("#state")!.textContent!);
 export const t = (k: string): string => state.messages[k] || k;
 export async function req(url: string, body: unknown = {}, raw = false) {
-  const res = await fetch(url, {
+  const res = await fetch(appRoot + url, {
     method: "POST",
     headers: {
       "X-Th0ughts-Request": "1",
@@ -28,6 +29,7 @@ export async function req(url: string, body: unknown = {}, raw = false) {
 }
 export async function ceremony(register: boolean) {
   const opts = await req("/auth/passkey-" + (register ? "register" : "login"));
+  if (simulatePasskey) return opts;
   const pk = opts.publicKey;
   const credential = register
     ? await navigator.credentials.create({

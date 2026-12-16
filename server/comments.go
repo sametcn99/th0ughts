@@ -69,8 +69,8 @@ func (s *Server) submitComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, int64(p.Images*commentImageLimit+65536))
-	// Spool large file parts to disk and validate the email before decoding images.
-	if e = r.ParseMultipartForm(64 << 10); e != nil {
+	// Native builds spool large parts to disk. Validate email before decoding images.
+	if e = r.ParseMultipartForm(commentFormMemory); e != nil {
 		fail(w, feed.Invalid)
 		return
 	}

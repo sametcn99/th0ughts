@@ -1,3 +1,4 @@
+import { storagePrefix } from "./platform.ts";
 import React, { useEffect, useRef, useState } from "react";
 import {
   state,
@@ -89,7 +90,7 @@ function blank() {
 }
 function restoreEditor() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem("editing"));
+    const saved = JSON.parse(sessionStorage.getItem(storagePrefix + "editing"));
     // Older clients stored a bare post. Treat it as unsaved on upgrade.
     const post = saved?.post ?? saved;
     if (post?.text && ["tr", "en"].includes(post.original)) {
@@ -106,7 +107,7 @@ function restoreEditor() {
 }
 function clearEditor() {
   try {
-    sessionStorage.removeItem("editing");
+    sessionStorage.removeItem(storagePrefix + "editing");
   } catch {
     /* Storage unavailable. */
   }
@@ -131,10 +132,10 @@ export function Composer() {
     try {
       if (hasDraft)
         sessionStorage.setItem(
-          "editing",
+          storagePrefix + "editing",
           JSON.stringify({ post, lang, clean }),
         );
-      else sessionStorage.removeItem("editing");
+      else sessionStorage.removeItem(storagePrefix + "editing");
       warn(false);
     } catch {
       warn(hasDraft);

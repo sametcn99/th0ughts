@@ -1,3 +1,4 @@
+import { buildDemo } from "./demo/build.mjs";
 // Build a static project site. Both languages render before React hydrates.
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -95,3 +96,5 @@ await writeFile(
   installer.replace("\nSOURCE_REF=main\n", "\nSOURCE_REF=" + ref + "\n"),
 );
 await writeFile(path.join(dist, ".nojekyll"), "");
+
+await buildDemo(root, dist, ref);

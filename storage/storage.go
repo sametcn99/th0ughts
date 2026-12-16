@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -44,19 +43,6 @@ type Store interface {
 	Close() error
 }
 
-func Open(ctx context.Context, c Config) (Store, error) {
-	switch c.Driver {
-	case "redb", "lmdb":
-		return openNative(c)
-	case "json", "json-dir":
-		return openFiles(c)
-	case "sqlite", "postgres", "mysql", "mariadb":
-		return openSQL(ctx, c)
-	case "mongodb":
-		return openMongo(ctx, c)
-	}
-	return nil, fmt.Errorf("unsupported driver %q", c.Driver)
-}
 func matches(r Record, q Query) bool {
 	return r.Kind == q.Kind && strings.HasPrefix(r.ID, q.Prefix) && (!q.Unpublished || !r.Published) && (!q.Public || r.Published) && (q.Before == nil || r.Rank < q.Before.Rank || r.Rank == q.Before.Rank && r.ID < q.Before.ID)
 }

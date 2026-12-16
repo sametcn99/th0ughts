@@ -43,11 +43,15 @@ function Code({ value, label, t }) {
     </div>
   );
 }
-function QuickStart({ prefix, t }) {
+function QuickStart({ prefix, t, lang }) {
   return (
     <section id="top" className="quick-start">
       <h1>{t.quickStart}</h1>
       <p className="lede">{t.lead}</p>
+      <div className="demo-intro">
+        <a href={prefix + "demo/?lang=" + lang}>{t.demo} <span aria-hidden="true">→</span></a>
+        <span>{t.demoIntro}</span>
+      </div>
       <Code value={install} label={t.terminal} t={t} />
       <p className="installer-note">
         {t.quickNote} <a href={prefix + "install.sh"}>{t.inspect}</a>
@@ -307,7 +311,7 @@ export function App({ lang, release }) {
   const prefix = lang === "en" ? "./" : "../";
   return (
     <Layout {...{ lang, prefix, release }}>
-      <QuickStart {...{ prefix, t }} />
+      <QuickStart {...{ prefix, t, lang }} />
       <Themes {...{ lang, prefix, t }} />
       <Installer t={t} />
       <Gallery {...{ lang, prefix, t }} />

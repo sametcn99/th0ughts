@@ -1,3 +1,6 @@
+import {
+  appRoot, assetRoot, mediaDefaults, previewSandbox, readerRoot, storagePrefix,
+} from "./platform.ts";
 import React, { useEffect, useRef, useState } from "react";
 import {
   state,
@@ -152,7 +155,7 @@ function BackupControls({ a }) {
         <summary>{t("backup_legacy")}</summary>
         <p>{t("backup_warning")}</p>
         <a
-          href="/api/v1/backup"
+          href={appRoot + "/api/v1/backup"}
           onClick={(e) => {
             if (a.busy || !confirm(t("backup_warning"))) e.preventDefault();
           }}
@@ -202,13 +205,10 @@ export default function Settings({ previewSection } = {}) {
     [recovery, codes] = useState(""),
     [token, issued] = useState(""),
     [reauth, verify] = useState(false),
-    [location, setLocation] = useState("disk"),
-    [s3, config] = useState({
-      endpoint: "",
-      bucket: "",
-      access: "",
-      secret: "",
-      tls: true,
+    [location, setLocation] = useState(mediaDefaults.kind),
+    [s3, config] = useState(() => {
+      const { kind, ...fields } = mediaDefaults;
+      return fields;
     });
   const a = useAction();
   const launcher = useRef(null);
@@ -327,7 +327,7 @@ export default function Settings({ previewSection } = {}) {
   const locationReload = () => window.location.reload();
   return (
     <>
-      <link rel="stylesheet" href="/assets/settings.css" />
+      <link rel="stylesheet" href={assetRoot + "settings.css"} />
       <div className="toolbar settings-launch">
         <button
           className="secondary"
@@ -339,7 +339,7 @@ export default function Settings({ previewSection } = {}) {
           <Icon name="settings" />
           {t("settings")}
         </button>
-        <a href={"/?view=public&lang=" + state.lang}>
+        <a href={readerRoot + "?view=public&lang=" + state.lang}>
           {t("reader")} <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -661,9 +661,9 @@ export default function Settings({ previewSection } = {}) {
                       </label>
                       <iframe
                         title={t("preview_holder")}
-                        sandbox=""
+                        sandbox={previewSandbox}
                         src={
-                          (screen === "login" ? "/login?" : "/?") +
+                          appRoot + (screen === "login" ? "/login?" : "/?") +
                           previewURL.toString()
                         }
                       />
@@ -1088,11 +1088,11 @@ export default function Settings({ previewSection } = {}) {
                         a.run(async () => {
                           await req("/auth/logout");
                           try {
-                            sessionStorage.removeItem("editing");
+                            sessionStorage.removeItem(storagePrefix + "editing");
                           } catch {
                             /* Storage unavailable. */
                           }
-                          window.location.assign("/");
+                          window.location.assign(appRoot + "/");
                         })
                       }
                     >

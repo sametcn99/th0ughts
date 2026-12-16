@@ -1,5 +1,9 @@
 # th0ughts
 
+**[Try the live demo](https://sametcn99.github.io/th0ughts/demo/?lang=en)** · [Türkçe demo](https://sametcn99.github.io/th0ughts/demo/?lang=tr)
+
+Publish a post, switch between owner and reader, or upload an HTML theme in **Settings → Appearance**. Open **Demo tools** to download a sample theme, start with an empty installation, or reset the sample data. The demo saves changes in this browser’s IndexedDB. Use fictional data only. No account is required. Database drivers, S3, mail, webhooks, passkeys and updates are simulated. The sample password and setup key are both `th0ughts-demo`.
+
 A single-owner microblog with two pages. Readers open the timeline at `/`. The owner opens `/login` directly, signs in, and writes, translates, uploads media, changes themes, and manages the site on the same timeline.
 
 Go serves the initial HTML and the embedded React application. Reading, searching, pagination, per-post links, RSS, and Markdown work without JavaScript. The timeline shows up to 20 posts at a time. By default, select **Older posts** or **More results** to continue. The owner can enable automatic loading on scroll for all themes under **Settings → Appearance**. Search keeps the current tag. Select **Remove tag filter** to search the entire timeline. One server process owns the data store. On managed installations, a launcher restarts the server during updates.

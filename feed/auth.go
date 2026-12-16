@@ -7,7 +7,6 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
-	"encoding/base64"
 	"encoding/hex"
 	"errors"
 	"strings"
@@ -19,7 +18,6 @@ import (
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
 	"github.com/sametcn99/th0ughts/storage"
-	"golang.org/x/crypto/argon2"
 )
 
 type Vault struct{ aead cipher.AEAD }
@@ -83,9 +81,6 @@ func NewAuth(db storage.Store, v Vault) *Auth {
 func Digest(raw string) string { sum := sha256.Sum256([]byte(raw)); return hex.EncodeToString(sum[:]) }
 func (a *Auth) Account(ctx context.Context) (Account, error) {
 	return Read[Account](ctx, a.DB, "auth", "owner")
-}
-func password(p, salt string) string {
-	return base64.RawStdEncoding.EncodeToString(argon2.IDKey([]byte(p), []byte(salt), 3, 64*1024, 2, 32))
 }
 func (a *Auth) Setup(ctx context.Context, p string, reset bool) error {
 	a.mu.Lock()

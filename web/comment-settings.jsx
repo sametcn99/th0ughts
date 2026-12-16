@@ -1,3 +1,4 @@
+import { appRoot } from "./platform.ts";
 import React, { useEffect, useState } from "react";
 import { api, t, Field, Notice, useAction, state } from "./shared.jsx";
 import { CommentBody } from "./comments.jsx";
@@ -169,7 +170,7 @@ function Moderation() {
           </header>
           <a
             href={
-              "/?post=" +
+              appRoot + "/?post=" +
               encodeURIComponent(c.post) +
               "&lang=" +
               state.lang +

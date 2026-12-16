@@ -1,3 +1,4 @@
+import { appRoot, shareRoot, storagePrefix } from "./platform.ts";
 // Social layouts enhance existing links. Only public IDs and timestamps are
 // saved, scoped to the current browser tab. No reactions leave the browser.
 const shell = document.querySelector<HTMLElement>(".social-shell");
@@ -20,10 +21,10 @@ function enhance(root: HTMLElement) {
   }
   // Preserve saved IDs from the previous heart control.
   const storageKey = (type: string) =>
-    type === "favorite" ? "timeline-like" : "timeline-bookmark";
+    storagePrefix + (type === "favorite" ? "timeline-like" : "timeline-bookmark");
   let canSave = false;
   try {
-    const probe = "timeline-probe";
+    const probe = storagePrefix + "timeline-probe";
     sessionStorage.setItem(probe, "1");
     sessionStorage.removeItem(probe);
     canSave = typeof dialog.showModal === "function";
@@ -102,7 +103,7 @@ function enhance(root: HTMLElement) {
       const row = document.createElement("p"),
         a = document.createElement("a"),
         remove = document.createElement("button");
-      a.href = "/?lang=" + language + "&post=" + encodeURIComponent(id);
+      a.href = appRoot + "/?lang=" + language + "&post=" + encodeURIComponent(id);
       const current = root.querySelector(`[data-post-id="${CSS.escape(id)}"]`);
       a.textContent =
         current
@@ -156,7 +157,7 @@ function enhance(root: HTMLElement) {
       if (date) toggle(type, id, date);
       return;
     }
-    const url = new URL("/", location.origin);
+    const url = new URL(shareRoot, location.origin);
     url.searchParams.set("lang", language);
     url.searchParams.set("post", id);
     try {

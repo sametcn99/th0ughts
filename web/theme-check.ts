@@ -1,3 +1,4 @@
+import { appRoot } from "./platform.ts";
 import { req, state, t } from "./request";
 
 type Options = Record<string, Record<string, string>>;
@@ -171,7 +172,7 @@ async function probe(result: Preview, screen: string) {
       timer = window.setTimeout(failed, 10000);
       frame.onerror = failed;
       frame.onload = () => resolve();
-      frame.src = (screen === "login" ? "/login?" : "/?") + query;
+      frame.src = appRoot + (screen === "login" ? "/login?" : "/?") + query;
       document.body.append(frame);
     });
     for (const width of [320, 768, 1280]) {
