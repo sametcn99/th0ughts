@@ -66,7 +66,15 @@ export async function testDemo(browser, origin) {
     await button("Appearance").click();
     const themes = app.getByLabel("Active theme");
     const builtins = (await api("list_themes")).filter((t) => t.builtin);
-    assert(builtins.length >= 27);
+    const scenes = [
+      "geocities-cyberpunk",
+      "geocities-detention-fm",
+      "geocities-matrix",
+      "vaporwave",
+    ];
+    for (const id of [...scenes, "plain-html"])
+      assert(builtins.some((theme) => theme.id === id), id);
+    assert(builtins.length >= 32);
     await expect(themes.locator("option")).toHaveCount(builtins.length);
     await themes.selectOption("geocities-toad");
     await button("Preview").click();
@@ -88,6 +96,14 @@ export async function testDemo(browser, origin) {
             .catch(() => null),
         )
         .toBe(id);
+      if (id === "plain-html") {
+        await expect(preview.locator('head style, head link[rel="stylesheet"], .entry [style]')).toHaveCount(0);
+        await expect(preview.locator(".entry hr").first()).toBeVisible();
+      }
+      if (scenes.includes(id)) {
+        await expect(preview.locator(".motion-art .world")).toHaveCSS("position", "fixed");
+        await expect(preview.locator("svg.banner-art")).toBeVisible();
+      }
     }
     console.log(
       "Rendered " +

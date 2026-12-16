@@ -1,0 +1,97 @@
+<meta name="theme" content="vaporwave" title="Vaporwave">
+<script type="application/json" id="options">
+[
+  {"key":"sunset","labels":{"en":"Setting sun","tr":"Batan güneş"},"default":"#ff66b8"},
+  {"key":"horizon","labels":{"en":"Horizon glow","tr":"Ufuk ışığı"},"default":"#54f6ff"},
+  {"key":"tide","type":"range","labels":{"en":"Wave cycle (seconds)","tr":"Dalga döngüsü (saniye)"},"min":4,"max":30,"default":"12"}
+]
+</script>
+<style>
+:root {
+  --canvas: #f6eaff;
+  --footer-surface: #321460;
+  --surface: #fff9ff;
+  --ink: #29164e;
+  --muted: #5f4376;
+  --line: #8972ad;
+  --subtle: #f2e8ff;
+  --accent: #643099;
+  --accent-surface: #f0ddff;
+  --on-accent: #ffffff;
+  --focus: #9c1257;
+  --footer-ink: #fce8ff;
+  --ui-font: Verdana, sans-serif;
+}
+.vapor .mast { padding: 10px 17px; border: 0; background: #f6eaff; }
+.vapor .mark { color: #b32375; }
+.vapor .wordmark { color: #41176e; font-size: 28px; font-weight: 900; font-style: italic; }
+.vapor .ticker { background: linear-gradient(100deg,#522694,#983180); color: #ffffff; }
+.vapor .intro h1 { font-size: 18px; letter-spacing: 0; }
+.vapor .intro p { color: #533269; }
+.vapor .search input { background: #ffffff; border: 2px inset #b7a3d9; }
+.vapor .search button,.vapor .rss,.vapor .edit { background: #efdfff; color: #32114e; font-weight: 700; border: 2px outset #fcf4ff; box-shadow: 0 0 0 1px #63468f; }
+.vapor .entry { padding: 0; }
+.vapor .meta { background: linear-gradient(103deg,#a7f4ff,#dbccff,#ffc0e4); padding: 3px 12px; border: solid #6c4d97; border-width: 0 0 1px; font-family: monospace; }
+.vapor .meta a { color: #421a72; }
+.vapor .track { padding: 10px 18px 13px; }
+.vapor .track h1,.vapor .track h2 { color: #552183; font-style: italic; }
+.vapor .tag { color: #92205f; font-family: monospace; }
+.vapor .prose { line-height: 1.62; }
+.vapor .links { padding-block: 4px 0; }
+.vapor .comment-thread { padding: 12px; }
+@media (max-width: 540px) {
+  .vapor .mast { padding: 8px; gap: 8px; }
+  .vapor .wordmark { font-size: 22px; }
+  .vapor .track { padding: 6px 11px 10px; }
+  .vapor .meta { padding-inline: 8px; }
+}
+</style>
+<template id="feed">
+  <div class="night-scene vapor">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="◈  Pacific Sound   /   Side A   •   1995" tr="◈  Pasifik Sesleri   /   A Yüzü   •   1995"></theme-text></div>
+          <slot name="header"></slot><slot name="filters"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="night-scene vapor">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="◈  Pacific Sound   /   Side A   •   1995" tr="◈  Pasifik Sesleri   /   A Yüzü   •   1995"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="night-scene vapor">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="◈  Pacific Sound   /   Side A   •   1995" tr="◈  Pasifik Sesleri   /   A Yüzü   •   1995"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="track">
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </section>
+</template>

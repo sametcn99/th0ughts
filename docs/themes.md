@@ -49,7 +49,12 @@ Select a theme under **Settings → Appearance → Active theme**. Use **Preview
 | Paper | Default single-column feed with article cards | Accent, reading font and post padding |
 | Index | Filters and settings beside a wider feed on large screens, stacked on phones | Fixed styling |
 | Dusk | Single column with warm light and dark palettes that follow the system preference | Fixed styling |
+| Vaporwave | Sunset over a neon ocean, palms and pastel desktop windows | Sun and horizon colors, wave cycle |
+| Plain HTML | Browser defaults, native controls and horizontal rules between posts | No theme CSS or options |
 | Starter | Default layout with square entry corners, intended as a starting point for authors | Fixed styling |
+| GeoCities Detention FM | Pop-punk gig poster with a jumping guitarist, vinyl and taped notebook pages | Mohawk and guitar color, stickers, animation tempo (80–200 BPM) |
+| GeoCities Cyberpunk | Pirate radio with a cat DJ, flying noodles, a cassette and a neon skyline with a passing air taxi | Neon tube and visor colors, flight time |
+| GeoCities Matrix | A terminal with three layers of falling code, a blinking eye, a hopping wireframe rabbit and a smiling CRT | Code and iris colors, rain cycle |
 | GeoCities Banana Eclipse | Two bananas orbit a sun in sunglasses above a starry feed | Banana peel and solar corona colors |
 | GeoCities Ghost Laundry | Floating ghosts, rising bubbles and a spinning washing machine beside stitched posts | Soap bubble and moonlight colors |
 | GeoCities Mansion Outbreak | A Resident Evil-inspired save room with a restless zombie, swooping bats and bubbling flasks under a blood moon | Serum and blood moon colors |
@@ -74,7 +79,15 @@ Select a theme under **Settings → Appearance → Active theme**. Use **Preview
 | Lagoon | A mint sidebar alongside a stream of rounded speech bubbles | Sidebar color and bubble corners |
 | Risograph | Bold masthead, ink outlines, and offset shadows on stacked print cards | Masthead stock color and print offset |
 
-The six animated GeoCities layouts (Banana Eclipse, Ghost Laundry, Mansion Outbreak, Toad FM, Toast Patrol and Turbo Snail) keep motion inside decorative illustrations. Use **Pause animations** to freeze the scene without JavaScript. Browsers with reduced motion enabled show a still scene and hide the pause control. The application supplies the motion styles for these built-ins. Uploaded HTML cannot use the reserved `motion` slot, CSS animations or keyframes.
+[Plain HTML](../themes/plain-html/index.html) skips the shared stylesheet and inline theme styles on the timeline, posts and sign-in page. Image links open the original file without JavaScript. With JavaScript, a native dialog offers a full-size link. Mermaid blocks show their source. The private editor and settings keep their own styles inside shadow roots. This behavior is specific to the built-in theme. Uploaded templates without a style block still inherit the shared stylesheet.
+
+### Keyboard and motion controls
+
+Press **Tab** to find **Skip to content**. Activate it to bypass the header and focus the feed, editor or login form. Open the language picker with **Enter** or **Space**. Press **Escape** to return to its button or tab past the links to dismiss it. In Settings, activating a section button focuses its content. Narrow and short screens use a section selector instead.
+
+In forced colors mode, styled themes hide decorative animations and use system colors for keyboard focus. Plain HTML keeps the browser’s own controls and focus indicators. With JavaScript enabled, its GIF viewer starts on a still frame. Select **Animate GIF** to play it.
+
+Nine GeoCities layouts include animated illustrations. Detention FM, Cyberpunk, Matrix and the standalone Vaporwave theme animate the background on the feed, post and login screens. Narrow screens hide the side decorations and keep the animated banner. The SVG scenes are bundled in `server/scenes/` and load with `geo-scenes.css` only on these four themes. Use **Pause animations** to freeze the scene without JavaScript. With JavaScript and local storage available, this choice carries over to other pages on the same origin. Pausing also starts GIF attachments on a still frame in the media viewer. Browsers with reduced motion enabled show a still scene and hide the pause control. The application supplies the motion styles for these built-ins. Uploaded HTML cannot use the reserved `motion` slot, CSS animations or keyframes.
 
 Each built-in lives in `themes/<id>/index.html`. The directory name must match the theme ID in the HTML metadata. For example, contribute the Violet theme as `themes/violet/index.html`. Uploaded themes still use a single HTML file. Run `go test ./themes` to check compilation and required slots, then `bun run test:themes` to exercise the full catalog on a local site. The [browser test guide](../scripts/audit/README.md#all-built-in-themes) explains the test data, screenshots and offline report.
 
@@ -214,7 +227,7 @@ The server checks template structure, component reachability, CSS, option schema
 
 Custom themes cannot hide components with `display: none`, reduced opacity, zero-size text or a suppressed focus outline. Keep the shared ink, canvas, surface, accent, on-accent and focus colors in six-digit hex. The validator requires at least 4.5 to 1 for ink against surface and canvas and for button text against accent, and 3 to 1 for focus against surface. Keep each palette in one root block. Built-in social layouts use reviewed responsive exceptions for secondary controls.
 
-In Appearance the browser also opens sandboxed samples at 320, 768 and 1280 CSS pixels. The checks cover the timeline with owner controls, Article preview, short and Article permalinks, sign-in and settings. They inspect layout overflow, key controls, keyboard eligibility and sample post contrast on solid backgrounds. An error identifies the screen, width and component. The browser repeats these checks before publishing or restoring a custom file. Direct CLI and API operations use server checks only. Test real content, keyboard navigation, gradients and other breakpoints separately.
+In Appearance the browser also opens sandboxed samples at 320, 768 and 1280 CSS pixels. The checks cover the timeline with owner controls, Article preview, short and Article permalinks, sign-in and settings. They inspect layout overflow, key controls, keyboard eligibility and contrast for sample text, links, controls and headings on solid backgrounds. An error identifies the screen, width and component. The browser repeats these checks before publishing or restoring a custom file. Direct CLI and API operations use server checks only. Test real content, keyboard navigation, gradients and other breakpoints separately.
 
 Run `th0ughts -file ./my-theme.html theme-check` locally, before uploading anything. Add `-lang tr` before the command for Turkish diagnostics. The UI and API also report the line, the affected rule or field, and its token.
 

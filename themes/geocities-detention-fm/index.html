@@ -1,0 +1,98 @@
+<meta name="theme" content="geocities-detention-fm" title="GeoCities Detention FM">
+<script type="application/json" id="options">
+[
+  {"key":"mohawk","labels":{"en":"Mohawk and guitar","tr":"Saç ve gitar"},"default":"#ff3896"},
+  {"key":"sticker","labels":{"en":"Stickers and lightning","tr":"Çıkartmalar ve şimşekler"},"default":"#daff34"},
+  {"key":"tempo","type":"range","labels":{"en":"Animation tempo (BPM)","tr":"Animasyon temposu (BPM)"},"min":80,"max":200,"default":"160"}
+]
+</script>
+<style>
+:root {
+  --canvas: #dedbcf;
+  --surface: #fffcf0;
+  --ink: #19171d;
+  --muted: #544e55;
+  --line: #80787c;
+  --subtle: #f3e9e4;
+  --accent: #9b104e;
+  --on-accent: #ffffff;
+  --accent-surface: #ffdaeb;
+  --focus: #b11254;
+  --footer-surface: #15141a;
+  --footer-ink: #fff8e5;
+  --ui-font: Arial, sans-serif;
+}
+.detention .mast { background: #15141a; padding: 7px 17px; border: 0; }
+.detention .wordmark { color: #fffced; font-size: clamp(26px,5vw,42px); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+.detention .mark { display: none; }
+.detention .ticker { background: #dfff42; color: #141418; font-weight: 900; }
+.detention .intro h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; font-style: italic; }
+.detention .intro p { color: #353038; font-size: 15px; }
+.detention .search input { border: 2px solid #19171d; background: #ffffff; font-family: monospace; }
+.detention .search button,.detention .rss,.detention .edit { background: #16151a; color: #fffcf0; border: 2px solid #16151a; font-family: monospace; font-weight: 800; box-shadow: 3px 3px 0 var(--mohawk); }
+.detention .entry { border: 0; padding: 0; }
+.detention .meta { font-family: monospace; padding: 9px 17px; }
+.detention .meta strong { background: #16151a; color: #fffcf0; padding: 4px 9px; font-size: 16px; }
+.detention .meta a { color: #65113f; font-weight: 700; }
+.detention .page-copy { padding: 0 20px 14px 40px; }
+.detention .page-copy h1,.detention .page-copy h2 { font-weight: 900; font-size: 25px; font-style: italic; letter-spacing: -0.04em; }
+.detention .prose { font-size: 17px; line-height: 1.55; }
+.detention .tag { color: #8f144a; font-family: monospace; font-weight: 700; }
+.detention .links { padding-block: 5px 0; }
+.detention .comment-thread { padding: 12px; }
+@media (max-width: 540px) {
+  .detention .mast { padding: 8px 10px; gap: 8px; }
+  .detention .page-copy { padding: 0 10px 12px 21px; }
+  .detention .meta { padding-inline: 8px; }
+  .detention .prose { font-size: 16px; }
+}
+</style>
+<template id="feed">
+  <div class="night-scene detention">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="★  ON AIR   //   AFTER SCHOOL   •   98.7 FM" tr="★  YAYINDA   //   OKUL ÇIKIŞI   •   98.7 FM"></theme-text></div>
+          <slot name="header"></slot><slot name="filters"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="night-scene detention">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="★  ON AIR   //   AFTER SCHOOL   •   98.7 FM" tr="★  YAYINDA   //   OKUL ÇIKIŞI   •   98.7 FM"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="night-scene detention">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="★  ON AIR   //   AFTER SCHOOL   •   98.7 FM" tr="★  YAYINDA   //   OKUL ÇIKIŞI   •   98.7 FM"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="page-copy">
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </section>
+</template>

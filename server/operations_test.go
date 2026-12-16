@@ -136,6 +136,7 @@ func TestEncryptedRecoveryDrill(t *testing.T) {
 	site, err := src.S.Settings(ctx)
 	check(err)
 	site.Comments = feed.CommentPolicy{Mode: "open"}
+	site.Analytics = &feed.AnalyticsSettings{Enabled: true, Providers: []feed.AnalyticsProvider{{Provider: "simple", Enabled: true}}}
 	check(src.S.SaveSettings(ctx, actor, site))
 	photo, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ZkAAAAASUVORK5CYII=")
 	check(err)
@@ -181,6 +182,11 @@ func TestEncryptedRecoveryDrill(t *testing.T) {
 	dst.ServeHTTP(w, req)
 	if w.Code != 200 {
 		t.Fatal("restore failed", w.Code)
+	}
+	prefs, err := dst.S.Settings(ctx)
+	check(err)
+	if prefs.Analytics == nil || prefs.Analytics.Enabled || len(prefs.Analytics.Providers) != 1 {
+		t.Fatal("restored analytics must remain paused until owner review")
 	}
 	restored, err := dst.S.Get(ctx, reader, p.ID, true)
 	check(err)

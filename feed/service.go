@@ -67,8 +67,9 @@ type Post struct {
 	Revision       int                    `json:"revision,omitempty"`
 }
 type Settings struct {
-	UTM         *UTMSettings  `json:"utm,omitempty"`
-	Comments    CommentPolicy `json:"comments"`
+	Analytics   *AnalyticsSettings `json:"analytics,omitempty"`
+	UTM         *UTMSettings       `json:"utm,omitempty"`
+	Comments    CommentPolicy      `json:"comments"`
 	refs        map[string][]string
 	Name        string                       `json:"name"`
 	Description string                       `json:"description,omitempty"`
@@ -127,7 +128,7 @@ func (s *Service) SaveSettings(ctx context.Context, a Actor, v Settings) error {
 	return e
 }
 func validateSettings(v *Settings) error {
-	if !v.Comments.valid() || !v.UTM.valid() {
+	if !v.Comments.valid() || !v.UTM.valid() || !v.Analytics.valid() {
 		return Invalid
 	}
 	if !Locale(v.Lang) || v.Name == "" || !storage.ValidKey(v.Theme) || len(v.Name) > 150 || len(v.Description) > 1000 {

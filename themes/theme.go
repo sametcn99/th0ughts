@@ -70,6 +70,8 @@ var itemSlots = []string{"author", "date", "avatar", "status", "social-handle", 
 var searchSlots = []string{"search-chips", "search-sort"}
 var timelineSlots = []string{"social-nav", "social-profile", "social-topics", "social-picks", "social-tabs", "social-search"}
 
+func (t Theme) PlainHTML() bool { return t.ID == "plain-html" }
+
 func (t Theme) Social() bool { return strings.Contains(t.Layouts["feed"], "[[social-nav]]") }
 
 // CompileUpload reserves bundled IDs for the embedded catalog.

@@ -107,6 +107,8 @@ function MailSettings() {
   );
 }
 function Moderation() {
+  const queue = React.useRef(null);
+  const resume = React.useRef(null);
   const [status, filter] = useState("pending"),
     [page, setPage] = useState(null),
     [attempt, retry] = useState(0),
@@ -127,12 +129,24 @@ function Moderation() {
       live = false;
     };
   }, [status, attempt]);
+  useEffect(() => {
+    if (!page || busy || resume.current === null) return;
+    const root = queue.current;
+    const index = resume.current;
+    resume.current = null;
+    // Do not move focus if the moderator has moved on while waiting.
+    const active = root.getRootNode().activeElement;
+    if (!active || active.matches("dialog"))
+      (root.querySelectorAll(".moderation-entry")[index] || root.querySelector("select")).focus();
+  }, [page, busy]);
   async function moderate(id, action) {
     if (action === "delete" && !confirm(t("confirm_comment_delete"))) return;
     lock(true);
     setError("");
     try {
       await api("moderate_comment", { id, action });
+      resume.current = page.items.findIndex(c => c.id === id);
+      setPage(null);
       retry((n) => n + 1);
     } catch (e) {
       setError(e.message);
@@ -141,7 +155,7 @@ function Moderation() {
     }
   }
   return (
-    <fieldset className="moderation">
+    <fieldset className="moderation" ref={queue}>
       <legend>{t("moderation_queue")}</legend>
       <label>
         {t("comment_filter")}
@@ -161,10 +175,10 @@ function Moderation() {
         </p>
       )}
       {!page && !error && <p role="status">{t("working")}</p>}
-      {page?.items.length === 0 && <p>{t("empty_queue")}</p>}
+      {page?.items.length === 0 && <p role="status">{t("empty_queue")}</p>}
       {page?.items.map((c) => (
-        <article className="moderation-entry" key={c.id}>
-          <header>
+        <article className="moderation-entry" tabIndex={-1} key={c.id} aria-labelledby={"review-" + c.id}>
+          <header id={"review-" + c.id}>
             <strong>{c.name || t("unknown_user")}</strong> ·{" "}
             <time>{new Date(c.created).toLocaleString(state.lang)}</time>
           </header>
@@ -182,7 +196,7 @@ function Moderation() {
           <CommentBody item={c} />
           <div className="row">
             {c.status === "pending" && (
-              <button disabled={busy} onClick={() => moderate(c.id, "approve")}>
+              <button aria-describedby={"review-" + c.id} disabled={busy} onClick={() => moderate(c.id, "approve")}>
                 {t("approve_comment")}
               </button>
             )}
@@ -190,6 +204,7 @@ function Moderation() {
               <button
                 className="secondary"
                 disabled={busy}
+                aria-describedby={"review-" + c.id}
                 onClick={() => moderate(c.id, "delete")}
               >
                 {t("delete")}
@@ -208,6 +223,7 @@ function Moderation() {
                 status,
                 cursor: page.next,
               });
+              resume.current = page.items.length;
               setPage({ items: [...page.items, ...p.items], next: p.next });
             } catch (e) {
               setError(e.message);

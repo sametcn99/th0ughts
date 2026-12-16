@@ -52,6 +52,13 @@ function enhance(root: HTMLElement) {
     collections.set(type, store);
   }
   function sync(post: HTMLElement) {
+    const description = post.getAttribute("aria-label");
+    for (const action of post.querySelectorAll<HTMLElement>(
+      ".social-actions :is(button,a), .social-menu :is(summary,a)",
+    )) {
+      action.lang = language;
+      if (description) action.setAttribute("aria-description", description);
+    }
     for (const button of post.querySelectorAll<HTMLButtonElement>(
       "[data-social]",
     )) {
@@ -116,9 +123,11 @@ function enhance(root: HTMLElement) {
         dialog.dataset.remove! + " · " + a.textContent,
       );
       remove.onclick = () => {
+        const index = Array.from(list.children).indexOf(row);
         toggle(type, id, date);
         show(type);
-        dialog.querySelector("button")?.focus();
+        const next = list.children[Math.min(index, list.children.length - 1)];
+        (next?.querySelector("a") ?? dialog.querySelector("button"))?.focus();
       };
       row.append(a, remove);
       list.append(row);
@@ -172,9 +181,13 @@ function enhance(root: HTMLElement) {
         window.prompt(button.title, url.href);
     }
   });
+  root.addEventListener("focusout", (e) => {
+    const menu = e.target instanceof Element && e.target.closest<HTMLDetailsElement>(".social-menu[open]");
+    if (menu && e.relatedTarget instanceof Node && !menu.contains(e.relatedTarget)) menu.open = false;
+  });
   root.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      const menu = root.querySelector<HTMLDetailsElement>(".social-menu[open]");
+      const menu = e.target instanceof Element && e.target.closest<HTMLDetailsElement>(".social-menu[open]");
       if (menu) {
         menu.open = false;
         menu.querySelector("summary")?.focus();

@@ -263,6 +263,9 @@ func (t *Themes) Publish(ctx context.Context, a Actor, prefs Settings, src strin
 	if !a.Can("settings") || src != "" && !a.Can("themes") {
 		return Denied
 	}
+	if prefs.Analytics != nil && !a.Owner {
+		return Denied
+	}
 	if e := validateSettings(&prefs); e != nil {
 		return e
 	}
@@ -273,6 +276,9 @@ func (t *Themes) Publish(ctx context.Context, a Actor, prefs Settings, src strin
 		return e
 	}
 	// Older clients omit the optional setting when saving unrelated changes.
+	if prefs.Analytics == nil {
+		prefs.Analytics = rec.Analytics
+	}
 	if prefs.UTM == nil {
 		prefs.UTM = rec.UTM
 	}

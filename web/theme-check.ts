@@ -98,6 +98,8 @@ function inspect(frame: HTMLIFrameElement, screen: string, width: number) {
           !el.querySelector("time")))
     )
       fail(sel);
+    if (el.matches("input,textarea,button,a,summary,time,h1,h2") && !readable(el))
+      fail(t("theme_control_contrast") + " · " + sel);
     return el;
   };
   const panel = (id: string) => {

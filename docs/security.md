@@ -24,6 +24,7 @@ The identifiers below refer to OWASP ASVS 5.0.0. The table records implementatio
 
 - Terminate HTTPS at the platform proxy and keep database ports private. Set the public site URL and preserve the master key. Use separate storage credentials and buckets per installation.
 - Keep Go, Bun build tooling, operating system images, and database services updated. CI runs Go vulnerability analysis, bun audit, the race detector, browser tests, and fuzz checks.
+- Treat [analytics providers](interfaces.md#analytics) as trusted code. Active scripts run with the reader page’s privileges and can access URLs, page content, forms and browser storage. Never enter secrets. Review masking, privacy notices and consent before enabling a provider, especially for session replay. Only the owner can configure analytics. After a restore, inspect imported URLs and attributes before re-enabling the feature.
 - Keep personal information, credentials and tokens out of [external link parameters](interfaces.md#external-link-parameters). Readers and destination sites can see enabled values in URLs. The full configuration is available to callers with the `settings` scope.
 - Backups include private content and are delivered only to recently authenticated owners. Store archives with the same protection as the live database.
 - Current evidence covers application behavior and local integration. It does not certify the underlying host, an external S3 provider, the operator's TLS configuration, or independent ASVS conformance.

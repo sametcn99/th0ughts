@@ -49,6 +49,47 @@ th0ughts -url http://localhost:8080 -json list_posts '{"lang":"en","search":"#tr
 
 With the `settings` scope, use `get_settings` and send the complete settings to `save_settings`. Set `autoLoadPosts` to `true` for automatic loading on scroll or `false` for manual loading (default). This controls the HTML timeline and search results across themes. API clients continue to follow cursors explicitly.
 
+## Analytics
+
+In **Settings → Analytics**, add a provider, fill in its public tracking fields and save. Adding your first provider turns on analytics unless you explicitly paused it. Use the main switch to pause the entire list or the Active checkbox to pause a single integration. The displayed URL previews the script the browser will load. The editor never runs it. Use the setup link on each card to find your public identifier.
+
+| Integration | Quick setup |
+| --- | --- |
+| [Umami](https://docs.umami.is/docs/tracker-configuration) | Copy the website ID. For self-hosting, set the base URL, e.g. `https://stats.example.org`. Cloud uses the default script and gateway. |
+| [Google Analytics 4](https://developers.google.com/tag-platform/gtagjs) | Enter the web stream’s `G-…` measurement ID. Signals, ad personalization and debug mode are opt-in. |
+| [Plausible](https://plausible.io/docs/script-extensions) | Copy the personalized `pa-….js` URL. Choose outbound clicks, file downloads or form submissions under Advanced settings. |
+| [Matomo](https://developer.matomo.org/guides/tracking-javascript-guide) | Enter the numeric site ID and installation URL without `matomo.js`. Tracking cookies start disabled. |
+| PostHog, Swetrix, OpenPanel, Mixpanel, Amplitude | Use a public browser project identifier. Select the correct region or API host where applicable. PostHog session recording and interaction capture start disabled. |
+| Ackee, Shynet, Offen, GoatCounter | Enter the installation base URL, including the subpath if used. GoatCounter accepts a site URL such as `https://mysite.goatcounter.com`. |
+| Google Tag Manager, Cloudflare Web Analytics, Microsoft Clarity, Yandex Metrica, Clicky, Fathom, Pirsch, Rybbit, Counter.dev, DataFast, Tinylytics | Use the public ID, code or token from the provider’s installation snippet. Avoid duplicate installation through a tag manager or automatic injection at the CDN. |
+| Simple Analytics, Cabin | Register the domain with the provider, then add the preset. |
+| Custom script | Paste a single external HTTPS script tag into Script URL to extract its URL and data attributes, or fill them in manually. Configure additional collection origins separately. |
+
+**Advanced settings** supports a script URL override, up to 16 extra lowercase `data-*` attributes and four space-separated HTTPS collection origins per provider. For example, set `data-tag` to `public` in Umami or `data-hostname` to `blog.example.org` in Simple Analytics. Use an origin such as `https://events.example.org` without a path. These entries allow connections and image beacons. Inline JavaScript, arbitrary event handlers and wildcard entries are rejected. Container tags and scripts that need additional resources can be blocked by the site's content security policy. Server-side integrations and custom inline SDK initialization require separate work.
+
+**Privacy and verification.** Analytics starts off. Once enabled, the default is to ask readers before loading any analytics provider. A choice is stored in local storage. Changing active tracker settings invalidates a previous approval. Readers can change their choice at the bottom of the page. Withdrawal reloads the page and stops future loads. It does not erase provider data or cookies. Immediate loading skips this prompt. Both modes honor Do Not Track and Global Privacy Control. Search pages are excluded unless opted in. Post identifiers use the query string, so stripping queries may merge posts in reports.
+
+Only anonymous HTML page loads are eligible. Owner sessions (including public view), setup, login, previews, recovery, feed fragments, RSS, Markdown, APIs and the offline Pages demo do not run trackers. Test in a private browser window. Accept the prompt and check the Network tab and the provider’s live dashboard. Check privacy signals, extensions, collection origins and domain restrictions if events are missing. The site does not verify account ownership or event delivery.
+
+**Owner API.** Only the owner can read or change the full `analytics` object through `get_settings`, `save_settings` or `publish_theme`. A scoped settings token must omit it. Omission preserves the current configuration. Set `providers` to an empty array to clear it. The following example shows the field inside the complete site settings.
+
+```json
+{
+  "analytics": {
+    "enabled": true,
+    "immediate": false,
+    "includeSearch": false,
+    "scope": "",
+    "providers": [
+      {"provider": "umami", "enabled": true, "id": "00000000-0000-4000-a000-000000000000", "host": "https://stats.example.org", "flags": {"excludeHash": true}},
+      {"provider": "ga4", "enabled": false, "id": "G-ABC1234567"}
+    ]
+  }
+}
+```
+
+Use `scope` of `feed`, `post` or the empty string for both. Up to 32 entries are supported, one per preset plus distinct custom script URLs. Each row accepts `script`, `attributes` (an array of `name` and `value` pairs) and `connect` (a space-separated string). Supported IDs, hosts and flags are defined in [the preset catalog](https://github.com/sametcn99/th0ughts/blob/main/feed/analytics.json). Backup restoration pauses imported analytics until the owner enables it again.
+
 ## External link parameters
 
 Automatic tagging starts off. In **Settings → Site → External links · UTM**, the first switch offers `utm_source=th0ughts`, `utm_medium=referral` and `utm_campaign=posts`. Edit these values or add `utm_content`, `utm_term`, `utm_id` and custom keys. Turning off a row keeps it for later. The main switch pauses all rows.

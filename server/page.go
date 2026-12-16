@@ -264,8 +264,13 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	if login {
 		title = words["login"] + " · " + site.Name
 	}
+	unstyled := design.PlainHTML()
 	var head strings.Builder
-	fmt.Fprintf(&head, "<!doctype html><html lang=\"%s\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>%s</title>", lang, esc(title))
+	fmt.Fprintf(&head, `<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`, lang)
+	if !unstyled {
+		head.WriteString(`<meta name="color-scheme" content="light dark">`)
+	}
+	fmt.Fprintf(&head, "<title>%s</title>", esc(title))
 	meta := func(k, v string) {
 		attribute := "property"
 		if strings.HasPrefix(k, "twitter:") {
@@ -278,7 +283,10 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(&head, `<link rel="modulepreload" href="%s">`, assetURL("owner.js"))
 	}
 	if login && !preview {
-		fmt.Fprintf(&head, `<link rel="modulepreload" href="%s"><link rel="preload" as="style" href="%s">`, assetURL("login.js"), assetURL("panel.css"))
+		fmt.Fprintf(&head, `<link rel="modulepreload" href="%s">`, assetURL("login.js"))
+		if !unstyled {
+			fmt.Fprintf(&head, `<link rel="preload" as="style" href="%s">`, assetURL("panel.css"))
+		}
 	}
 	if login || preview || private || q.Get("q") != "" {
 		head.WriteString("<meta name=\"robots\" content=\"noindex,nofollow\">")
@@ -326,7 +334,9 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		}
 		fmt.Fprintf(&head, "<script type=\"application/ld+json\">%s</script><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml?lang=%s\">", jsonText(structured), lang)
 	}
-	head.WriteString("<link rel=\"stylesheet\" href=\"/assets/app.css\">")
+	if !unstyled {
+		head.WriteString(`<link rel="stylesheet" href="/assets/app.css">`)
+	}
 	view := "feed"
 	if login {
 		view = "login"
@@ -334,28 +344,51 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		view = "post"
 	}
 	motion := strings.Contains(design.Layouts[view], "[[motion]]")
+	var scene []byte
 	if motion {
+		// Decorations are trusted embedded fragments. Uploaded themes cannot
+		// use the motion slot or supply SVG markup.
+		scene, _ = assets.ReadFile("scenes/" + design.ID + ".html")
+		if len(scene) > 0 {
+			fmt.Fprintf(&head, `<link rel="stylesheet" href="%s">`, assetURL("geo-scenes.css"))
+		}
 		fmt.Fprintf(&head, `<link rel="stylesheet" href="%s">`, assetURL("geo-motion.css"))
 	}
 	social := design.Social() && !login
 	if social {
 		fmt.Fprintf(&head, `<link rel="stylesheet" href="%s">`, assetURL("social.css"))
 	}
-	nonce := feed.ID(16)
-	w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "style-src 'self'", "style-src 'self' 'nonce-"+nonce+"'", 1))
-	fmt.Fprintf(&head, "<style nonce=\"%s\">%s", nonce, design.Styles)
-	for _, o := range design.Options {
-		v := site.Options[design.ID][o.Key]
-		if preview && q.Has("option."+o.Key) {
-			v = q.Get("option." + o.Key)
+	if !unstyled {
+		nonce := feed.ID(16)
+		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "style-src 'self'", "style-src 'self' 'nonce-"+nonce+"'", 1))
+		fmt.Fprintf(&head, "<style nonce=\"%s\">%s", nonce, design.Styles)
+		for _, o := range design.Options {
+			v := site.Options[design.ID][o.Key]
+			if preview && q.Has("option."+o.Key) {
+				v = q.Get("option." + o.Key)
+			}
+			v = o.CSS(v)
+			fmt.Fprintf(&head, ":root{--%s:%s}", o.Key, v)
 		}
-		v = o.CSS(v)
-		fmt.Fprintf(&head, ":root{--%s:%s}", o.Key, v)
+		head.WriteString("</style>")
 	}
-	head.WriteString("</style></head><body>")
+	head.WriteString("</head><body>")
 	var banner strings.Builder
-	fmt.Fprintf(&banner, `<div class="mast"><a class="wordmark" href="/?lang=%s"><span class="mark" aria-hidden="true">◒</span>%s</a><details class="language-picker"><summary aria-label="%s · %s">%s</summary><nav aria-label="%s">`, lang, esc(site.Name), esc(words["language"]), esc(words["lang_"+lang]), esc(words["lang_"+lang]), esc(words["language"]))
+	mark := `<span class="mark" aria-hidden="true">◒</span>`
+	text := esc
+	if unstyled {
+		mark = ""
+		text = breakWords
+	}
+	brand := fmt.Sprintf(`<a class="wordmark" href="/?lang=%s">%s%s</a>`, lang, mark, text(site.Name))
+	if unstyled {
+		brand = paragraph(brand)
+	}
+	fmt.Fprintf(&banner, `<div class="mast">%s<details class="language-picker"><summary aria-label="%s · %s">%s</summary><nav aria-label="%s">`, brand, esc(words["language"]), esc(words["lang_"+lang]), esc(words["lang_"+lang]), esc(words["language"]))
 	for _, l := range []string{"en", "tr"} {
+		if unstyled && l == "tr" {
+			banner.WriteString(" · ")
+		}
 		v := r.URL.Query()
 		v.Set("lang", l)
 		if l != lang && f.Search != "" {
@@ -382,17 +415,22 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	}
 	posts.WriteString("</div>")
 	parts := map[string]string{"header": banner.String(), "posts": posts.String()}
+
 	if motion {
-		parts["motion"] = `<label class="pause-motion"><input type="checkbox">` + esc(words["pause_motion"]) + `</label>`
+		parts["motion"] = string(scene) + `<label class="pause-motion"><input type="checkbox">` + esc(words["pause_motion"]) + `</label>`
 	}
 	hint, scope := words["search_hint"], ""
 	if f.Tag != "" {
 		hint = strings.ReplaceAll(words["search_tag"], "{tag}", f.Tag)
 		clear := searchParams(f, publicView)
 		clear.Del("tag")
-		scope = fmt.Sprintf(`<div class="filter-scope"><a href="/?%s">#%s · %s <span aria-hidden="true">×</span></a></div>`, esc(clear.Encode()), esc(f.Tag), esc(words["remove_tag"]))
+		scope = fmt.Sprintf(`<div class="filter-scope"><a href="/?%s">#%s · %s <span aria-hidden="true">×</span></a></div>`, esc(clear.Encode()), text(f.Tag), esc(words["remove_tag"]))
 	}
-	parts["filters"] = fmt.Sprintf(`<section class="intro"><div><h1>%s</h1><p>%s</p></div><a class="rss" href="/feed.xml?lang=%s">RSS ↗</a></section>%s<form class="search" role="search" action="/"><input type=hidden name=lang value="%s">%s<input name=q type=search aria-label="%s" placeholder="%s" value="%s"><button>%s</button></form>`, esc(words["timeline"]), esc(site.Description), lang, scope, lang, searchInputs(f, publicView), esc(hint), esc(hint), esc(f.Search), esc(words["search"]))
+	rssLink := `<a class="rss" href="/feed.xml?lang=` + lang + `">RSS ↗</a>`
+	if unstyled {
+		rssLink = paragraph(rssLink)
+	}
+	parts["filters"] = fmt.Sprintf(`<section class="intro"><div><h1>%s</h1><p>%s</p></div>%s</section>%s<form class="search" role="search" action="/"><input type=hidden name=lang value="%s">%s<input name=q type=search aria-label="%s" placeholder="%s" value="%s"><button>%s</button></form>`, esc(words["timeline"]), text(site.Description), rssLink, scope, lang, searchInputs(f, publicView), esc(hint), esc(hint), esc(f.Search), esc(words["search"]))
 	if nextURL != "" {
 		parts["pagination"] = fmt.Sprintf(`<a class="older" data-feed-next rel="next" href="%s" data-loading="%s" data-retry="%s" data-loaded="%s">%s →</a><span class="feed-status" role="status"></span>`, esc(nextURL), esc(pageWord("loading_posts")), esc(pageWord("retry_posts")), esc(pageWord("posts_loaded")), esc(pageWord("older")))
 	}
@@ -400,6 +438,16 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 	if login && !preview {
 		_, acctErr := h.A.Account(ctx)
 		newSite = errors.Is(acctErr, storage.ErrMissing)
+	}
+	panelHost := `class="secure-slot"`
+	if unstyled {
+		panelHost += " data-standalone"
+	}
+	panelContent := func(markup []byte) string {
+		if login && unstyled {
+			return plainLogin.Replace(string(markup))
+		}
+		return `<link rel="stylesheet" href="` + assetURL("panel.css") + `">` + string(markup)
 	}
 	if login {
 		parts["login"] = fmt.Sprintf(`<section id="login" tabindex="-1" class="secure-slot"><p class="login-loading" role="status">%s</p><noscript><p>%s</p></noscript><a href="/login?lang=%s">%s</a>`, esc(words["login_loading"]), esc(words["login_nojs"]), lang, esc(words["retry"]))
@@ -413,12 +461,12 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 				fail(w, err)
 				return
 			}
-			parts["login"] += `<template><link rel="stylesheet" href="` + assetURL("panel.css") + `">` + string(markup) + `</template></section>`
+			parts["login"] += `<template>` + panelContent(markup) + `</template></section>`
 		}
 	}
 	if private || setup {
-		parts["composer"] = "<section id=\"composer\" tabindex=\"-1\" class=\"secure-slot\"></section>"
-		parts["settings"] = "<section id=\"settings\" class=\"secure-slot\"></section>"
+		parts["composer"] = `<section id="composer" tabindex="-1" ` + panelHost + `></section>`
+		parts["settings"] = `<section id="settings" ` + panelHost + `></section>`
 	}
 	if preview {
 		for _, name := range []string{"composer", "settings", "login"} {
@@ -429,7 +477,7 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 			if name == "launcher" {
 				name = "settings"
 			}
-			return `<section inert id="` + name + `" class="secure-slot"><template shadowrootmode="open"><link rel="stylesheet" href="` + assetURL("panel.css") + `">` + string(markup) + `</template></section>`
+			return `<section inert id="` + name + `" ` + panelHost + `><template shadowrootmode="open">` + panelContent(markup) + `</template></section>`
 		}
 		if login {
 			parts["login"] = control("login")
@@ -504,12 +552,24 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		skipTarget = "composer"
 	}
 	skip := `<a class="skip-content" href="#` + skipTarget + `">` + esc(words["skip_content"]) + `</a>`
+	if unstyled {
+		skip = paragraph(skip)
+		parts["pagination"] = paragraph(parts["pagination"])
+	}
 	layout := design.RenderLocale(view, parts, lang, map[string]bool{"owner": private, "detail": id != "", "list": id == "" && !login})
 	landmark := ""
 	if !strings.Contains(layout, "<main>") && !strings.Contains(layout, "<main ") {
 		landmark = ` role="main"`
 	}
-	out := head.String() + skip + `<div class="themed"` + landmark + `>` + layout + "</div>"
+	var tracking string
+	if !preview && !a.Owner && !setup && !login && site.Analytics != nil && site.Analytics.Enabled &&
+		!q.Has("preview") && !q.Has("recover") && !q.Has("draft") {
+		w.Header().Add("Vary", "DNT, Sec-GPC")
+		if !privacySignal(r) {
+			tracking = analyticsHTML(w, site.Analytics, words, id != "", q.Has("q"))
+		}
+	}
+	out := head.String() + skip + tracking + `<div class="themed"` + landmark + `>` + layout + "</div>"
 	out += `<footer class="site-footer"><a href="https://github.com/sametcn99/th0ughts">` + esc(words["host_your_own"]) + `</a></footer>`
 	tools := []Command{}
 	for _, op := range commands {
@@ -540,6 +600,7 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 		}
 		if !private {
 			site.UTM = nil
+			site.Analytics = nil
 		}
 		data := map[string]any{"site": site, "lang": lang, "owner": private, "setup": setup, "newSite": newSite, "messages": messages, "tools": tools, "viewerModule": assetURL("viewer.js")}
 		if thread != nil {
@@ -556,7 +617,11 @@ func (h *Server) page(w http.ResponseWriter, r *http.Request) {
 			out += `<script type="module" src="` + assetURL("social.js") + `"></script>`
 		}
 		if !login {
-			out += `<script type="module" src="` + assetURL("media.js") + `"></script>`
+			mediaScript := "media.js"
+			if unstyled {
+				mediaScript = "plain-media.js"
+			}
+			out += `<script type="module" src="` + assetURL(mediaScript) + `"></script>`
 		}
 		if login {
 			out += `<script type="module" src="` + assetURL("login.js") + `"></script>`

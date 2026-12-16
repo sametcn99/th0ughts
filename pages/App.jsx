@@ -202,6 +202,8 @@ function Gallery({ lang, prefix, t }) {
     [expanded, expand] = useState(false),
     [selected, setSelected] = useState(null);
   const modal = useRef(null);
+  const grid = useRef(null);
+  const opener = useRef(null);
   const filtered =
     group === "all" ? shots : shots.filter((s) => s.group === group);
   const shown = expanded ? filtered : filtered.slice(0, 6);
@@ -219,11 +221,11 @@ function Gallery({ lang, prefix, t }) {
           <div>
             <h2>{t.gallery}</h2>
           </div>
-          <span>
-            {shots.length} {t.screen}
+          <span role="status" aria-atomic="true">
+            {filtered.length} {t.screen}
           </span>
         </div>
-        <div className="filters" aria-label={t.gallery}>
+        <div className="filters" role="group" aria-label={t.gallery}>
           {Object.entries({ all: t.all, ...t.groups }).map(([key, label]) => (
             <button
               key={key}
@@ -237,12 +239,15 @@ function Gallery({ lang, prefix, t }) {
             </button>
           ))}
         </div>
-        <div className="cards">
+        <div className="cards" ref={grid}>
           {shown.map((s, i) => (
             <button
               key={s.id}
               className="card"
-              onClick={() => setSelected(i)}
+              onClick={(event) => {
+                opener.current = event.currentTarget;
+                setSelected(i);
+              }}
               aria-label={t.enlarge + " · " + s.title[lang]}
             >
               <div
@@ -262,13 +267,22 @@ function Gallery({ lang, prefix, t }) {
           ))}
         </div>
         {!expanded && filtered.length > shown.length && (
-          <button className="more" onClick={() => expand(true)}>
+          <button
+            className="more"
+            onClick={() => {
+              expand(true);
+              requestAnimationFrame(() => grid.current?.children[shown.length]?.focus());
+            }}
+          >
             {lang === "tr" ? "Tümünü göster" : "Show all"} ({filtered.length})
           </button>
         )}
         <dialog
           ref={modal}
-          onClose={() => setSelected(null)}
+          onClose={() => {
+            setSelected(null);
+            opener.current?.focus();
+          }}
           aria-label={current?.title[lang] || t.gallery}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") move(1);
@@ -281,7 +295,7 @@ function Gallery({ lang, prefix, t }) {
           {current && (
             <div className="lightbox">
               <div className="lightbox-head">
-                <h3>{current.title[lang]}</h3>
+                <h3 aria-live="polite" aria-atomic="true">{current.title[lang]}</h3>
                 <button onClick={() => setSelected(null)} autoFocus>
                   {t.close}
                 </button>

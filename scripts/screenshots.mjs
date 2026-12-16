@@ -522,6 +522,7 @@ async function captureSettings(owner, shot) {
   );
   await button(panel, "Create").click();
   await panel.locator("output").waitFor();
+  await panel.locator("output").evaluate((el) => el.scrollIntoView({ block: "center" }));
   await panelShot(
     "token-issued",
     "access",

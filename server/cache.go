@@ -168,6 +168,9 @@ func (s *Server) cachedPage(w http.ResponseWriter, r *http.Request) {
 		lang = ""
 	}
 	key := r.Host + "\x00" + r.URL.RequestURI() + "\x00" + lang
+	if privacySignal(r) {
+		key += "\x00privacy"
+	}
 	if strings.Contains(r.Header.Get("Accept"), "text/markdown") {
 		key += "\x00md"
 	} else if wantsTimelineFragment(r) {

@@ -1,0 +1,144 @@
+<div class="motion-art" aria-hidden="true">
+  <div class="world">
+    <svg class="laguna" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="v-sky" x2="0" y2="1">
+          <stop stop-color="#381985"/><stop offset=".24" stop-color="#9463ed"/>
+          <stop offset=".6" stop-color="var(--sunset)"/><stop offset=".93" stop-color="#ffbdac"/><stop offset="1" stop-color="#ffe3b5"/>
+        </linearGradient>
+        <linearGradient id="v-ocean" x2="0" y2="1">
+          <stop stop-color="var(--horizon)"/><stop offset=".12" stop-color="#70acef"/>
+          <stop offset=".4" stop-color="#7750cc"/><stop offset="1" stop-color="#251052"/>
+        </linearGradient>
+        <linearGradient id="v-marble">
+          <stop stop-color="#7445b7"/><stop offset=".18" stop-color="#93edff"/><stop offset=".4" stop-color="#eeeaff"/>
+          <stop offset=".6" stop-color="#fff4fc"/><stop offset=".9" stop-color="#ffb0e4"/><stop offset="1" stop-color="#bc66cf"/>
+        </linearGradient>
+        <radialGradient id="v-pearl" cx=".33" cy=".24" r=".82">
+          <stop stop-color="#ffffff"/><stop offset=".2" stop-color="#95f5ff"/><stop offset=".48" stop-color="#9e90ff"/>
+          <stop offset=".7" stop-color="#643399"/><stop offset=".91" stop-color="#fd96e8"/><stop offset="1" stop-color="#ffffd3"/>
+        </radialGradient>
+        <path id="v-glint" d="M0-18Q1-1 12 0Q1 1 0 18Q-1 1-12 0Q-1-1 0-18" fill="#fff"/>
+        <pattern id="v-stars" width="327" height="197" patternUnits="userSpaceOnUse">
+          <path d="M29 35h3m96 88h2m51-108h2m55 122h3m63 37h3m-59-89h2m-166 55h2M12 91h2" stroke="#fff7fb" stroke-width="2"/>
+          <use href="#v-glint" transform="translate(95 56) scale(.72)"/><use href="#v-glint" transform="translate(223 166) scale(.45)"/>
+        </pattern>
+        <path id="v-cloud" d="M0 70Q18 53 40 59Q55 31 82 44Q115-11 162 7Q195 17 204 44Q224 29 242 50Q287 43 302 62L372 70Z"/>
+        <pattern id="v-waves" width="360" height="74" patternUnits="userSpaceOnUse">
+          <path d="M5 12h65m18 0h130m-69 6h88M275 5h50M80 41h48m7 0h137M2 53h40m135 13h61m53-13h61" fill="none" stroke="#ffeee3" stroke-width="3"/>
+          <path d="M20 33h64m136-6h80M12 69h114m117-9h50" stroke="#854abe" stroke-width="4"/>
+        </pattern>
+        <g id="v-column" stroke="#67318f" stroke-width="2" fill="url(#v-marble)">
+          <ellipse cx="0" cy="216" rx="92" ry="12" fill="#360f66" opacity=".42" stroke="none"/>
+          <path d="M-42 0H42L54 189H-54Z"/>
+          <path d="M-32 12l-8 175M-19 12l-6 175M-5 12l-2 175M10 12l3 175M25 12l7 175M36 12l10 175" opacity=".36" stroke-width="6"/>
+          <path d="M-59 182H59V192H-59ZM-66 192H66V204H-66ZM-74 204H74V216H-74Z"/>
+          <path d="M-48 18H48V7H-48ZM-59-14H59V5H-59ZM-66-30H66V-14H-66Z"/>
+          <path d="M-70-31L-59-41H58L70-31Z" fill="#fff4ff"/>
+          <g id="v-scroll">
+            <circle cx="51" cy="-4" r="17"/>
+            <path d="M55-6c-7-7-14 6-4 8s15-15 3-17c-7-2-16 2-18 10" fill="none"/>
+          </g>
+          <use href="#v-scroll" transform="scale(-1 1)"/>
+        </g>
+      </defs>
+      <path fill="url(#v-sky)" d="M0 0H1440V492H0Z"/>
+      <path class="twilight" fill="url(#v-stars)" d="M0 0H1440V375H0Z"/>
+      <g class="cloud-bank" fill="#ffc4ef" opacity=".52">
+        <use href="#v-cloud" transform="translate(-82 202)"/><use href="#v-cloud" transform="translate(175 159) scale(.61)"/>
+        <use href="#v-cloud" transform="translate(1186 111) scale(.89)"/><use href="#v-cloud" transform="translate(998 232) scale(.52)"/>
+      </g>
+      <path fill="#ec7dbe" d="M0 393l111 34 88-47 76 47 105-15 47 90H0ZM1440 425l-88-54-112 57-112-24-80 90h392Z"/>
+      <path fill="#9c59c8" d="M0 397l178 76 51-19 43 16 61-45 121 70H0ZM996 494l145-51 53 13 85-31 75 16 86-39v92Z"/>
+      <path fill="url(#v-ocean)" d="M0 492H1440V900H0Z"/>
+      <path stroke="#fff" stroke-width="4" d="M0 492H1440"/>
+      <rect class="ripples" x="-360" y="494" width="1800" height="116" fill="url(#v-waves)" opacity=".69"/>
+      <path d="M0 610H1440M0 616H1440M0 626H1440M0 641H1440M0 665H1440M0 702H1440M0 760H1440M0 849H1440" stroke="var(--horizon)" opacity=".8" stroke-width="2"/>
+      <g stroke="#f8a2ff" stroke-width="2" opacity=".86">
+        <path id="v-grid" d="M0 610L-960 900M90 610L-750 900M180 610L-540 900M270 610L-330 900M360 610L-120 900M450 610L90 900M540 610L300 900M630 610L510 900"/>
+        <use href="#v-grid" transform="translate(1440) scale(-1 1)"/>
+      </g>
+    </svg>
+    <svg class="rail west" viewBox="0 0 200 476">
+      <use href="#v-column" transform="translate(100 241)"/>
+      <g class="pearl">
+        <circle cx="100" cy="115" r="60" fill="url(#v-pearl)" stroke="#eeecff" stroke-width="2"/>
+        <g transform="rotate(-26 100 115)" fill="none" stroke="#ffe9fd">
+          <path stroke-width="5" d="M46 101C-83 127 283 162 154 101"/>
+          <path stroke-width="2" d="M48 96C-113 136 313 165 152 96"/>
+        </g>
+        <use href="#v-glint" transform="translate(68 86) scale(1.6)"/>
+      </g>
+      <use href="#v-glint" x="166" y="53"/><use href="#v-glint" x="19" y="176"/>
+    </svg>
+    <svg class="rail east" viewBox="0 0 200 476">
+      <use href="#v-column" transform="translate(100 241)"/>
+      <g class="compact-disc">
+        <g transform="translate(100 111)">
+          <mask id="v-hole"><circle r="72" fill="#fff"/><circle r="12"/></mask>
+          <g mask="url(#v-hole)">
+            <circle r="71" fill="url(#v-marble)"/>
+            <g id="v-prism">
+              <path fill="#81f6ff" d="M0 0L-16-72H20Z"/><path fill="#fff3ba" d="M0 0L20-72 42-60Z"/>
+              <path fill="#ff9edf" d="M0 0L42-60 64-38Z"/><path fill="#ac94fe" d="M0 0L64-38 75-4Z"/>
+              <path fill="#ffffff" d="M0 0L-15-72-39-64ZM0 0L50-56 55-52Z"/>
+            </g>
+            <use href="#v-prism" transform="rotate(180)"/>
+            <g fill="none" stroke="#7041bb"><circle r="70" stroke-width="3"/><circle r="64"/><circle r="60"/><circle r="25" fill="#d2b1fa"/><circle r="14" fill="#ffebff"/></g>
+          </g>
+        </g>
+      </g>
+      <use href="#v-glint" transform="translate(47 65) scale(1.8)"/><use href="#v-glint" x="170" y="143"/>
+    </svg>
+  </div>
+  <svg class="banner-art" viewBox="0 0 680 210">
+    <defs>
+      <linearGradient id="v-sun" x2="0" y2="1">
+        <stop stop-color="#fff8be"/><stop offset=".35" stop-color="#ffcb81"/><stop offset=".96" stop-color="var(--sunset)"/>
+      </linearGradient>
+      <clipPath id="v-blinds">
+        <path d="M205 0H475V78H205ZM205 81H475V95H205ZM205 99H475V112H205ZM205 117H475V129H205ZM205 135H475V146H205ZM205 153H475V163H205ZM205 171H475V180H205ZM205 189H475V197H205Z"/>
+      </clipPath>
+      <g id="v-palm" fill="#2c125e">
+        <path d="M-12 180Q33 63 0 0Q43 58 1 180Z"/>
+        <path id="v-frond" d="M0 3Q22-51 89-17Q66-21 54-17L48-22 50-16 38-14 31-19 34-13 22-9 17-12 18-7Z"/>
+        <use href="#v-frond" transform="rotate(45) scale(.89)"/>
+        <use href="#v-frond" transform="rotate(81) scale(.77)"/>
+        <use href="#v-frond" transform="rotate(-37) scale(.64)"/>
+        <use href="#v-frond" transform="scale(-1 1) rotate(-9) scale(.84)"/>
+        <use href="#v-frond" transform="scale(-1 1) rotate(44) scale(.88)"/>
+        <use href="#v-frond" transform="scale(-1 1) rotate(79) scale(.63)"/>
+      </g>
+      <!-- Hand-lettered wordmark, reused for the offset print and outline. -->
+      <g id="v-lettering" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M93 86C75 61 147 28 149 53Q150 67 131 143C181 56 227 10 238 35Q242 45 213 60"/>
+        <path d="M215 105C199 78 157 142 182 140Q197 137 220 95Q191 154 225 133L248 110M249 96L212 179Q252 84 271 95C290 108 249 155 240 135Q263 142 292 109"/>
+        <path d="M313 98C294 92 272 145 296 142C318 139 333 88 310 96Q303 116 333 111L350 93Q327 151 314 142Q329 148 347 108L372 95Q351 128 368 124L390 99"/>
+        <path d="M392 95C352 176 401 139 419 100Q391 168 439 124Q462 91 446 94Q433 106 460 112M488 104C476 75 431 146 457 140Q471 136 495 96Q473 145 496 133L517 101M520 95C490 173 542 135 557 93Q541 117 567 112"/>
+        <path d="M563 126C611 107 595 84 578 99C541 133 563 166 620 109M280 169Q426 145 550 158Q476 158 417 178"/>
+      </g>
+    </defs>
+    <g clip-path="url(#v-blinds)">
+      <circle class="setting" cx="340" cy="139" r="115" fill="url(#v-sun)"/>
+    </g>
+    <g class="palms">
+      <use href="#v-palm" transform="translate(78 78) scale(.97)"/>
+      <use href="#v-palm" transform="translate(32 143) scale(-.48 .48)"/>
+      <use href="#v-palm" transform="translate(607 72) scale(-1 1)"/>
+      <use href="#v-palm" transform="translate(648 141) scale(.53)"/>
+    </g>
+    <g transform="translate(7 11) scale(.96) rotate(-5 340 105)">
+      <use href="#v-lettering" y="9" x="4" stroke="#371152" stroke-width="17"/>
+      <use href="#v-lettering" y="5" x="2" stroke="#fb47a6" stroke-width="16"/>
+      <use href="#v-lettering" stroke="#3d1674" stroke-width="16"/>
+      <use href="#v-lettering" stroke="var(--horizon)" stroke-width="10"/>
+      <use href="#v-lettering" y="-2" stroke="#fffcf0" stroke-width="6"/>
+    </g>
+    <g class="twilight">
+      <use href="#v-glint" transform="translate(126 98) scale(1.5)"/>
+      <use href="#v-glint" transform="translate(519 62) scale(1.3)"/>
+      <use href="#v-glint" x="461" y="164"/>
+    </g>
+    <use href="#v-glint" x="190" y="50"/><use href="#v-glint" x="552" y="170"/>
+  </svg>
+</div>

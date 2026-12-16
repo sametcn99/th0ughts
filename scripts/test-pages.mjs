@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { testDemo } from "./test-demo.mjs";
 // Smoke-test the built site at its GitHub project path, including direct Turkish navigation.
 import assert from "node:assert/strict";
@@ -67,6 +68,18 @@ const server = createServer(async (req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch();
+const violations = [];
+let scans = 0;
+async function audit(page, label) {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  scans++;
+  for (const rule of result.violations) {
+    for (const node of rule.nodes)
+      violations.push([label, rule.id, node.target, node.failureSummary]);
+  }
+}
 try {
   await testDemo(browser, origin);
   assert.deepEqual(leaks, []);
@@ -89,6 +102,11 @@ try {
       waitUntil: "networkidle",
     });
     await checkRelease(page, lang);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main")).toBeFocused();
+    await audit(page, lang + " home");
     await page.locator("#top .shell button").click();
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
@@ -115,6 +133,7 @@ try {
       "compose.mongodb.yaml",
     );
     await page.locator(".more").click();
+    await expect(page.locator(".card").nth(6)).toBeFocused();
     const manifest = await (
       await page.request.get(origin + "/th0ughts/screenshots/manifest.json")
     ).json();
@@ -151,10 +170,12 @@ try {
     }
     await page.locator(".card").first().click();
     await expect(page.locator("dialog")).toBeVisible();
+    await audit(page, lang + " gallery");
     await page.keyboard.press("ArrowRight");
     await expect(page.locator("dialog h3")).toHaveText(manifest[1].title[lang]);
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog")).toBeHidden();
+    await expect(page.locator(".card").first()).toBeFocused();
     await page.locator(".filters button").last().click();
     await expect(page.locator(".card")).toHaveCount(
       manifest.filter((s) => s.group === "storage").length,
@@ -178,9 +199,21 @@ try {
       "lang",
       lang === "en" ? "tr" : "en",
     );
+    await page.setViewportSize({ width: 320, height: 640 });
+    const root = origin + "/th0ughts/" + (lang === "tr" ? "tr/" : "") + "docs/";
+    await page.goto(root);
+    await audit(page, lang + " documents");
+    const articles = await page.locator(".document-list a").evaluateAll((links) => links.map((a) => a.href));
+    for (const url of articles) {
+      await page.goto(url);
+      await audit(page, new URL(url).pathname);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url);
+    }
     assert.deepEqual(broken, []);
     await ctx.close();
   }
+  console.log(scans, "WCAG A/AA scans on the static site");
+  assert.deepEqual(violations, []);
   const files = (
     await readdir(new URL("../docs/", import.meta.url), { recursive: true })
   ).filter((f) => /\.md$/i.test(f));

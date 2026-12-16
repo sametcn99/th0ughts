@@ -83,7 +83,7 @@ function notice(text) {
 function failed() {
   frame.hidden = true;
   status.hidden = false;
-  $("h1").textContent = labels[lang].error;
+  $("section h2").textContent = labels[lang].error;
   $("section p").textContent = labels[lang].requirements;
   $(".loader").hidden = true;
   $("#retry").hidden = false;
@@ -118,6 +118,7 @@ frame.onload = () => {
   }
   lang = state.lang;
   translate();
+  frame.title = "th0ughts · " + doc.title;
   frame.hidden = false;
   status.hidden = true;
   for (const key of ["owner", "reader"]) {

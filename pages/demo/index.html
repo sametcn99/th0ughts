@@ -12,7 +12,7 @@
   <body>
     <header>
       <a id="home" href="../">th<span>0</span>ughts</a>
-      <strong>Demo</strong>
+      <h1>Demo</h1>
       <span data-label="local" class="local"></span>
       <nav>
         <button id="owner" data-label="owner" disabled></button>
@@ -22,9 +22,9 @@
     </header>
     <output hidden></output>
     <main>
-      <section role="status">
-        <div class="loader"></div>
-        <h1 data-label="loading"></h1>
+      <section aria-live="polite">
+        <div class="loader" aria-hidden="true"></div>
+        <h2 data-label="loading"></h2>
         <p data-label="hint"></p>
         <noscript
           >Enable JavaScript to run the demo. · Demo için JavaScript’i

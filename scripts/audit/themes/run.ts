@@ -235,7 +235,7 @@ async function run(baseURL: string, master: string) {
             preload: false,
             runOnly: {
               type: "tag",
-              values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+              values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
             },
           })
           .analyze();
@@ -415,6 +415,14 @@ async function run(baseURL: string, master: string) {
           assert.equal(await pause.isVisible(), false);
           await nojs.emulateMedia({ reducedMotion: "no-preference" });
           await pause.waitFor();
+          const overlapsMast = await pause.evaluate((input) => {
+            const mast = input.closest(".night-scene")?.querySelector(".mast");
+            if (!mast) return false;
+            const control = input.closest("label")!.getBoundingClientRect();
+            const header = mast.getBoundingClientRect();
+            return control.bottom > header.top && control.top < header.bottom;
+          });
+          assert(!overlapsMast, "Motion control overlaps the mobile header");
           const running = await states();
           assert(running.length >= 3 && running.every((s) => s === "running"));
           await pause.focus();
@@ -477,6 +485,41 @@ async function run(baseURL: string, master: string) {
         await reader.locator(".language-picker a[lang=en]").click();
         await reader.locator("html[lang=en]").waitFor();
         await layout(reader, row);
+      });
+      await check(reader, "spacing", async (row) => {
+        await open(reader, "/?lang=tr", 320);
+        // Emulate the reader's user stylesheet without relaxing CSP.
+        await reader.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(
+            "* { line-height:1.5 !important; letter-spacing:.12em !important; word-spacing:.16em !important } p { margin-bottom:2em !important }",
+          );
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        });
+        await layout(reader, row);
+      });
+      await check(reader, "forced-colors", async (row) => {
+        try {
+          await open(reader, "/?lang=en", 320);
+          await reader.emulateMedia({ forcedColors: "active", reducedMotion: "no-preference" });
+          await reader.setViewportSize({ width: 320, height: 256 });
+          await reader.keyboard.press("Tab");
+          assert(await reader.locator(".skip-content:focus").count());
+          await reader.keyboard.press("Enter");
+          await reader.keyboard.press("Tab");
+          const visible = await reader.evaluate(() => {
+            const el = document.activeElement!;
+            const rect = el.getBoundingClientRect();
+            return el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none" &&
+              rect.bottom > 0 && rect.top < innerHeight &&
+              el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+          });
+          assert(visible, "İlk içerik bağlantısının odağı görünmüyor");
+          assert.equal(await reader.locator(".motion-art:visible").count(), 0);
+          await layout(reader, row);
+        } finally {
+          await reader.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+        }
       });
       await check(reader, "language-menu", async (row) => {
         await open(reader, "/?lang=en", 768);

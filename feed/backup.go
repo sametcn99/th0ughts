@@ -330,6 +330,10 @@ func (l *Library) Import(ctx context.Context, a Actor, z *zip.Reader) (err error
 	if e = l.Service.Themes.normalize(ctx, &m.Site); e != nil {
 		return e
 	}
+	// A backup may name untrusted third-party scripts. Require owner review.
+	if m.Site.Analytics != nil {
+		m.Site.Analytics.Enabled = false
+	}
 	if e = l.Service.SaveSettings(ctx, a, m.Site); e != nil {
 		return e
 	}

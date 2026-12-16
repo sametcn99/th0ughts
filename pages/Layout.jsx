@@ -87,7 +87,7 @@ export function Layout({ lang, prefix, release, route = "", children }) {
             </nav>
           </div>
         </header>
-        <main id="main">
+        <main id="main" tabIndex={-1}>
           {children}
           <footer>
             <a href={repo}>GitHub ↗</a>

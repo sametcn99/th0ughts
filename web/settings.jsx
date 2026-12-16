@@ -13,6 +13,7 @@ import {
   SignIn,
   ceremony,
 } from "./shared.jsx";
+import AnalyticsSettings, { invalidAnalytics } from "./analytics-settings.jsx";
 import CommentSettings from "./comment-settings.jsx";
 import Updates from "./updates.jsx";
 import UTMSettings, { invalidUTM } from "./utm-settings.tsx";
@@ -38,12 +39,14 @@ const sections = [
   "site",
   "appearance",
   "comments",
+  "analytics",
   "security",
   "tokens",
   "storage",
   "updates",
 ];
 const iconPaths = {
+  analytics: "M3 3v18h18M8 16v-5m5 5V5m5 11V8",
   updates: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
   comments: "M3 4h18v13H9l-5 4v-4H3z",
   site: "M3 5h18v14H3z M3 9h18 M7 5v4",
@@ -75,6 +78,7 @@ function Icon({ name }) {
 
 function FilePicker({ label, accept, onSelect }) {
   const [filename, setFilename] = useState("");
+  const fileDescription = React.useId();
   return (
     <label>
       {t(label)}
@@ -82,12 +86,13 @@ function FilePicker({ label, accept, onSelect }) {
         <span className="file-button" aria-hidden="true">
           {t("select_file")}
         </span>
-        <span className="file-name" aria-hidden="true">
+        <span className="file-name" id={fileDescription} role="status">
           {filename || accept}
         </span>
         <input
           type="file"
           aria-label={t(label)}
+          aria-describedby={fileDescription}
           accept={accept}
           onChange={(event) => {
             const file = event.target.files[0];
@@ -278,7 +283,10 @@ export default function Settings({ previewSection } = {}) {
   function close() {
     dialog.current.close();
   }
-  const editable = ["site", "appearance", "comments"].includes(tab);
+  const invalidTracking = invalidAnalytics(prefs.analytics);
+  const editable = ["site", "appearance", "comments", "analytics"].includes(
+    tab,
+  );
   const dirty =
     JSON.stringify(prefs) !== JSON.stringify(state.site) ||
     draft?.theme.id === prefs.theme;
@@ -377,8 +385,12 @@ export default function Settings({ previewSection } = {}) {
                 <button
                   key={k}
                   aria-pressed={tab === k}
+                  aria-controls="section-content"
                   disabled={a.busy}
-                  onClick={() => selectSection(k)}
+                  onClick={() => {
+                    selectSection(k);
+                    requestAnimationFrame(() => content.current?.focus());
+                  }}
                 >
                   <Icon name={k} />
                   {t(k)}
@@ -402,6 +414,8 @@ export default function Settings({ previewSection } = {}) {
               </select>
             </label>
             <section
+              id="section-content"
+              tabIndex={-1}
               className="settings-content"
               aria-labelledby="section-heading"
               ref={content}
@@ -418,6 +432,12 @@ export default function Settings({ previewSection } = {}) {
                     {t("retry")}
                   </button>
                 </p>
+              )}
+              {tab === "analytics" && (
+                <AnalyticsSettings
+                  settings={prefs.analytics}
+                  onChange={(v) => set("analytics", v)}
+                />
               )}
               {tab === "site" && (
                 <>
@@ -577,6 +597,7 @@ export default function Settings({ previewSection } = {}) {
                                     min={o.min ?? 0}
                                     max={o.max}
                                     step={o.step ?? "any"}
+                                    aria-valuetext={o.type === "range" && o.unit ? v + " " + o.unit : undefined}
                                     value={v}
                                     onChange={(e) => change(e.target.value)}
                                   />
@@ -878,8 +899,8 @@ export default function Settings({ previewSection } = {}) {
                   </div>
                   {secret && (
                     <>
-                      <p>{t("otp_hint")}</p>
-                      <code>{secret}</code>
+                      <p role="status">{t("otp_hint")}</p>
+                      <code tabIndex={0}>{secret}</code>
                       <Field label="otp" value={otp} onChange={setOTP} />
                       <button
                         onClick={() =>
@@ -900,8 +921,8 @@ export default function Settings({ previewSection } = {}) {
                   )}
                   {recovery && (
                     <>
-                      <p>{t("recovery")}</p>
-                      <output>{recovery}</output>
+                      <p role="status">{t("recovery")}</p>
+                      <output aria-live="off" tabIndex={0}>{recovery}</output>
                     </>
                   )}
                 </>
@@ -1000,8 +1021,8 @@ export default function Settings({ previewSection } = {}) {
                   </button>
                   {token && (
                     <>
-                      <p>{t("copy_token")}</p>
-                      <output>{token}</output>
+                      <p role="status">{t("copy_token")}</p>
+                      <output aria-live="off" tabIndex={0}>{token}</output>
                     </>
                   )}
                   {tokens.length > 0 && (
@@ -1078,7 +1099,7 @@ export default function Settings({ previewSection } = {}) {
                   <div className="row">
                     <button
                       className="secondary"
-                      onClick={() => verify(!reauth)}
+                      aria-expanded={reauth} onClick={() => verify(!reauth)}
                     >
                       {t("reauth")}
                     </button>
@@ -1103,7 +1124,7 @@ export default function Settings({ previewSection } = {}) {
                 </fieldset>
               )}
               {["tokens", "storage", "comments", "updates"].includes(tab) && (
-                <button className="verify-link" onClick={() => verify(!reauth)}>
+                <button className="verify-link" aria-expanded={reauth} onClick={() => verify(!reauth)}>
                   {t("reauth")}
                 </button>
               )}
@@ -1114,6 +1135,9 @@ export default function Settings({ previewSection } = {}) {
           </div>
           <footer className="settings-footer">
             <Notice action={a} />
+            {editable && invalidTracking && tab !== "analytics" && (
+              <span role="alert">{t("analytics_check_tab")}</span>
+            )}
             {editable && invalidUTM(prefs.utm) && tab !== "site" && (
               <span role="alert">{t("utm_check_site")}</span>
             )}
@@ -1121,12 +1145,19 @@ export default function Settings({ previewSection } = {}) {
               dirty &&
               !a.message &&
               !a.busy &&
+              !invalidTracking &&
               !invalidUTM(prefs.utm) && (
                 <span className="dirty-state">{t("unsaved")}</span>
               )}
             {editable && (
               <button
-                disabled={a.busy || loading || !dirty || invalidUTM(prefs.utm)}
+                disabled={
+                  a.busy ||
+                  loading ||
+                  !dirty ||
+                  invalidTracking ||
+                  invalidUTM(prefs.utm)
+                }
                 onClick={save}
               >
                 {t("save")}

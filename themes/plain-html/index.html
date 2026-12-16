@@ -1,0 +1,38 @@
+<meta name="theme" content="plain-html" title="Plain HTML">
+<template id="feed">
+  <header><slot name="header"></slot></header>
+  <main>
+    <slot name="filters"></slot>
+    <slot name="composer"></slot>
+    <slot name="settings"></slot>
+    <slot name="posts"></slot>
+    <slot name="pagination"></slot>
+  </main>
+</template>
+<template id="post">
+  <header><slot name="header"></slot></header>
+  <main>
+    <slot name="posts"></slot>
+    <slot name="comments"></slot>
+    <slot name="composer"></slot>
+    <slot name="settings"></slot>
+    <slot name="pagination"></slot>
+  </main>
+</template>
+<template id="login">
+  <header><slot name="header"></slot></header>
+  <main><slot name="login"></slot></main>
+</template>
+<template id="item">
+  <header>
+    <slot name="title"></slot>
+    <slot name="byline"></slot>
+  </header>
+  <slot name="body"></slot>
+  <div><slot name="media"></slot></div>
+  <div><slot name="readmore"></slot></div>
+  <footer>
+    <div><slot name="tags"></slot></div>
+    <slot name="actions"></slot>
+  </footer>
+</template>

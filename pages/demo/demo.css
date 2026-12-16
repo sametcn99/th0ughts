@@ -35,7 +35,10 @@ header {
 #home span {
   color: #a49eff;
 }
-strong {
+header h1 {
+  font: inherit;
+  font-weight: 700;
+  margin: 0;
   color: #cdcaff;
   border: 1px solid #595887;
   padding: 2px 7px;
@@ -185,11 +188,11 @@ output {
   }
   nav button,
   header button,
-  strong {
+  header h1 {
     padding: 5px 7px;
   }
-  strong {
-    display: none;
+  header h1 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
   #home::after {
     content: " demo";
@@ -198,13 +201,21 @@ output {
   }
 }
 @media (max-width: 370px) {
-  #home {
-    display: none;
-  }
+  #home { font-size: 14px; }
   nav {
     margin-left: 0;
   }
   #options {
     margin-left: auto;
   }
+}
+
+header, nav { flex-wrap: wrap; }
+nav [aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }
+button { min-height: 32px; overflow-wrap: anywhere; }
+dialog { overflow-wrap: anywhere; }
+dialog :focus-visible { outline-color: #343f9e; }
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  nav button { border: 1px solid ButtonText; }
 }

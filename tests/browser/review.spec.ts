@@ -319,6 +319,10 @@ test("theme validation rejects inaccessible files before changing the active the
         "Low post text contrast",
       ],
       [
+        source + "<style>.entry .tag {color:#ffffff}</style>",
+        "Low contrast in a theme control or heading",
+      ],
+      [
         source +
           "<style>@media (max-width: 390px){.entry {min-width:800px}}</style>",
         "Horizontal overflow",
@@ -923,5 +927,217 @@ test("classic and modern timelines support full and minimal layouts, private dra
   } finally {
     await guest.close();
     await site.cleanup();
+  }
+});
+
+test("analytics settings persist, require consent and respect privacy signals", async ({
+  browser,
+}, info) => {
+  const site = await startSite(browser);
+  const reader = await browser.newContext({ baseURL: site.baseURL });
+  site.owner.setDefaultTimeout(4000);
+  reader.setDefaultTimeout(4000);
+  try {
+    const panel = await site.owner.newPage();
+    await panel.goto("/?lang=en");
+    await panel.locator(".settings-launch button").click();
+    const settings = panel.locator("#settings");
+    await settings
+      .getByRole("button", { name: "Analytics", exact: true })
+      .click();
+    const add = settings.getByRole("button", { name: "Add provider" });
+    const save = settings.getByRole("button", { name: "Save", exact: true });
+    await add.click();
+    await expect(save).toBeDisabled();
+    const website = settings.getByRole("textbox", { name: "Website ID", exact: true });
+    await expect(website).toBeFocused();
+    await expect(website).toHaveAccessibleDescription(/Enter a valid public ID/);
+    await website.fill("my-test-website");
+    await expect(website).toHaveAccessibleDescription("");
+    await settings.getByLabel(/Server URL/).fill("https://stats.example.org");
+    await settings.locator(".analytics-card summary").click();
+    await settings.getByLabel("Strip URL fragments").check();
+    await settings.getByRole("button", { name: "Add attribute" }).click();
+    await settings.getByLabel(/^Attribute/).fill("onclick");
+    await expect(save).toBeDisabled();
+    await settings.getByLabel(/^Attribute/).fill("data-tag");
+    await settings.getByLabel(/^Value/).fill("trial");
+    await settings
+      .getByRole("combobox", { name: "Provider" })
+      .selectOption("ga4");
+    await add.click();
+    await settings.getByLabel(/Measurement ID/).fill("bad-id");
+    await expect(save).toBeDisabled();
+    await settings.getByLabel(/Measurement ID/).fill("G-1234567890");
+    await settings
+      .getByRole("combobox", { name: "Provider" })
+      .selectOption("custom");
+    await add.click();
+    const custom = settings.locator(".analytics-card").first();
+    const paste = async (text: string) =>
+      custom.getByLabel(/Script URL/).evaluate((el, value) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text", value);
+        el.dispatchEvent(
+          new ClipboardEvent("paste", {
+            clipboardData,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }, text);
+    await paste(
+      '<script src="https://stats.example.org/extra.js" onload="alert(1)"></script>',
+    );
+    await expect(custom.getByText(/Use a single HTTPS/)).toBeVisible();
+    await paste(
+      '<script async src="https://stats.example.org/extra.js" data-site="extra"></script>',
+    );
+    await expect(custom.getByLabel(/^Value/)).toHaveValue("extra");
+    await expect(custom.getByLabel(/^Attribute/)).toHaveValue("data-site");
+    await expect(panel.locator('script[src*="extra.js"]')).toHaveCount(0);
+    await custom.getByRole("button", { name: "Remove Custom script" }).click();
+    await expect(settings.getByRole("combobox", { name: "Provider" })).toBeFocused();
+    await save.click();
+    await expect(settings.locator(".notice")).toHaveText("Saved.");
+    await expect(settings.locator(".analytics-card")).toHaveCount(2);
+    await expect(panel.locator("#analytics-config")).toHaveCount(0);
+    await panel.screenshot({ path: info.outputPath("desktop.png") });
+    await panel.setViewportSize({ width: 320, height: 720 });
+    await panel.goto("/?lang=tr");
+    await panel.locator(".settings-launch button").click();
+    await settings.locator(".section-select select").selectOption("analytics");
+    await expect(settings.getByLabel(/Ölçüm kimliği/)).toHaveValue(
+      "G-1234567890",
+    );
+    await settings.locator(".analytics-card summary").last().click();
+    await settings
+      .getByLabel("Özellik", { exact: true })
+      .scrollIntoViewIfNeeded();
+    expect(
+      await settings
+        .locator(".settings-content")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy();
+    await panel.screenshot({ path: info.outputPath("mobile.png") });
+
+    const page = await reader.newPage();
+    const requests: string[] = [];
+    await page.route(/^https:/, (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({
+        contentType: "text/javascript",
+        body: "/* test */",
+      });
+    });
+    await page.goto("/?lang=en");
+    const choice = page.locator("#analytics-choice");
+    await expect(choice).toBeVisible();
+    expect(requests).toEqual([]);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip-content")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(choice.getByText("Decline")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(choice.getByText("Analytics preferences")).toBeFocused();
+    await page.reload();
+    await choice.getByText("Analytics preferences").click();
+    expect(requests).toEqual([]);
+    await choice.getByText("Allow", { exact: true }).click();
+    await expect.poll(() => requests.length).toBe(2);
+    expect(requests.sort()).toEqual([
+      "https://stats.example.org/script.js",
+      "https://www.googletagmanager.com/gtag/js?id=G-1234567890",
+    ]);
+    const script = page.locator('script[data-website-id="my-test-website"]');
+    await expect(script).toHaveAttribute("data-tag", "trial");
+    await expect(script).toHaveAttribute("data-exclude-hash", "true");
+    expect(
+      await page.evaluate(() =>
+        Array.from((window as any).dataLayer[1]).slice(0, 2),
+      ),
+    ).toEqual(["config", "G-1234567890"]);
+    await page.reload();
+    await expect.poll(() => requests.length).toBe(4);
+    await choice.getByText("Analytics preferences").click();
+    await expect(choice.getByText("Decline")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(script).toHaveCount(0);
+    await page.reload();
+    expect(requests.length).toBe(4);
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "globalPrivacyControl", { value: true }),
+    );
+    await page.goto("/?lang=en");
+    await expect(choice).toBeHidden();
+    expect(requests.length).toBe(4);
+  } finally {
+    await reader.close();
+    await site.cleanup();
+  }
+});
+
+test("analytics presets load once on anonymous pages with no inline script exceptions", async ({
+  browser,
+}) => {
+  const catalog = JSON.parse(await readFile("feed/analytics.json", "utf8"));
+  const ids: Record<string, string> = {
+    ga4: "G-ABCD123456",
+    gtm: "GTM-ABCD123",
+    posthog: "phc_test",
+    cloudflare: "a".repeat(32),
+  };
+  const providers = Object.keys(catalog).map((provider) => {
+    const item = catalog[provider];
+    return {
+      provider,
+      enabled: true,
+      ...(item.id && { id: ids[provider] || "12345678" }),
+      ...(item.host === "" && { host: "https://" + provider + ".example.org" }),
+      ...(!item.src && {
+        script: "https://" + provider + ".example.org/script.js",
+      }),
+    };
+  });
+  const site = await api("get_settings");
+  const guest = await browser.newContext({ baseURL });
+  try {
+    await api("save_settings", {
+      ...site,
+      analytics: { enabled: true, immediate: true, providers },
+    });
+    const page = await guest.newPage();
+    const requests: string[] = [],
+      errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.route(/^https:/, (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({
+        contentType: "text/javascript",
+        body: "window.swetrix={init(){},trackViews(){}};window.amplitude={init(){return {promise:Promise.resolve()}},track(){}};",
+      });
+    });
+    await page.goto("/");
+    await expect.poll(() => requests.length).toBe(providers.length);
+    expect(new Set(requests).size).toBe(providers.length);
+    expect(errors).toEqual([]);
+    await expect(page.locator("#analytics-choice")).toHaveCount(0);
+    await expect(
+      page.locator("script[data-website-id]").first(),
+    ).toHaveAttribute("data-website-id", "12345678");
+    expect(await page.evaluate(() => (window as any)._paq)).toContainEqual([
+      "trackPageView",
+    ]);
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "doNotTrack", { value: "1" }),
+    );
+    await page.reload();
+    expect(requests.length).toBe(providers.length);
+  } finally {
+    await guest.close();
+    await api("save_settings", {
+      ...site,
+      analytics: { enabled: false, providers: [] },
+    });
   }
 });

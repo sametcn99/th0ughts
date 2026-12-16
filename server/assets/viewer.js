@@ -51,6 +51,7 @@ export function openViewer(trigger, alt, src, t) {
     return b;
   }
   function paint() {
+    const active = document.activeElement;
     const fit = Math.min(
       stage.clientWidth / (img.naturalWidth || 1),
       stage.clientHeight / (img.naturalHeight || 1),
@@ -77,6 +78,9 @@ export function openViewer(trigger, alt, src, t) {
       [down, y > -maxY],
     ])
       b.disabled = locked || !available;
+    // At a zoom or pan limit the pressed button is no longer focusable.
+    if (dialog.open && active?.matches("button:disabled") && controls.contains(active))
+      stage.focus();
   }
   function zoom(next, at = { x: 0, y: 0 }, dest = at) {
     if (locked) return;
@@ -195,8 +199,10 @@ export function openViewer(trigger, alt, src, t) {
     }
   });
   let imageURL = src;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const stop = new AbortController();
   if (trigger.dataset.still) {
-    let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let playing = !motion.matches && !document.querySelector(".pause-motion input:checked");
     imageURL = playing ? src : trigger.dataset.still;
     const animate = button(
       controls,
@@ -209,13 +215,17 @@ export function openViewer(trigger, alt, src, t) {
       },
     );
     animate.setAttribute("aria-pressed", String(playing));
+    motion.addEventListener("change", () => {
+      if (motion.matches && playing) animate.click();
+    }, { signal: stop.signal });
   }
   const resize = new ResizeObserver(paint);
   dialog.onclose = () => {
+    stop.abort();
     resize.disconnect();
     dialog.remove();
     document.documentElement.classList.remove("viewer-open");
-    if (trigger.isConnected) trigger.focus({ preventScroll: true });
+    if (trigger.isConnected) trigger.focus();
   };
   dialog.append(bar, stage, controls, help);
   document.body.append(dialog);

@@ -574,3 +574,19 @@ footer {
   padding-left: 14px;
   border-left: 3px solid var(--line);
 }
+
+.manual, dialog { overflow-wrap: anywhere; }
+.contents a, .resources a, .theme-links a, footer a, summary { display: inline-block; min-height: 24px; }
+summary { display: list-item; }
+.guide-panel label, .gallery-heading, .lightbox-head, .pager, footer { flex-wrap: wrap; }
+select, button { max-width: 100%; }
+select, .more, .lightbox button { border-color: var(--muted); }
+.shell-head button { border-color: #989e95; }
+.markdown pre, .reference pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+:focus-visible { scroll-margin-block: .75rem; }
+@media (max-height: 680px) { .sidebar { position: static; } }
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  button { border: 1px solid ButtonText !important; }
+  button[aria-pressed=true] { text-decoration: underline; }
+}

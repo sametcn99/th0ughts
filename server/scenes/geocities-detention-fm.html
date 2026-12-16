@@ -1,0 +1,200 @@
+<div class="motion-art" aria-hidden="true">
+  <div class="world">
+    <svg class="flyer-wall" width="100%" height="100%">
+      <defs>
+        <pattern id="df-check" width="22" height="22" patternUnits="userSpaceOnUse">
+          <rect width="22" height="22" fill="#fff9e6"/>
+          <path fill="#17161b" d="M0 0h11v11H0Zm11 11h11v11H11Z"/>
+        </pattern>
+        <pattern id="df-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="1.4" fill="#0d0c10"/>
+        </pattern>
+        <path id="df-star" d="M0-26 7-8 29-8 11 5 17 25 0 13-18 26-11 5-29-9-7-8Z"/>
+        <path id="df-bolt" d="M-6-34H16L2-5l16-3-38 49 9-33-15 3Z"/>
+        <g id="df-heart" stroke="#151419" stroke-width="4" stroke-linejoin="round">
+          <path fill="var(--mohawk)" d="M0 27C-64-13-18-42 0-17 17-43 64-13 0 27Z"/>
+          <path fill="none" d="M0-16-5-4 5 1-3 11 0 24"/>
+        </g>
+        <g id="df-face" stroke="#141317" stroke-width="4" stroke-linecap="round">
+          <circle r="34" fill="var(--sticker)"/>
+          <path fill="none" d="m-20-15 12 13m0-14-13 15M7-16 19-3m0-13L6-2M-21 7Q-2 33 22 5m-5-2 8 4"/>
+        </g>
+        <g id="df-chord" fill="#fff9e6">
+          <path d="M-14-15 12-21V6H8v-18L-10-8V13h-4Z"/>
+          <ellipse cx="-18" cy="13" rx="8" ry="5"/><ellipse cx="4" cy="6" rx="8" ry="5"/>
+        </g>
+        <pattern id="df-wall" width="288" height="330" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+          <rect width="288" height="330" fill="#19181e"/>
+          <path stroke="#29272f" stroke-width="1" d="M0 8H288M0 64H288M0 120H288M0 176H288M0 232H288M0 288H288"/>
+          <g fill="none" stroke="#eee7d7" stroke-width="3.5" opacity=".22" stroke-linejoin="round">
+            <use href="#df-star" transform="translate(64 42) rotate(13)"/>
+            <use href="#df-bolt" transform="translate(146 175) rotate(12)"/>
+            <use href="#df-star" transform="translate(230 281) scale(1.4) rotate(-17)"/>
+            <path d="M30 152q-18-38 25-32t13 44l-15 12-25-24Zm9-16 13 12m-13 0 13-13m7 0 8 10m-9 0 10-10m-29 21 20 5m-8-8-2 12M194 34l13 24 16-32 8 27 24-16-10 34-43 2Z"/>
+            <path d="M54 261q67-12 46 12t-26 18q-3-7 34-17l29-5m-15-9 17 10-16 12M201 144l30 36m-32-3 34-30m-4 6 27 29m-25-2 28-24"/>
+          </g>
+          <use href="#df-chord" transform="translate(148 68) rotate(-14)" opacity=".23"/>
+          <use href="#df-chord" transform="translate(34 222) rotate(9) scale(.7)" opacity=".24"/>
+          <path fill="url(#df-dots)" d="M169 81h106v38H169ZM23 265l44-3 4 52-45 6Z"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#df-wall)"/>
+    </svg>
+    <div class="check-strip"></div>
+    <svg class="rail west" viewBox="0 0 220 454">
+      <g transform="rotate(-9 108 162)">
+        <path fill="var(--mohawk)" d="M15 49 44 52 61 47 121 51 132 47 209 54 200 201 206 224 201 316 179 306 159 314 153 308 143 329 117 313 100 326 84 314 55 315 44 301 22 307Z"/>
+        <path fill="url(#df-dots)" d="M20 121 182 48 207 58 195 205 24 286Z"/>
+        <path fill="#fff8dd" opacity=".83" d="M49 37 161 45 157 51 161 58 155 65 161 74 47 65 51 58 47 52 52 47Z"/>
+        <path fill="url(#df-check)" d="M21 242h182v44H21z"/>
+        <g transform="translate(111 159)">
+          <circle r="88" fill="#131318" stroke="#fff9e6" stroke-width="5"/>
+          <g class="vinyl">
+            <g fill="none" stroke="#514958" stroke-width="1.7">
+              <circle r="81"/><circle r="75"/><circle r="69"/><circle r="63"/><circle r="57"/><circle r="51"/>
+            </g>
+            <path fill="#fff" opacity=".46" d="M-78-27-64-57-36-29-44-14ZM79 27 62 60 37 30 45 14Z"/>
+            <path fill="#fff" d="M-58-61-54-64-29-36-33-34ZM59 59 56 63 29 36 33 34Z"/>
+            <use href="#df-face" transform="scale(1.18)"/>
+          </g>
+        </g>
+        <g transform="translate(37 266) rotate(7)">
+          <path d="M0 0H142V38H0Z" fill="#fff9e6"/>
+          <text x="71" y="28" text-anchor="middle" font-family="monospace" font-size="26" font-weight="900" fill="#141318">SIDE A ★</text>
+        </g>
+      </g>
+      <g transform="translate(86 387) rotate(-13)">
+        <g class="heart-sticker">
+          <use href="#df-heart" transform="scale(1.55)"/>
+          <path d="m-61-14-13-11m14 27-20 4m139-16 17-8M61 6l21 5" stroke="#fff9e6" stroke-width="5"/>
+        </g>
+      </g>
+    </svg>
+    <svg class="rail east" viewBox="0 0 220 460">
+      <g transform="translate(110 60) rotate(9)">
+        <path fill="#fff9e6" d="M-78-30H76V22H-78Z"/>
+        <path stroke="#141318" stroke-width="28" stroke-dasharray="3 3 7 2 3 4 2 2" d="M-68-10H68"/>
+        <text x="0" y="18" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle" fill="#15141a">ALL AGES • 2003</text>
+      </g>
+      <use href="#df-star" transform="translate(34 147) rotate(-12) scale(.8)" fill="var(--mohawk)" stroke="#fff9e6" stroke-width="4"/>
+      <g transform="translate(112 269) rotate(22)">
+        <g class="deck">
+          <rect x="-50" y="-169" width="100" height="338" rx="50" fill="#161519" stroke="#fff9e6" stroke-width="8"/>
+          <rect x="-43" y="-162" width="86" height="324" rx="43" fill="var(--sticker)"/>
+          <path d="M-43-124H43V-69H-43ZM-43 69H43V124H-43Z" fill="url(#df-check)"/>
+          <path fill="url(#df-dots)" d="M-43-69H43V-5L-43 25Z"/>
+          <path fill="#15141a" d="M-43-44 43-60V20L-43 36Z"/>
+          <use href="#df-bolt" transform="translate(0 -10) scale(1.54)" fill="var(--mohawk)" stroke="#fff9e6" stroke-width="3"/>
+          <use href="#df-star" transform="translate(0 54) scale(.58)" fill="#161519"/>
+          <g id="df-truck" stroke="#15141a" stroke-width="4" fill="#fff9e6">
+            <path d="M-11-115h22v44h-22Z" fill="#7c7885"/>
+            <path d="M-48-102h96v14h-96Z"/>
+            <rect x="-59" y="-113" width="24" height="36" rx="6" fill="var(--mohawk)"/>
+            <rect x="35" y="-113" width="24" height="36" rx="6" fill="var(--mohawk)"/>
+            <circle cy="-95" r="8"/>
+          </g>
+          <use href="#df-truck" transform="scale(1 -1)"/>
+        </g>
+      </g>
+      <path d="m161 373 27-10-8 15 28-9m-37 27 21 4" fill="none" stroke="#fffbdd" stroke-width="5"/>
+    </svg>
+  </div>
+  <svg class="banner-art" viewBox="0 0 720 226">
+    <defs>
+      <!-- Individual cut-paper letters for the masthead. -->
+      <path id="df-D" fill-rule="evenodd" d="M0 0H19L30 9V40L22 50H0ZM11 10V40H17L20 36V14L16 10Z"/>
+      <path id="df-E" d="M0 0H29V10H11V20H26V29H11V40H30V50H0Z"/>
+      <path id="df-T" d="M0 0H34V11H23V50H11V11H0Z"/>
+      <path id="df-N" d="M0 0H11L22 28V0H32V50H21L10 23V50H0Z"/>
+      <path id="df-I" d="M0 0H22V8H17V42H22V50H0V42H5V8H0Z"/>
+      <path id="df-O" fill-rule="evenodd" d="M8 0H25L33 9V41L25 50H8L0 42V9ZM13 10L11 13V37L14 40H19L22 37V13L19 10Z"/>
+    </defs>
+    <path fill="var(--mohawk)" d="M8 170 45 98 20 61 80 70 93 17 110 44 155 26 142 53 218 31 196 53 396 30 350 52 540 15 492 43 701 24 640 78 711 118 660 141 689 193 548 175 532 212 424 184 370 205 176 181 170 221 61 190 12 203Z"/>
+    <path fill="url(#df-dots)" d="M4 111 308 23 292 53 700 35 646 124 715 184 406 160 212 201 124 162 17 178Z"/>
+    <path fill="url(#df-check)" stroke="#16151b" stroke-width="4" d="M148 129 648 99 625 139 146 174Z"/>
+    <g transform="rotate(-4 402 93)">
+      <g transform="translate(219 43) rotate(-6)">
+        <path fill="#fffaef" d="M-6-6 36-10 38 59-8 62Z"/><use href="#df-D" fill="#16151a"/>
+      </g>
+      <g transform="translate(267 36) rotate(5)">
+        <path fill="#141318" d="M-7-5 37-9 35 62-7 57Z"/><use href="#df-E" fill="#fffae7" transform="scale(.96 1.08)"/>
+      </g>
+      <g transform="translate(308 42) rotate(-3)">
+        <path fill="#dbff45" d="M-7-8 39-6 39 58-5 58Z"/><use href="#df-T" fill="#131319"/>
+      </g>
+      <g transform="translate(357 32) rotate(4)">
+        <path fill="#fff8e7" d="M-7-8 35-4 39 67-4 65Z"/><use href="#df-E" fill="#191719" transform="scale(1 1.16)"/>
+      </g>
+      <g transform="translate(397 42) rotate(-5)">
+        <path fill="#16151b" d="M-7-6 38-8 40 57-6 62Z"/><use href="#df-N" fill="#fff8e7"/>
+      </g>
+      <g transform="translate(446 39) rotate(5)">
+        <path fill="#fff8e7" d="M-5-5 38-7 42 59-6 56Z"/><use href="#df-T" fill="#131319"/>
+      </g>
+      <g transform="translate(485 34) rotate(-4)">
+        <path fill="#17151a" d="M-4-5 29-6 27 64-7 66Z"/><use href="#df-I" fill="#dfff42" transform="scale(1 1.14)"/>
+      </g>
+      <g transform="translate(522 42) rotate(6)">
+        <path fill="#fffaec" d="M-6-7 39-8 42 55-6 60Z"/><use href="#df-O" fill="#15141a"/>
+      </g>
+      <g transform="translate(569 37) rotate(-4)">
+        <path fill="#16141a" stroke="#fff8e7" stroke-width="3" d="M-8-6 37-7 39 60-8 61Z"/><use href="#df-N" fill="#fff8e7" transform="scale(.98 1.07)"/>
+      </g>
+    </g>
+    <g transform="translate(493 149) rotate(6)">
+      <path stroke="#17151a" stroke-width="5" fill="#dfff42" d="M-83-22-33-31-57-54-8-38 1-65 15-34 65-62 50-30 84-35 66-6 96 7 55 15 68 43 19 32 2 61-11 37-68 56-55 26-90 22-62 6Z"/>
+      <path fill="#151419" transform="skewX(-13)" d="M-43-23H-6V-12H-29V-4H-11V7H-29V25H-43ZM-2-23H13L23-1 32-23H47V25H34V-2L24 18H21L10-2V25H-2Z"/>
+    </g>
+    <path fill="var(--sticker)" stroke="#18151a" stroke-width="4" d="M207 182l184-15 16 12-14 6 20 7-202 12 9-10Z"/>
+    <path d="M231 187l120-10-59 10 84-6" fill="none" stroke="#151419" stroke-width="3"/>
+    <g transform="translate(606 143) rotate(9)" stroke="#16151b" stroke-width="5">
+      <rect width="98" height="118" x="-39" y="-61" rx="5" fill="#fff9e7" stroke="#fff9e7" stroke-width="11"/>
+      <rect width="98" height="118" x="-39" y="-61" rx="5" fill="#26242b"/>
+      <path fill="#fff9e7" d="M-33-55H53V-34H-33Z"/>
+      <path stroke-width="8" stroke-dasharray="6 6" d="M-25-44H19"/>
+      <circle cx="42" cy="-44" r="4" fill="var(--mohawk)" stroke-width="2"/>
+      <circle cx="10" cy="11" r="37" fill="#15141b" stroke="#fff9e7" stroke-width="3"/>
+      <g class="punk-cone">
+        <circle cx="10" cy="11" r="28" fill="#514c5c" stroke="#15141b"/>
+        <circle cx="10" cy="11" r="14" fill="var(--mohawk)" stroke-width="3"/>
+        <path fill="none" stroke="#fff9e7" stroke-width="3" d="M-10 10q2-14 14-18"/>
+      </g>
+    </g>
+    <g class="sound-lines" stroke="#fff9e7" stroke-width="5">
+      <path d="m678 116 18-16m-17 30 32-5m-34 22 19 10M54 50 33 31m8 32L8 58m33 23-19 8"/>
+    </g>
+    <g transform="translate(656 45) rotate(18)"><use href="#df-chord" class="punk-note"/></g>
+    <g transform="translate(188 36) rotate(-12) scale(.82)"><use href="#df-star" class="punk-note late" fill="var(--sticker)" stroke="#16151a" stroke-width="4"/></g>
+    <!-- A four-beat jump, a nod on every other beat and a moving picking arm. -->
+    <ellipse cx="109" cy="216" rx="76" ry="7" fill="#0c0b10"/>
+    <g class="guitarist" stroke="#141318" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+      <path fill="#151419" stroke="#fff9e7" stroke-width="10" d="M78 125 54 142 72 173 30 183 29 202 85 195 96 174 124 168 155 204 195 207 197 192 164 179 146 136 124 117Z"/>
+      <path fill="url(#df-check)" d="M77 139 68 170 45 179 57 196 90 187 105 162 125 160 147 193 168 184 144 138Z"/>
+      <path fill="var(--mohawk)" d="M55 174Q18 163 19 198L72 194 67 181ZM146 185 163 176 199 191V206H151Z"/>
+      <path d="M19 193 71 188M152 196 198 200M39 179l7 6m4-8 7 6m106 2-5 6m15-3-4 5" stroke="#fff9e7" stroke-width="5"/>
+      <path fill="#16151b" stroke="#fff9e7" d="M91 90 70 100 60 125 79 131 73 153 138 144 133 128 151 116 136 95 113 91Z"/>
+      <path fill="#fff9e7" d="M144 106 166 123 185 107 192 120 167 142 137 123Z"/>
+      <g class="punk-head">
+        <path fill="var(--mohawk)" stroke="#fff9e7" stroke-width="8" d="M65 69 38 47 72 49 54 24 88 36 81 8 105 28 120 8 118 37 144 17 130 50 155 46 132 73Z"/>
+        <path fill="var(--mohawk)" d="M65 69 38 47 72 49 54 24 88 36 81 8 105 28 120 8 118 37 144 17 130 50 155 46 132 73Z"/>
+        <path fill="#fffae9" d="M68 60Q81 37 116 48C150 55 146 87 132 91L131 105Q113 118 90 109L82 98Q58 96 68 60Z"/>
+        <path d="M80 67 96 80M80 82 95 65" stroke-width="7"/>
+        <path fill="#141318" d="M112 69 133 64Q138 85 119 84Z"/>
+        <path fill="none" stroke-width="3" d="m103 86 4-5 3 5M92 95q19 8 37-3m-29 3v8m9-7v8m9-9v7"/>
+      </g>
+      <g transform="translate(108 147) rotate(-24)">
+        <path fill="var(--mohawk)" stroke="#fff9e7" stroke-width="9" d="M-14-30Q-46-40-47-2T-12 28Q4 6 27 22L18 1 32-24Q9-13-14-30Z"/>
+        <path fill="var(--mohawk)" d="M-14-30Q-46-40-47-2T-12 28Q4 6 27 22L18 1 32-24Q9-13-14-30Z"/>
+        <path fill="#fff9e7" d="M-24-7H106V7H-24Z"/>
+        <path fill="var(--sticker)" d="M94-8 119-12 127-2 98 10Z"/>
+        <path d="M-16-5v10M-6-5v10M22-5v10M39-5v10M56-5v10M73-5v10" stroke-width="3"/>
+        <circle cx="-31" cy="12" r="4" fill="#fff9e7" stroke-width="2"/>
+        <path fill="#fff9e7" d="M70 6q1-12 7-10 1-6 7-4 8-1 9 11 1 12-13 13Z" stroke-width="4"/>
+      </g>
+      <g class="pick-hand">
+        <path fill="#fffae9" d="M67 113 54 128Q50 140 61 144L86 150Q105 162 110 146L98 134 87 135 73 130 79 120Z"/>
+        <path stroke-width="7" d="m79 136-3 9"/>
+      </g>
+    </g>
+  </svg>
+</div>

@@ -200,3 +200,14 @@
 @media(max-width:620px) {
   .mini-stream .mini-bar {position:static}
 }
+
+.social-search:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+.social-shell .social-tabs a[aria-current=true] { text-decoration: underline; text-underline-offset: .3em; }
+@media (max-height: 450px) {
+  .tw-bar,.x-rail,.x-tabs,.mini-bar,.x-black .x-rail,.x-black .x-rail .social-nav,
+  .x-rail .social-nav .social-logo,.x-rail .social-nav .sn-compose { position: static; }
+  .x-rail .language-picker nav { bottom: auto; top: 100%; }
+  .social-shell :is(a,summary,button,input,textarea), .social-shell #feed-content { scroll-margin-block: 8px; }
+}
+/* Leave space for the rotated disclosure marker at large letter spacing. */
+.themed .mini-stream .mini-bar .language-picker summary { padding-inline-end: 5px; }

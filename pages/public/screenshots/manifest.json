@@ -173,7 +173,7 @@
     },
     "file": "edit-media.webp",
     "width": 698,
-    "height": 898
+    "height": 985
   },
   {
     "id": "translation",
@@ -184,7 +184,7 @@
     },
     "file": "translation.webp",
     "width": 698,
-    "height": 898
+    "height": 985
   },
   {
     "id": "draft",
@@ -489,6 +489,18 @@
     "height": 860
   },
   {
+    "id": "theme-geocities-cyberpunk",
+    "group": "appearance",
+    "theme": "GeoCities Cyberpunk",
+    "title": {
+      "en": "GeoCities Cyberpunk theme",
+      "tr": "GeoCities Cyberpunk teması"
+    },
+    "file": "theme-geocities-cyberpunk.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
     "id": "theme-geocities-desktop",
     "group": "appearance",
     "theme": "GeoCities Desktop 98",
@@ -497,6 +509,18 @@
       "tr": "GeoCities Desktop 98 teması"
     },
     "file": "theme-geocities-desktop.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-detention-fm",
+    "group": "appearance",
+    "theme": "GeoCities Detention FM",
+    "title": {
+      "en": "GeoCities Detention FM theme",
+      "tr": "GeoCities Detention FM teması"
+    },
+    "file": "theme-geocities-detention-fm.webp",
     "width": 1120,
     "height": 860
   },
@@ -545,6 +569,18 @@
       "tr": "GeoCities Mansion Outbreak teması"
     },
     "file": "theme-geocities-mansion.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-geocities-matrix",
+    "group": "appearance",
+    "theme": "GeoCities Matrix",
+    "title": {
+      "en": "GeoCities Matrix theme",
+      "tr": "GeoCities Matrix teması"
+    },
+    "file": "theme-geocities-matrix.webp",
     "width": 1120,
     "height": 860
   },
@@ -645,6 +681,18 @@
     "height": 860
   },
   {
+    "id": "theme-plain-html",
+    "group": "appearance",
+    "theme": "Plain HTML",
+    "title": {
+      "en": "Plain HTML theme",
+      "tr": "Plain HTML teması"
+    },
+    "file": "theme-plain-html.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
     "id": "theme-postmark",
     "group": "appearance",
     "theme": "Postmark",
@@ -713,6 +761,18 @@
       "tr": "Twitter Classic Minimal teması"
     },
     "file": "theme-twitter-classic-minimal.webp",
+    "width": 1120,
+    "height": 860
+  },
+  {
+    "id": "theme-vaporwave",
+    "group": "appearance",
+    "theme": "Vaporwave",
+    "title": {
+      "en": "Vaporwave theme",
+      "tr": "Vaporwave teması"
+    },
+    "file": "theme-vaporwave.webp",
     "width": 1120,
     "height": 860
   },
@@ -837,7 +897,7 @@
     },
     "file": "comment-verification.webp",
     "width": 629,
-    "height": 337
+    "height": 344
   },
   {
     "id": "comment-webhook",
@@ -848,7 +908,7 @@
     },
     "file": "comment-webhook.webp",
     "width": 629,
-    "height": 584
+    "height": 592
   },
   {
     "id": "comment-moderation",

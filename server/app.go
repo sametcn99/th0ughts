@@ -23,7 +23,7 @@ import (
 	"github.com/sametcn99/th0ughts/updates"
 )
 
-//go:embed assets/* locales/*.json preview/*.html
+//go:embed assets/* locales/*.json preview/*.html scenes/*.html
 var assets embed.FS
 
 type ticket struct {

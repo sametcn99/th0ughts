@@ -109,6 +109,9 @@ var commands = []Command{
 	}),
 	command("get_settings", "", true, func(c context.Context, s *Server, a feed.Actor, _ empty) (any, error) {
 		site, err := s.S.Settings(c)
+		if !a.Owner {
+			site.Analytics = nil
+		}
 		if !a.Can("settings") {
 			site.UTM = nil
 		}

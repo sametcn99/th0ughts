@@ -15,6 +15,7 @@ let busy = false;
 async function submit(useKey: boolean) {
   if (busy) return;
   busy = true;
+  const trigger = host.shadowRoot?.activeElement;
   const buttons = form.querySelectorAll("button");
   buttons.forEach((b) => (b.disabled = true));
   status.setAttribute("role", "status");
@@ -35,6 +36,8 @@ async function submit(useKey: boolean) {
         : t("internal_error");
     buttons.forEach((b) => (b.disabled = false));
     busy = false;
+    if (trigger instanceof HTMLElement && document.activeElement === document.body)
+      trigger.focus();
   }
 }
 form.addEventListener("submit", (e) => {

@@ -21,6 +21,7 @@ export function CommentBody({ item }) {
             <a href={appRoot + "/media/" + id} key={id}>
               <img
                 loading="lazy"
+                width={state.site.theme === "plain-html" ? 280 : undefined}
                 src={appRoot + "/media/" + id + "?w=480"}
                 alt={t("comment_image_n").replace("{n}", i + 1)}
               />
@@ -30,6 +31,13 @@ export function CommentBody({ item }) {
       )}
     </>
   );
+}
+
+function CommentField({ label, children }) {
+  if (state.site.theme === "plain-html") {
+    return <p><label>{label}<br />{children}</label></p>;
+  }
+  return <label>{label}{children}</label>;
 }
 
 function GuestForm({ parent = "", cancel, submitted }) {
@@ -94,8 +102,7 @@ function GuestForm({ parent = "", cancel, submitted }) {
   }
   return (
     <form className="guest-comment" onSubmit={submit}>
-      <label>
-        {t("comment_body")}
+      <CommentField label={t("comment_body")}>
         <textarea
           name="body"
           maxLength={6000}
@@ -103,10 +110,9 @@ function GuestForm({ parent = "", cancel, submitted }) {
           rows={3}
           autoFocus
         />
-      </label>
+      </CommentField>
       {policy.markdown && (
-        <label>
-          {t("comment_format")}
+        <CommentField label={t("comment_format")}>
           <select
             aria-label={t("comment_format")}
             value={format}
@@ -115,20 +121,18 @@ function GuestForm({ parent = "", cancel, submitted }) {
             <option value="text">{t("plain_text")}</option>
             <option value="markdown">{t("markdown_format")}</option>
           </select>
-        </label>
+        </CommentField>
       )}
       <div className="comment-fields">
-        <label>
-          {t("comment_name")}
+        <CommentField label={t("comment_name")}>
           <input
             name="name"
             autoComplete="nickname"
             maxLength={80}
             placeholder={t("unknown_user")}
           />
-        </label>
-        <label>
-          {t("comment_email")}
+        </CommentField>
+        <CommentField label={t("comment_email")}>
           <input
             type="email"
             required
@@ -138,11 +142,10 @@ function GuestForm({ parent = "", cancel, submitted }) {
             readOnly={!!challenge}
             onChange={(e) => email(e.target.value)}
           />
-        </label>
+        </CommentField>
       </div>
       {policy.images > 0 && (
-        <label>
-          {t("comment_images").replace("{n}", policy.images)}
+        <CommentField label={t("comment_images").replace("{n}", policy.images)}>
           <input
             type="file"
             ref={fileInput}
@@ -163,13 +166,12 @@ function GuestForm({ parent = "", cancel, submitted }) {
               }
             }}
           />
-        </label>
+        </CommentField>
       )}
       {challenge && (
         <>
           <p role="status">{t("code_sent")}</p>
-          <label>
-            {t("email_code")}
+          <CommentField label={t("email_code")}>
             <input
               ref={codeInput}
               inputMode="numeric"
@@ -180,7 +182,7 @@ function GuestForm({ parent = "", cancel, submitted }) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
-          </label>
+          </CommentField>
           <button
             type="button"
             onClick={() => {
@@ -218,6 +220,17 @@ function Branch({ parent = "", initial, depth = 0 }) {
     [busy, loading] = useState(!initial),
     [error, setError] = useState(""),
     [attempt, retry] = useState(0);
+  const branch = useRef(null);
+  const moveTo = useRef(null);
+  useEffect(() => {
+    if (busy || moveTo.current === null) return;
+    const root = branch.current;
+    const item = root.querySelectorAll(":scope > article")[moveTo.current];
+    moveTo.current = null;
+    if (document.activeElement === document.body ||
+        document.activeElement === root.querySelector(":scope > button[aria-disabled]"))
+      (item || root.querySelector(":scope > [role=alert] button") || root).focus();
+  }, [busy, items]);
   useEffect(() => {
     if (initial) {
       setItems(initial.items);
@@ -246,6 +259,8 @@ function Branch({ parent = "", initial, depth = 0 }) {
     };
   }, [parent, initial, attempt]);
   async function more() {
+    if (busy) return;
+    moveTo.current = items.length;
     loading(true);
     setError("");
     try {
@@ -263,7 +278,7 @@ function Branch({ parent = "", initial, depth = 0 }) {
     }
   }
   return (
-    <div className={parent ? "comment-branch" : "comment-roots"}>
+    <div ref={branch} tabIndex={-1} className={parent ? "comment-branch" : "comment-roots"}>
       {items.map((item) => (
         <ThreadNode key={item.id} item={item} depth={depth} />
       ))}
@@ -280,7 +295,7 @@ function Branch({ parent = "", initial, depth = 0 }) {
         </p>
       )}
       {next && !error && (
-        <button disabled={busy} onClick={more}>
+        <button aria-disabled={busy} onClick={more}>
           {t("more_comments")}
         </button>
       )}
@@ -302,21 +317,24 @@ function ThreadNode({ item, depth }) {
     <article
       className={"thread-node" + (depth < 3 ? " thread-indent" : "")}
       id={"comment-" + item.id}
+      tabIndex={-1}
+      aria-labelledby={"author-" + item.id + " date-" + item.id}
     >
       <header className="comment-meta">
         <button
           className="branch-toggle"
           onClick={() => collapse(!collapsed)}
           aria-expanded={!collapsed}
+          aria-describedby={"author-" + item.id}
           aria-label={t(collapsed ? "expand_comment" : "collapse_comment")}
         >
           {collapsed ? "+" : "−"}
         </button>
-        <strong>
+        <strong id={"author-" + item.id}>
           {deleted ? t("deleted_comment") : item.name || t("unknown_user")}
         </strong>
         <a href={"#comment-" + item.id}>
-          <time dateTime={new Date(item.created).toISOString()}>
+          <time id={"date-" + item.id} dateTime={new Date(item.created).toISOString()}>
             {new Date(item.created).toLocaleString(state.lang, {
               dateStyle: "medium",
               timeStyle: "short",
@@ -339,6 +357,7 @@ function ThreadNode({ item, depth }) {
             {!deleted && !state.threadReadonly && item.depth < 12 && (
               <button
                 ref={replyButton}
+                aria-describedby={"author-" + item.id}
                 aria-expanded={reply}
                 onClick={() => compose(!reply)}
               >
@@ -415,7 +434,7 @@ export function Thread() {
         const result = await api("comment_context", { id });
         if (current === token && result.at(-1)?.post === state.threadPost) {
           setTrail(result);
-          document.getElementById("comments")?.scrollIntoView();
+          requestAnimationFrame(() => document.getElementById("comment-" + id)?.focus());
         }
       } catch (e) {
         if (current === token) {

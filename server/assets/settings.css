@@ -440,3 +440,54 @@
   .utm-row .check { grid-area: 2 / 1; }
   .utm-row button { grid-area: 2 / 2; justify-self: end; }
 }
+
+.analytics-settings p,
+.analytics-settings code,
+.analytics-settings a,
+.analytics-settings .analytics-row > span {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.analytics-settings a { color: var(--ui-blue); }
+.analytics-settings p { color: var(--ui-muted); margin: 6px 0 12px; }
+.analytics-settings .analytics-row {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.analytics-row > label:not(.check) { flex: 1 1 140px; min-width: 0; margin: 0; }
+.analytics-row:has(.check) { align-items: center; }
+.analytics-settings .analytics-card {
+  padding: 0 16px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+}
+.analytics-card legend { width: auto; border: 0; padding: 0 6px; }
+.analytics-card summary { cursor: pointer; font-weight: 600; font-size: 14px; margin: 12px 0; }
+.analytics-card code { display: block; background: var(--subtle); padding: 10px; border-radius: 6px; margin-top: 12px; }
+.analytics-card .analytics-row { margin-bottom: 10px; }
+.analytics-card [role="alert"] { font-weight: 600; color: var(--ui-ink); }
+.analytics-card [aria-invalid="true"] { outline: 2px solid var(--focus); }
+
+.settings-nav button { flex: none; }
+.settings-dialog .settings-content :is(input,select,textarea,.file-picker),
+.settings-dialog button.secondary { border-color: var(--muted); }
+.settings-footer { flex-wrap: wrap; }
+.settings-layout .section-select { flex-shrink: 0; }
+.settings-content :is(legend,fieldset,.field-pair > *, .analytics-row > *) { min-width: 0; max-width: 100%; }
+@media (max-height: 480px) {
+  .settings-dialog[open] { display: block; overflow: auto; }
+  .settings-dialog .settings-layout { display: block; }
+  .settings-dialog .settings-nav { display: none; }
+  .settings-dialog .section-select { display: flex; align-items: center; padding-inline: 1rem; gap: .5rem; }
+  .section-select select { flex: 1; }
+  .settings-content { overflow: visible; }
+}
+.settings-dialog .settings-content:focus-visible {
+  outline: 3px solid var(--ink) !important;
+  outline-offset: -4px !important;
+  box-shadow: none !important;
+}

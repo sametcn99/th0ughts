@@ -1,0 +1,88 @@
+<meta name="theme" content="geocities-matrix" title="GeoCities Matrix">
+<script type="application/json" id="options">
+[
+  {"key":"phosphor","labels":{"en":"Code rain","tr":"Kod yağmuru"},"default":"#23ff77"},
+  {"key":"iris","labels":{"en":"Iris","tr":"İris"},"default":"#baff35"},
+  {"key":"cascade","labels":{"en":"Rain cycle (seconds)","tr":"Yağmur döngüsü (saniye)"},"type":"range","min":4,"max":24,"default":"10"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #010804;
+  --surface: #020f09;
+  --subtle: #092a1b;
+  --ink: #e1ffed;
+  --muted: #9cdcb0;
+  --line: #286448;
+  --accent: #69ff90;
+  --on-accent: #011204;
+  --accent-surface: #073f20;
+  --focus: #f0ff75;
+  --ui-font: Courier New, monospace;
+}
+.code-rain .mast { padding: 8px 16px; background: #03150c; border: 0; }
+.code-rain .wordmark { color: #b9ffcc; font-size: clamp(22px,5vw,42px); line-height: 1.1; }
+.code-rain .mark { display: none; }
+.code-rain .ticker { padding: 6px 12px; text-align: left; background: #083320; color: #8bffa0; }
+.code-rain .entry { border: 1px solid #389259; padding: 0; box-shadow: 0 0 15px #002911; }
+.code-rain .meta { padding: 6px 14px; background: #0c3a20; color: #bcffd6; }
+.code-rain .meta strong { color: #bfff71; font-size: 16px; }
+.code-rain .transmission { padding: 9px 16px; }
+.code-rain .transmission h2,.code-rain .transmission h1 { color: #79ff9e; font-weight: 700; font-size: 21px; }
+.code-rain .search input { border: 1px solid #419c5c; }
+.code-rain .search button,.code-rain .edit { background: #69ff90; color: #041309; font-weight: 700; }
+.code-rain .prose { line-height: 1.6; }
+@media (max-width: 540px) {
+  .code-rain .mast,.code-rain .meta,.code-rain .transmission { padding-inline: 10px; }
+}
+</style>
+<template id="feed">
+  <div class="night-scene code-rain">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="SYS.01  //  CONNECTION ESTABLISHED" tr="SYS.01  //  BAĞLANTI KURULDU"></theme-text></div>
+          <slot name="header"></slot><slot name="filters"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="night-scene code-rain">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="SYS.01  //  CONNECTION ESTABLISHED" tr="SYS.01  //  BAĞLANTI KURULDU"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="night-scene code-rain">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="SYS.01  //  CONNECTION ESTABLISHED" tr="SYS.01  //  BAĞLANTI KURULDU"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="transmission">
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </section>
+</template>

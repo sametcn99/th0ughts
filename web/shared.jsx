@@ -26,6 +26,8 @@ export function useAction() {
   const [busy, lock] = useState(false);
   async function run(fn, success = t("saved")) {
     if (busy) return;
+    const host = document.activeElement;
+    const trigger = host?.shadowRoot?.activeElement;
     set("");
     lock(true);
     try {
@@ -36,6 +38,13 @@ export function useAction() {
       updateMessage(e.message);
     } finally {
       lock(false);
+      // Disabled or inert controls lose focus during an asynchronous request.
+      // Never override a deliberate move to another field or dialog.
+      if (trigger instanceof HTMLElement) requestAnimationFrame(() => {
+        if (document.activeElement === document.body && trigger.isConnected &&
+            !trigger.matches(":disabled") && !trigger.closest("[inert]"))
+          trigger.focus();
+      });
     }
   }
   return { run, busy, message, failed, set };

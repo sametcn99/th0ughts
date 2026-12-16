@@ -58,10 +58,25 @@ function formatDates(root) {
 }
 formatDates(document);
 
+// The checkbox works without scripts. Remember a reader's choice across posts.
+const pauseMotion = document.querySelector(".pause-motion input");
+if (pauseMotion) {
+  const key = "th0ughts:pause-motion";
+  try {
+    pauseMotion.checked = localStorage.getItem(key) === "1";
+    pauseMotion.addEventListener("change", () => {
+      try { localStorage.setItem(key, pauseMotion.checked ? "1" : "0"); } catch {}
+    });
+  } catch {}
+}
+
 const picker = document.querySelector(".language-picker");
 if (picker) {
   document.addEventListener("click", (event) => {
     if (picker.open && !picker.contains(event.target)) picker.open = false;
+  });
+  picker.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
   });
   picker.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && picker.open) {

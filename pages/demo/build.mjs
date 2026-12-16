@@ -91,6 +91,7 @@ export async function buildDemo(root, dist, ref) {
       social: "web/social.ts",
       reader: "server/assets/reader.js",
       media: "server/assets/media.js",
+      "plain-media": "server/assets/plain-media.js",
       viewer: "server/assets/viewer.js",
     },
     plugins: [

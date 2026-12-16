@@ -1,0 +1,234 @@
+{
+  "umami": {
+    "name": "Umami",
+    "docs": "https://docs.umami.is/docs/tracker-configuration",
+    "id": "website",
+    "example": "94db1cb1-74f4-4a40-ad6c-962362670409",
+    "host": "https://cloud.umami.is",
+    "src": "{host}/script.js",
+    "attrs": { "data-website-id": "{id}", "data-host-url": "{host}" },
+    "flags": ["excludeSearch", "excludeHash", "performance", "errors"]
+  },
+  "ga4": {
+    "name": "Google Analytics 4",
+    "docs": "https://developers.google.com/tag-platform/gtagjs",
+    "id": "measurement",
+    "example": "G-ABC1234567",
+    "pattern": "G-[A-Z0-9]{4,32}",
+    "src": "https://www.googletagmanager.com/gtag/js?id={id}",
+    "connect": [
+      "https://*.google-analytics.com",
+      "https://*.analytics.google.com",
+      "https://*.googletagmanager.com"
+    ],
+    "flags": ["signals", "ads", "debug"]
+  },
+  "plausible": {
+    "name": "Plausible",
+    "docs": "https://plausible.io/docs/script-extensions",
+    "example": "https://plausible.io/js/pa-XXXXXXXX.js",
+    "connect": ["https://plausible.io"],
+    "flags": ["outboundLinks", "fileDownloads", "formSubmissions"]
+  },
+  "matomo": {
+    "name": "Matomo",
+    "docs": "https://developer.matomo.org/guides/tracking-javascript-guide",
+    "id": "site",
+    "example": "1",
+    "pattern": "[1-9][0-9]{0,14}",
+    "host": "",
+    "src": "{host}/matomo.js",
+    "flags": ["cookies", "links", "heartbeat"]
+  },
+  "gtm": {
+    "name": "Google Tag Manager",
+    "docs": "https://developers.google.com/tag-platform/tag-manager/web",
+    "id": "container",
+    "example": "GTM-ABC1234",
+    "pattern": "GTM-[A-Z0-9]{4,32}",
+    "src": "https://www.googletagmanager.com/gtm.js?id={id}",
+    "connect": [
+      "https://*.google-analytics.com",
+      "https://*.analytics.google.com",
+      "https://*.googletagmanager.com"
+    ]
+  },
+  "posthog": {
+    "name": "PostHog",
+    "docs": "https://posthog.com/docs/getting-started/install",
+    "id": "projectKey",
+    "example": "phc_…",
+    "pattern": "phc_[A-Za-z0-9_-]+",
+    "host": "https://us.i.posthog.com",
+    "src": "{assets}/static/array.js",
+    "flags": ["autocapture", "recording"]
+  },
+  "fathom": {
+    "name": "Fathom",
+    "docs": "https://usefathom.com/docs/script/script-advanced",
+    "id": "site",
+    "example": "ABCDEFG",
+    "src": "https://cdn.usefathom.com/script.js",
+    "attrs": { "data-site": "{id}" },
+    "flags": ["currentURL"]
+  },
+  "goatcounter": {
+    "name": "GoatCounter",
+    "docs": "https://www.goatcounter.com/help/start",
+    "host": "",
+    "example": "https://mysite.goatcounter.com",
+    "src": "https://gc.zgo.at/count.js",
+    "attrs": { "data-goatcounter": "{host}/count" }
+  },
+  "simple": {
+    "name": "Simple Analytics",
+    "docs": "https://docs.simpleanalytics.com/script",
+    "src": "https://scripts.simpleanalyticscdn.com/latest.js",
+    "connect": ["https://queue.simpleanalyticscdn.com"]
+  },
+  "cloudflare": {
+    "name": "Cloudflare Web Analytics",
+    "docs": "https://developers.cloudflare.com/web-analytics/faq/",
+    "id": "token",
+    "example": "0123456789abcdef0123456789abcdef",
+    "pattern": "[0-9a-fA-F]{32}",
+    "src": "https://static.cloudflareinsights.com/beacon.min.js",
+    "attrs": { "data-cf-beacon": "{\"token\":\"{id}\"}" },
+    "connect": ["https://cloudflareinsights.com"]
+  },
+  "pirsch": {
+    "name": "Pirsch",
+    "docs": "https://docs.pirsch.io/get-started/frontend-integration",
+    "id": "code",
+    "src": "https://api.pirsch.io/pa.js",
+    "attrs": { "id": "pianjs", "data-code": "{id}" }
+  },
+  "rybbit": {
+    "name": "Rybbit",
+    "docs": "https://rybbit.com/docs/script",
+    "id": "site",
+    "host": "https://app.rybbit.io",
+    "src": "{host}/api/script.js?siteId={id}"
+  },
+  "swetrix": {
+    "name": "Swetrix",
+    "docs": "https://swetrix.com/docs/swetrix-js-reference",
+    "id": "project",
+    "host": "https://api.swetrix.com",
+    "src": "https://swetrix.org/swetrix.js",
+    "flags": ["outboundLinks"]
+  },
+  "ackee": {
+    "name": "Ackee",
+    "docs": "https://github.com/electerious/ackee-tracker",
+    "id": "domain",
+    "host": "",
+    "src": "{host}/tracker.js",
+    "attrs": { "data-ackee-server": "{host}", "data-ackee-domain-id": "{id}" }
+  },
+  "shynet": {
+    "name": "Shynet",
+    "docs": "https://github.com/milesmcc/shynet/blob/master/GUIDE.md",
+    "id": "service",
+    "host": "",
+    "src": "{host}/ingress/{id}/script.js"
+  },
+  "offen": {
+    "name": "Offen",
+    "docs": "https://docs.offen.dev/running-offen/embedding-the-script/",
+    "id": "account",
+    "host": "",
+    "src": "{host}/script.js",
+    "attrs": { "data-account-id": "{id}" }
+  },
+  "counter": {
+    "name": "Counter.dev",
+    "docs": "https://counter.dev/blog/external-tracking-script.html",
+    "id": "site",
+    "src": "https://cdn.counter.dev/script.js",
+    "attrs": { "data-id": "{id}" },
+    "connect": ["https://t.counter.dev"]
+  },
+  "datafast": {
+    "name": "DataFast",
+    "docs": "https://datafa.st/docs/script-configuration",
+    "id": "website",
+    "example": "dfid_…",
+    "src": "https://datafa.st/js/script.js",
+    "attrs": { "data-website-id": "{id}" }
+  },
+  "tinylytics": {
+    "name": "Tinylytics",
+    "docs": "https://tinylytics.app/changelog/a-simpler-embed-script-cleaner-stats-and-archiving-that-keeps-your-history",
+    "id": "site",
+    "src": "https://tinylytics.app/js/script.js",
+    "attrs": { "data-site": "{id}" }
+  },
+  "clarity": {
+    "name": "Microsoft Clarity",
+    "docs": "https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-setup",
+    "id": "project",
+    "src": "https://www.clarity.ms/tag/{id}",
+    "scripts": ["https://scripts.clarity.ms"],
+    "connect": ["https://*.clarity.ms", "https://c.bing.com"]
+  },
+  "yandex": {
+    "name": "Yandex Metrica",
+    "docs": "https://yandex.com/support/metrica/en/code/counter-initialize",
+    "id": "counter",
+    "pattern": "[1-9][0-9]{0,14}",
+    "example": "12345678",
+    "src": "https://mc.yandex.ru/metrika/tag.js?id={id}",
+    "connect": ["https://mc.yandex.com", "https://mc.yandex.net"],
+    "flags": ["links", "clickmap", "bounce"]
+  },
+  "openpanel": {
+    "name": "OpenPanel",
+    "docs": "https://openpanel.dev/docs/sdks/script",
+    "id": "client",
+    "src": "https://openpanel.dev/op1.js",
+    "host": "https://api.openpanel.dev",
+    "flags": ["outboundLinks"]
+  },
+  "amplitude": {
+    "name": "Amplitude",
+    "docs": "https://amplitude.com/docs/sdks/analytics/browser/browser-sdk-2/get-started",
+    "id": "publicKey",
+    "src": "https://cdn.amplitude.com/libs/analytics-browser-2.55.0-min.js.gz",
+    "connect": [
+      "https://api2.amplitude.com",
+      "https://api.eu.amplitude.com",
+      "https://sr-client-cfg.amplitude.com",
+      "https://sr-client-cfg.eu.amplitude.com"
+    ],
+    "flags": ["eu"]
+  },
+  "clicky": {
+    "name": "Clicky",
+    "docs": "https://clicky.com/help/faq/setup/tracking-code",
+    "id": "site",
+    "pattern": "[1-9][0-9]{0,14}",
+    "example": "12345678",
+    "src": "https://static.getclicky.com/js",
+    "attrs": { "data-id": "{id}" },
+    "connect": ["https://*.getclicky.com"]
+  },
+  "cabin": {
+    "name": "Cabin",
+    "docs": "https://docs.withcabin.com/install",
+    "src": "https://scripts.withcabin.com/hello.js",
+    "connect": ["https://ping.withcabin.com"]
+  },
+  "mixpanel": {
+    "name": "Mixpanel",
+    "docs": "https://github.com/mixpanel/mixpanel-js/blob/master/doc/readme.io/javascript-full-api-reference.md",
+    "id": "token",
+    "src": "https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js",
+    "connect": ["https://api-js.mixpanel.com", "https://api-eu.mixpanel.com"],
+    "flags": ["eu"]
+  },
+  "custom": {
+    "name": "Custom",
+    "example": "https://stats.example.org/tracker.js"
+  }
+}

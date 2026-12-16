@@ -1,3 +1,18 @@
+/* Private controls also work when the document supplies no CSS variables. */
+:host([data-standalone]) {
+  --ui-font: system-ui, sans-serif;
+  --surface: Canvas;
+  --ink: CanvasText;
+  --muted: #555f69;
+  --subtle: #f2f5f8;
+  --line: #dce1e5;
+  --accent: #295b99;
+  --accent-surface: #eaf0f6;
+  --on-accent: #fff;
+  --focus: #8b6120;
+  --backdrop: rgb(22 34 47 / 42%);
+  --panel-shadow: rgb(20 33 52 / 24%);
+}
 :host {
   display: block;
   color: var(--ink);
@@ -73,8 +88,11 @@ button,
   background: var(--surface);
   border-color: var(--line);
 }
-button:disabled {
-  opacity: 0.6;
+:host button:disabled, :host .settings-dialog button:disabled {
+  background: var(--subtle);
+  color: var(--ink);
+  border: 1px dashed var(--muted);
+  cursor: not-allowed;
 }
 button:focus-visible,
 input:focus-visible,
@@ -214,3 +232,20 @@ summary { min-block-size: 24px; cursor: pointer; }
 :host(.social-composer) .compose-panel .row { justify-content: flex-end; }
 :host(.social-composer) .compose-panel .row button { border-radius: 999px; }
 :host(.social-composer) .compose-panel .row button:first-child { order: 1; }
+
+:host { overflow-wrap: anywhere; }
+:host :is(input,select,textarea,.secondary,.file-picker) { border-color: var(--muted); }
+:host :is(button,.button,select) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+:host :is(input,select,textarea,button,a,summary) { scroll-margin-block: .75rem; }
+:host :focus-visible, :host .file-picker:focus-within {
+  outline: 3px solid #fff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px #111, 0 0 0 6px #111 !important;
+}
+:host summary, :host .check { min-height: 24px; }
+:host button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .2em; }
+@media (forced-colors: active) {
+  :host :focus-visible, :host .file-picker:focus-within { outline-color: Highlight !important; }
+  :host :is(input,select,textarea,button,.button,summary) { border: 1px solid ButtonText !important; }
+  :host button[aria-pressed=true] { border-inline-start: 4px solid Highlight !important; }
+}

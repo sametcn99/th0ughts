@@ -114,6 +114,7 @@ function clearEditor() {
 }
 export function Composer() {
   const editor = useRef(null),
+    mediaPicker = useRef(null),
     dialog = useRef(null),
     switching = useRef(false);
   const [initial] = useState(restoreEditor);
@@ -279,6 +280,7 @@ export function Composer() {
           <span className="visually-hidden">{t("body")}</span>
           <textarea
             ref={editor}
+            lang={lang}
             placeholder={t("compose_hint")}
             rows={2}
             value={tr.body}
@@ -311,11 +313,13 @@ export function Composer() {
           </label>
           <Field
             label="title"
+            lang={lang}
             value={tr.title}
             onChange={(v) => setTr("title", v)}
           />
           <Field
             label="description"
+            lang={lang}
             value={tr.description}
             onChange={(v) => setTr("description", v)}
           />
@@ -332,6 +336,7 @@ export function Composer() {
           <label>
             {t("media")}
             <input
+              ref={mediaPicker}
               type="file"
               multiple
               accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
@@ -356,7 +361,7 @@ export function Composer() {
             />
           </label>
           {shownMedia.length > 0 && (
-            <p>
+            <p role="status">
               {t(
                 "media_count_" +
                   new Intl.PluralRules(state.lang).select(shownMedia.length),
@@ -382,26 +387,26 @@ export function Composer() {
               </select>
             </label>
           )}
-          {shownMedia.map((id) => (
-            <div key={id}>
+          {shownMedia.length > 0 && <p id="alt-help">{t("alt_help")}</p>}
+          {shownMedia.map((id, index) => (
+            <div key={id} role="group" aria-labelledby={"attachment-" + index}>
+              <strong id={"attachment-" + index}>{t("media")} {index + 1}</strong>
               <Field
                 label="alt"
+                lang={lang}
+                aria-describedby={"attachment-" + index + " alt-help"}
                 value={tr.alt?.[id]}
                 onChange={(v) => setTr("alt", { ...tr.alt, [id]: v })}
               />
               <button
                 className="secondary"
-                onClick={() =>
-                  post.media?.includes(id)
-                    ? edit(
-                        "media",
-                        post.media.filter((m) => m !== id),
-                      )
-                    : setTr(
-                        "media",
-                        tr.media.filter((m) => m !== id),
-                      )
-                }
+                aria-describedby={"attachment-" + index}
+                onClick={() => {
+                  if (post.media?.includes(id))
+                    edit("media", post.media.filter((m) => m !== id));
+                  else setTr("media", tr.media.filter((m) => m !== id));
+                  requestAnimationFrame(() => mediaPicker.current?.focus());
+                }}
               >
                 {t("remove")}
               </button>

@@ -1,15 +1,23 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, t } from "./shared.jsx";
 
 const releases = "https://github.com/sametcn99/th0ughts/releases";
 
 export default function Updates() {
+  const controls = useRef(null);
   const [info, setInfo] = useState(null);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [target, setTarget] = useState("");
   const [installed, setInstalled] = useState(false);
+
+  // Status text can arrive after Tab has already reached the release link.
+  useLayoutEffect(() => {
+    const row = controls.current;
+    const active = row?.getRootNode().activeElement;
+    if (row?.contains(active)) active.scrollIntoView({ block: "nearest" });
+  }, [info, error]);
 
   useEffect(() => {
     let active = true;
@@ -74,7 +82,7 @@ export default function Updates() {
       {info?.managed && !checked && !target && !installed && <p>{t("managed_update_hint")}</p>}
       {info && !info.managed && <p>{t("manual_update_hint")}</p>}
       {checked && info?.managed && info.available && !info.installable && <p>{t("release_missing_asset")}</p>}
-      <div className="row">
+      <div className="row" ref={controls}>
         <button type="button" disabled={busy || !!target || (!info && !error)} onClick={() => run(false)}>{t("check_update")}</button>
         {info?.installable && <button type="button" disabled={busy || !!target} onClick={() => run(true)}>
           {t("install_version").replace("{version}",info.latest)}

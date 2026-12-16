@@ -300,6 +300,7 @@ test("accessibility across reader, login, composer and every settings section", 
   await panel.getByRole("button", { name: "Settings", exact: true }).click();
   for (const button of await panel.locator(".settings-nav button").all()) {
     await button.click();
+    await expect(panel.locator(".settings-content")).toBeFocused();
     failures.push(...(await audit(panel, await button.textContent())));
   }
   await panel.keyboard.press("Escape");
@@ -451,3 +452,63 @@ test(
     }
   },
 );
+
+test("reader pause persists, disclosures dismiss and keyboard focus stays in reach", async ({ browser }) => {
+  const initial = await api("/api/v1/get_settings", {});
+  const ctx = await browser.newContext({ baseURL, reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  try {
+    await api("/api/v1/save_settings", { ...initial, theme: "geocities-cyberpunk" });
+    await page.goto("/");
+    const pause = page.locator(".pause-motion input");
+    await pause.focus();
+    await page.keyboard.press("Space");
+    await expect(pause).toBeChecked();
+    await page.goto("/?post=" + article.id);
+    await expect(pause).toBeChecked();
+    expect(await page.evaluate(() => document.getAnimations().some(a => a.playState === "running"))).toBe(false);
+    const picker = page.locator(".language-picker");
+    await picker.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(picker.locator("a").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(picker.locator("summary")).toBeFocused();
+    await page.keyboard.press("Enter");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+    await expect(picker).toHaveJSProperty("open", false);
+    await page.getByRole("link", { name: "gif attachment" }).click();
+    await expect(page.getByRole("button", { name: "Animate GIF" })).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Escape");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(pause).toBeHidden();
+  } finally {
+    await api("/api/v1/save_settings", initial);
+    await ctx.close();
+  }
+});
+
+test("short high-contrast viewport keeps settings fields and actions reachable", async () => {
+  const page = await owner.newPage();
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/?lang=tr");
+  const open = page.locator(".settings-launch button");
+  await open.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator(".settings-dialog");
+  const section = dialog.locator(".section-select select");
+  for (const value of await section.locator("option").evaluateAll(list => list.map(o => o.value))) {
+    await section.focus();
+    await section.selectOption(value);
+    await page.keyboard.press("Tab");
+    await expect(dialog.locator(":focus-visible")).toBeInViewport();
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth), value).toBe(true);
+    const last = dialog.locator("button:visible:enabled").last();
+    await last.focus();
+    await expect(last).toBeInViewport();
+  }
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await page.close();
+});

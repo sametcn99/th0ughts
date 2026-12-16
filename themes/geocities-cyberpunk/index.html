@@ -1,0 +1,88 @@
+<meta name="theme" content="geocities-cyberpunk" title="GeoCities Cyberpunk">
+<script type="application/json" id="options">
+[
+  {"key":"neon","labels":{"en":"Neon tubes","tr":"Neon tüpler"},"default":"#ff38ad"},
+  {"key":"plasma","labels":{"en":"Visor glow","tr":"Vizör ışığı"},"default":"#26fff5"},
+  {"key":"traffic","labels":{"en":"Flight time (seconds)","tr":"Uçuş süresi (saniye)"},"type":"range","min":5,"max":25,"default":"13"}
+]
+</script>
+<style>
+:root {
+  --scheme: dark;
+  --canvas: #090421;
+  --surface: #130b30;
+  --subtle: #291444;
+  --ink: #fcf4ff;
+  --muted: #d4bfef;
+  --line: #684989;
+  --accent: #62fff5;
+  --on-accent: #081337;
+  --accent-surface: #243555;
+  --focus: #ffec42;
+  --ui-font: Trebuchet MS, sans-serif;
+}
+.neon-city .mast { padding: 10px 18px; border: 0; background: #180b36; }
+.neon-city .wordmark { color: #ffed46; font-weight: 900; font-size: clamp(24px,5vw,46px); font-style: italic; text-transform: uppercase; line-height: 1; }
+.neon-city .mark { display: none; }
+.neon-city .ticker { background: #ffed46; color: #160829; padding: 5px 12px; }
+.neon-city .search button,.neon-city .edit { color: #130b30; background: #ffed46; font-weight: 800; }
+.neon-city .entry { border: 2px solid var(--neon); box-shadow: 4px 4px 0 var(--plasma); padding: 0; }
+.neon-city .meta { background: linear-gradient(100deg,#451865,#231448); padding: 7px 16px; border: solid var(--neon); border-width: 0 0 1px; }
+.neon-city .meta strong { color: #fff56e; font-style: italic; font-size: 18px; }
+.neon-city .transmission { padding: 8px 17px 12px; }
+.neon-city .transmission h2,.neon-city .transmission h1 { color: #ff98e8; font-size: 23px; }
+.neon-city .tag { color: #fca2ff; }
+@media (max-width: 540px) {
+  .neon-city .mast { padding: 9px; }
+  .neon-city .meta,.neon-city .transmission { padding-inline: 11px; }
+}
+</style>
+<template id="feed">
+  <div class="night-scene neon-city">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="★ NIGHT SHIFT  //  PIRATE RADIO  99.9 FM ★" tr="★ GECE VARDİYASI  //  KORSAN RADYO  99.9 FM ★"></theme-text></div>
+          <slot name="header"></slot><slot name="filters"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="post">
+  <div class="night-scene neon-city">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="★ NIGHT SHIFT  //  PIRATE RADIO  99.9 FM ★" tr="★ GECE VARDİYASI  //  KORSAN RADYO  99.9 FM ★"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="composer"></slot><slot name="settings"></slot><slot name="posts"></slot><slot name="comments"></slot><slot name="pagination"></slot>
+    </main>
+  </div>
+</template>
+<template id="login">
+  <div class="night-scene neon-city">
+    <main class="console">
+      <header class="station">
+        <slot name="motion"></slot>
+        <div class="controls">
+          <div class="ticker"><theme-text en="★ NIGHT SHIFT  //  PIRATE RADIO  99.9 FM ★" tr="★ GECE VARDİYASI  //  KORSAN RADYO  99.9 FM ★"></theme-text></div>
+          <slot name="header"></slot>
+        </div>
+      </header>
+      <slot name="login"></slot>
+    </main>
+  </div>
+</template>
+<template id="item">
+  <header class="meta"><slot name="author"></slot><slot name="status"></slot><slot name="date"></slot></header>
+  <section class="transmission">
+    <slot name="title"></slot><slot name="body"></slot><slot name="readmore"></slot><slot name="media"></slot>
+    <footer class="links"><slot name="tags"></slot><slot name="actions"></slot></footer>
+  </section>
+</template>

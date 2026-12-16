@@ -34,6 +34,8 @@ const titles: Record<string, string> = {
   motion: "Animasyonlar, klavyeyle duraklatma ve azaltılmış hareket",
   pagination: "JavaScript olmadan sayfalama",
   filters: "Etiket, arama ve boş durum",
+  spacing: "Metin ve paragraf aralıkları",
+  "forced-colors": "Zorunlu renkler ve klavye odağı · 320 × 256",
   keyboard: "Klavyeyle içeriğe geçiş ve dil",
   "language-menu": "Dil menüsü",
   "load-more": "Manuel yükleme",
@@ -117,7 +119,7 @@ export function report(started: string, version: string, results: Result[]) {
   <h1>Yerleşik tema testleri</h1>
   <section><b>${count} tema</b><b>${results.length - failed} / ${results.length} başarılı</b><b>${failed} başarısız</b><b>${scans} axe taraması</b></section>
   <p>Yerel Chromium · Sentetik gönderiler · Türkçe ve İngilizce · Açık ve koyu sistem tercihi. Görselleri tam boy açmak için seç.</p>
-  <p>axe, WCAG 2.0 ve 2.1 A/AA kurallarını seçili ekranlarda tarar. ${review.length ? "Otomatik karar verilemeyen kurallar senaryolarda ayrıca listelenir (" + escape(review.join(", ")) + ")." : ""} Bu tarama tam erişilebilirlik uygunluğunu kanıtlamaz.</p>
+  <p>axe, WCAG 2.0, 2.1 ve 2.2 A/AA kurallarını seçili ekranlarda tarar. ${review.length ? "Otomatik karar verilemeyen kurallar senaryolarda ayrıca listelenir (" + escape(review.join(", ")) + ")." : ""} Bu tarama tam erişilebilirlik uygunluğunu kanıtlamaz.</p>
   ${failed ? '<label><input id="filter" type="checkbox"> Yalnızca hata bulunan temalar</label>' : ""}
   <main>${groups.map(card).join("")}</main></html>`;
   writeFileSync(".audit/builtin-themes.html", html);

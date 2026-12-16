@@ -25,6 +25,8 @@ export async function loadDocuments(root, dist) {
         const sections = [];
         let title;
         for (const [i, token] of tokens.entries()) {
+          if (token.type === "table_open") token.attrSet("tabindex", "0");
+          if (token.type === "th_open") token.attrSet("scope", "col");
           if (token.type !== "heading_open") continue;
           const label = tokens[i + 1].children
             .map((child) => child.content)

@@ -41,13 +41,24 @@ export default function UTMSettings({
   settings?: UTM;
   onChange: (settings: UTM) => void;
 }) {
+  const prefix = React.useId();
+  const list = React.useRef<HTMLDivElement>(null);
+  const addButton = React.useRef<HTMLButtonElement>(null);
+  function focusRow(index: number) {
+    requestAnimationFrame(() => {
+      const row = list.current?.children[index];
+      (row?.querySelector<HTMLInputElement>("input:not([type=checkbox])") ?? addButton.current)?.focus();
+    });
+  }
   const rows = settings.parameters ?? [];
   const update = (parameters: Parameter[]) =>
     onChange({ ...settings, parameters });
   const change = (index: number, patch: Partial<Parameter>) =>
     update(rows.map((p, i) => (i === index ? { ...p, ...patch } : p)));
-  const add = (key = "", value = "") =>
+  const add = (key = "", value = "") => {
     update([...rows, { key, value, enabled: true }]);
+    focusRow(rows.length);
+  };
   const unused = presets.filter(
     ([key]) => !rows.some((p) => p.key.toLowerCase() === key),
   );
@@ -70,9 +81,10 @@ export default function UTMSettings({
       <p>{t("utm_hint")}</p>
       {(settings.enabled || invalidUTM(settings)) && (
         <>
-          <div className="utm-rows">
+          <div className="utm-rows" ref={list}>
             {rows.map((row, i) => {
               const issue = errorAt(rows, i);
+              const errorId = prefix + i;
               const label = row.key || String(i + 1);
               return (
                 <div className="utm-row" key={i}>
@@ -93,6 +105,7 @@ export default function UTMSettings({
                       autoCapitalize="none"
                       spellCheck={false}
                       aria-invalid={!!issue && issue !== "utm_invalid_value"}
+                      aria-describedby={issue && issue !== "utm_invalid_value" ? errorId : undefined}
                       onChange={(e) => change(i, { key: e.target.value })}
                     />
                   </label>
@@ -101,6 +114,7 @@ export default function UTMSettings({
                     <input
                       value={row.value}
                       aria-invalid={issue === "utm_invalid_value"}
+                      aria-describedby={issue === "utm_invalid_value" ? errorId : undefined}
                       onChange={(e) => change(i, { value: e.target.value })}
                     />
                   </label>
@@ -108,11 +122,14 @@ export default function UTMSettings({
                     type="button"
                     className="secondary"
                     aria-label={t("remove") + " " + label}
-                    onClick={() => update(rows.filter((_, j) => i !== j))}
+                    onClick={() => {
+                      update(rows.filter((_, j) => i !== j));
+                      focusRow(i);
+                    }}
                   >
                     {t("remove")}
                   </button>
-                  {issue && <p role="alert">{t(issue)}</p>}
+                  {issue && <p id={errorId} role="alert">{t(issue)}</p>}
                 </div>
               );
             })}
@@ -136,7 +153,7 @@ export default function UTMSettings({
                   </div>
                 </div>
               )}
-              <button type="button" className="secondary" onClick={() => add()}>
+              <button ref={addButton} type="button" className="secondary" onClick={() => add()}>
                 {t("utm_add")}
               </button>
             </>
