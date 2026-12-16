@@ -76,7 +76,7 @@ function Icon({ name }) {
   );
 }
 
-function FilePicker({ label, accept, onSelect }) {
+function FilePicker({ label, accept, onSelect, disabled = false }) {
   const [filename, setFilename] = useState("");
   const fileDescription = React.useId();
   return (
@@ -91,6 +91,7 @@ function FilePicker({ label, accept, onSelect }) {
         </span>
         <input
           type="file"
+          disabled={disabled}
           aria-label={t(label)}
           aria-describedby={fileDescription}
           accept={accept}
@@ -626,18 +627,24 @@ export default function Settings({ previewSection } = {}) {
                   <button
                     className="secondary"
                     aria-expanded={preview}
-                    onClick={() =>
-                      a.run(async () => {
-                        if (!preview && draft?.theme.id === prefs.theme) {
-                          const result = await api("preview_theme", {
-                            source: draft.source,
-                            options: prefs.options,
-                          });
-                          setDraft({ ...result, source: draft.source });
-                        }
+                    disabled={a.busy}
+                    onClick={() => {
+                      // Closing a preview or showing an installed theme is local.
+                      // Do not lock the uploader for a synchronous UI change.
+                      if (preview || draft?.theme.id !== prefs.theme) {
+                        a.set("");
                         setPreview(!preview);
-                      }, "")
-                    }
+                        return;
+                      }
+                      a.run(async () => {
+                        const result = await api("preview_theme", {
+                          source: draft.source,
+                          options: prefs.options,
+                        });
+                        setDraft({ ...result, source: draft.source });
+                        setPreview(true);
+                      }, "");
+                    }}
                   >
                     {t("preview")}
                   </button>
@@ -694,6 +701,7 @@ export default function Settings({ previewSection } = {}) {
                     <legend>{t("theme_files")}</legend>
                     <FilePicker
                       label="upload_theme"
+                      disabled={a.busy}
                       accept=".html"
                       onSelect={(f) => {
                         a.run(async () => {

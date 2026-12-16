@@ -111,13 +111,22 @@ export async function testDemo(browser, origin) {
         " bundled themes through the demo preview.",
     );
     await button("Preview").click();
+    await expect(button("Preview")).toHaveAttribute("aria-expanded", "false");
+    await expect(app.locator("iframe[title='Theme preview']")).toHaveCount(0);
     const upload = app.locator('input[accept=".html"]');
+    await expect(upload).toBeEnabled();
+    const invalid = page.waitForResponse(response =>
+      response.request().method() === "POST" &&
+      response.url().endsWith("/api/v1/preview_theme"),
+    );
     await upload.setInputFiles({
       name: "invalid.html",
       mimeType: "text/html",
       buffer: Buffer.from("<script>throw Error()</script>"),
     });
+    assert.equal((await invalid).status(), 400);
     await expect(app.locator(".settings-footer [role=alert]")).toBeVisible();
+    await expect(upload).toBeEnabled();
     await upload.setInputFiles("pages/dist/demo/ink.html");
     await expect(themes).toHaveValue("ink", { timeout: 20000 });
     await button("Preview").click();
