@@ -3,6 +3,7 @@ WORKDIR /src
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY web web
+COPY feed/analytics.json feed/
 COPY server/locales server/locales
 RUN bun run build
 
