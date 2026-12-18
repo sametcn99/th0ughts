@@ -367,6 +367,7 @@
   "comment_dns_hint": "Alan adı kontrolü posta kutusu sahipliğini doğrulamaz. Bunun için e-posta kodunu zorunlu tutun.",
   "backups": "Yedekler",
   "unsaved": "Kaydedilmemiş değişiklikler",
+  "confirm_discard_settings": "Kaydedilmemiş değişikliklerden vazgeçip ayarları kapatmak istiyor musunuz?",
   "session": "Oturum",
   "get_theme": "Tema kaynağını ve sürüm geçmişini oku",
   "publish_theme": "Temayı ve site ayarlarını birlikte yayımla",

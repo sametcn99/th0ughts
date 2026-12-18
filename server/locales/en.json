@@ -367,6 +367,7 @@
   "comment_dns_hint": "A domain check alone does not verify mailbox ownership. Require a code if you need this assurance.",
   "backups": "Backups",
   "unsaved": "Unsaved changes",
+  "confirm_discard_settings": "Discard unsaved changes and close settings?",
   "session": "Session",
   "get_theme": "Read theme source and revision history",
   "publish_theme": "Publish theme and site settings together",

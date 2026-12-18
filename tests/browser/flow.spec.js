@@ -339,7 +339,9 @@ for (const [lang, mobile] of [
         page.once("dialog",d=>d.accept());
         await settings.getByRole("button",{name:"Delete theme",exact:true}).click();
         await expect(settings.locator('option[value="folio"]')).toHaveCount(0);
+        await expect(settings.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
         await page.keyboard.press("Escape");
+        await expect(settingsTrigger).toBeFocused();
         await cdp.send("WebAuthn.enable");
         await cdp.send("WebAuthn.addVirtualAuthenticator", {
           options: {

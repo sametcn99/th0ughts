@@ -686,6 +686,52 @@ test("encrypted backup rejects wrong passphrases and corruption before restoring
   }
 });
 
+test("settings confirm unsaved changes on Escape, close and backdrop clicks", async () => {
+  const page = await panel(owner, "Site");
+  const settings = page.locator(".settings-dialog");
+  const launch = page.locator(".settings-launch button");
+  const name = settings.getByLabel("Name", { exact: true });
+  const original = await name.inputValue();
+  const prompts: string[] = [];
+  let discard = false;
+  page.on("dialog", (dialog) => {
+    prompts.push(dialog.type() + ": " + dialog.message());
+    return discard ? dialog.accept() : dialog.dismiss();
+  });
+
+  await name.fill("Edited site name");
+  await settings.locator("h2").click();
+  await page.mouse.down();
+  await page.mouse.move(5, 5);
+  await page.mouse.up();
+  expect(prompts).toHaveLength(0);
+  const prompt = "confirm: Discard unsaved changes and close settings?";
+  for (const close of [
+    () => page.keyboard.press("Escape"),
+    () => settings.getByRole("button", { name: "Close" }).click(),
+    () => page.mouse.click(5, 5),
+  ]) {
+    await close();
+    await expect.poll(() => prompts).toEqual([prompt]);
+    prompts.length = 0;
+    await expect(name).toHaveValue("Edited site name");
+  }
+
+  await settings.getByRole("button", { name: "Security", exact: true }).click();
+  discard = true;
+  await page.mouse.click(5, 5);
+  await expect(launch).toBeFocused();
+  expect(prompts).toEqual([prompt]);
+  await launch.click();
+  await settings.getByRole("button", { name: "Site", exact: true }).click();
+  await expect(name).toHaveValue(original);
+  await expect(settings.locator(".dirty-state")).toHaveCount(0);
+  await page.mouse.click(5, 5);
+  await expect(settings).toHaveCount(0);
+  expect(prompts).toEqual([prompt]);
+  await page.close();
+});
+
 test("site settings warn about HTTP and legacy ZIP requires confirmation", async ({
   browser,
 }) => {

@@ -183,6 +183,14 @@ function BackupControls({ a }) {
     </fieldset>
   );
 }
+function isBackdrop(event) {
+  if (event.target !== event.currentTarget) return false;
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  return (
+    event.clientX < left || event.clientX >= right ||
+    event.clientY < top || event.clientY >= bottom
+  );
+}
 export default function Settings({ previewSection } = {}) {
   const [savedSection] = useState(
     () => previewSection ?? history.state?.savedSettingsSection,
@@ -191,6 +199,7 @@ export default function Settings({ previewSection } = {}) {
     [tab, setTab] = useState(
       sections.includes(savedSection) ? savedSection : "site",
     ),
+    [savedPrefs, setSavedPrefs] = useState(state.site),
     [prefs, setPrefs] = useState(state.site),
     [themes, setThemes] = useState([]),
     [tokens, setTokens] = useState([]),
@@ -219,6 +228,7 @@ export default function Settings({ previewSection } = {}) {
   const a = useAction();
   const launcher = useRef(null);
   const dialog = useRef(null);
+  const pressedBackdrop = useRef(false);
   useEffect(() => {
     if (savedSection) {
       const next = { ...history.state };
@@ -281,16 +291,17 @@ export default function Settings({ previewSection } = {}) {
     verify(false);
     if (content.current) content.current.scrollTop = 0;
   }
-  function close() {
-    dialog.current.close();
-  }
   const invalidTracking = invalidAnalytics(prefs.analytics);
   const editable = ["site", "appearance", "comments", "analytics"].includes(
     tab,
   );
   const dirty =
-    JSON.stringify(prefs) !== JSON.stringify(state.site) ||
+    JSON.stringify(prefs) !== JSON.stringify(savedPrefs) ||
     draft?.theme.id === prefs.theme;
+  function requestClose() {
+    if (dirty && !window.confirm(t("confirm_discard_settings"))) return;
+    dialog.current.close();
+  }
   const set = (k, v) => {
     a.set("");
     setPrefs((p) => ({ ...p, [k]: v }));
@@ -321,7 +332,7 @@ export default function Settings({ previewSection } = {}) {
         const options = { ...prefs.options };
         if (draft) {
           const id = draft.theme.id;
-          if (state.site.options?.[id]) options[id] = state.site.options[id];
+          if (savedPrefs.options?.[id]) options[id] = savedPrefs.options[id];
           else delete options[id];
         }
         if (active && !active.builtin && dirty) {
@@ -358,9 +369,23 @@ export default function Settings({ previewSection } = {}) {
           ref={dialog}
           open={previewSection ? true : undefined}
           aria-labelledby="settings-heading"
+          onCancel={(event) => {
+            event.preventDefault();
+            requestClose();
+          }}
+          onPointerDown={(event) => {
+            pressedBackdrop.current = isBackdrop(event);
+          }}
+          onClick={(event) => {
+            if (pressedBackdrop.current && isBackdrop(event)) requestClose();
+          }}
           onClose={() => {
             show(false);
             launcher.current?.focus();
+            setPrefs(savedPrefs);
+            setDraft(null);
+            setPreview(false);
+            setVersions(null);
             verify(false);
             issued("");
             clearGrant();
@@ -375,7 +400,7 @@ export default function Settings({ previewSection } = {}) {
             <button
               className="close-settings"
               aria-label={t("close")}
-              onClick={close}
+              onClick={requestClose}
             >
               <Icon name="close" />
             </button>
@@ -773,7 +798,7 @@ export default function Settings({ previewSection } = {}) {
                         {t("theme_history")}
                       </button>
                       {themes.some((x) => x.id === prefs.theme && !x.builtin) &&
-                        prefs.theme !== state.site.theme && (
+                        prefs.theme !== savedPrefs.theme && (
                           <button
                             className="secondary"
                             onClick={() => {
@@ -782,18 +807,21 @@ export default function Settings({ previewSection } = {}) {
                                   await api("delete_theme", {
                                     id: prefs.theme,
                                   });
-                                  setThemes(await api("list_themes"));
                                   setVersions(null);
                                   setDraft(null);
-                                  setPrefs((p) => {
+                                  // Deleting a theme also removes its saved options.
+                                  const withoutTheme = (p) => {
                                     const options = { ...p.options };
-                                    delete options[p.theme];
+                                    delete options[prefs.theme];
                                     return {
                                       ...p,
-                                      theme: state.site.theme,
+                                      theme: savedPrefs.theme,
                                       options,
                                     };
-                                  });
+                                  };
+                                  setSavedPrefs(withoutTheme);
+                                  setPrefs(withoutTheme);
+                                  setThemes(await api("list_themes"));
                                 });
                             }}
                           >
@@ -836,7 +864,7 @@ export default function Settings({ previewSection } = {}) {
                                   .previous;
                             const result = await checkTheme(
                               source,
-                              state.site.options,
+                              savedPrefs.options,
                             );
                             if (result.theme.id !== prefs.theme)
                               throw Error(t("invalid_theme"));
@@ -846,6 +874,7 @@ export default function Settings({ previewSection } = {}) {
                             setThemes(await api("list_themes"));
                             if (dirty) {
                               const saved = await api("get_settings");
+                              setSavedPrefs(saved);
                               setPrefs((p) => ({
                                 ...p,
                                 options: {
