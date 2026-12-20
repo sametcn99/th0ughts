@@ -198,6 +198,17 @@
     "height": 860
   },
   {
+    "id": "post-conflict",
+    "group": "publishing",
+    "title": {
+      "en": "Comparing two edits to the same post",
+      "tr": "Aynı yazının iki sürümünü karşılaştırma"
+    },
+    "file": "post-conflict.webp",
+    "width": 1024,
+    "height": 474
+  },
+  {
     "id": "settings",
     "group": "publishing",
     "title": {

@@ -12,6 +12,7 @@ import {
 } from "./shared.jsx";
 import { createRoot } from "react-dom/client";
 import { Thread } from "./comments.jsx";
+import { PostConflict, privateCopy } from "./post-conflict.jsx";
 import Settings from "./settings.jsx";
 
 function Setup() {
@@ -124,6 +125,7 @@ export function Composer() {
     initial.clean ? JSON.stringify(initial.post) : null,
   );
   const [pending, ask] = useState(null);
+  const [conflict, compare] = useState(null);
   const [storageFailed, warn] = useState(false);
   const a = useAction();
   const clean = baseline === JSON.stringify(post);
@@ -161,7 +163,7 @@ export function Composer() {
         const next = id
           ? await api("get_post", { id, private: true })
           : blank();
-        if (saveFirst) await api("save_post", payload(false));
+        if (saveFirst && !(await persist(payload(false), next))) return;
         load(next);
       } finally {
         switching.current = false;
@@ -169,7 +171,7 @@ export function Composer() {
     }, "");
   }
   function changePost(id) {
-    if (switching.current || a.busy || pending !== null) return;
+    if (switching.current || a.busy || conflict || pending !== null) return;
     if (id && id === post.id) {
       editor.current?.focus();
       return;
@@ -214,12 +216,47 @@ export function Composer() {
       },
     };
   }
-  function save(published) {
-    a.run(async () => {
-      await api("save_post", payload(published));
+  async function persist(local, next = null) {
+    try {
+      await api("save_post", local);
+      return true;
+    } catch (error) {
+      if (!local.id || error.status !== 409 || error.code !== "conflict")
+        throw error;
+      const server = await api("get_post", { id: local.id, private: true });
+      ask(null);
+      compare({ server, local, next });
+      return false;
+    }
+  }
+  function saved(next) {
+    compare(null);
+    if (next) load(next);
+    else {
       clearEditor();
       location.reload();
-    });
+    }
+  }
+  function save(published) {
+    a.run(async () => {
+      if (await persist(payload(published))) saved(null);
+    }, "");
+  }
+  function resolve(choice) {
+    a.run(async () => {
+      const { local, server, next } = conflict;
+      if (choice === "server") {
+        const latest = await api("get_post", { id: server.id, private: true });
+        compare(null);
+        load(next || latest);
+        return;
+      }
+      const candidate = choice === "draft"
+        ? await privateCopy(local)
+        : { ...local, revision: server.revision };
+      // If another writer won while this dialog was open, compare again.
+      if (await persist(candidate, next)) saved(next);
+    }, "");
   }
   const hasContent = Boolean(tr.body?.trim() || shownMedia.length);
   return (
@@ -227,6 +264,20 @@ export function Composer() {
       className="panel compose-panel"
       aria-label={t(post.id ? "edit" : "write")}
     >
+      {conflict && (
+        <PostConflict
+          key={conflict.server.revision}
+          conflict={conflict}
+          initialLang={lang}
+          action={a}
+          resolve={resolve}
+          cancel={() => {
+            compare(null);
+            a.set("");
+            requestAnimationFrame(() => editor.current?.focus());
+          }}
+        />
+      )}
       {pending !== null && (
         <dialog
           ref={dialog}
@@ -468,7 +519,7 @@ export function Composer() {
           )}
         </div>
       </div>
-      {pending === null && <Notice action={a} />}
+      {!conflict && pending === null && <Notice action={a} />}
     </section>
   );
 }

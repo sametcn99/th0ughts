@@ -23,7 +23,10 @@ export async function req(url: string, body: unknown = {}, raw = false) {
           .replace("{kind}", t("theme_error_" + d.kind))
           .replace("{token}", () => d.token),
       );
-    throw Error(t(data.error));
+    throw Object.assign(Error(t(data.error)), {
+      status: res.status,
+      code: data.error,
+    });
   }
   return data;
 }

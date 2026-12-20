@@ -4,6 +4,7 @@ export const handbook = {
     en: [
       "Sign in at /login and write directly in the timeline. Use Post options to add media, tags or an article title. Longer posts open in full from their timeline preview. Save draft keeps it private. Publish makes the original visible to readers.",
       "Use the other language tab to add a translation and publish it separately. Share the post's date link for a permanent URL. Readers see the original if their translation is still a draft.",
+      "If someone saves first, compare the server and local versions in each language. Save as new draft copies both translations and attachments privately. Choosing either version applies to the entire post after confirmation.",
       "Open Settings → Analytics to add a provider. For Umami, enter the website ID and optionally your server URL. For Google Analytics 4, enter the measurement ID. Save and test in a private window. Readers are asked for permission by default.",
       "Open Settings → Site → External links · UTM to tag outbound links in posts and RSS. This starts off. Edit the suggested source, medium and campaign, add custom keys or switch individual rows off. Check the example before saving. Existing query values are preserved.",
       "In the search box, try #travel since:2026-03-01 until:2026-04-01 sort:oldest to read March posts from the start of the month. Dates use UTC. Add filter:media for attachments or -rain to exclude a word.",
@@ -11,6 +12,7 @@ export const handbook = {
     tr: [
       "/login adresinden giriş yapıp doğrudan akışa yaz. Gönderi seçeneklerinden medya, etiket veya yazı başlığı ekleyebilirsin. Uzun yazıların tamamı akıştaki önizlemeden açılır. Taslak kaydet ile gönderiyi gizli tutabilir, Yayımla ile özgün gönderiyi okurlara açabilirsin.",
       "Diğer dil sekmesinde bir çeviri ekleyip bağımsız olarak yayımla. Kalıcı adresi paylaşmak için gönderinin tarih bağlantısını kullan. Çeviri taslaksa okur özgün gönderiyi görür.",
+      "Başka bir cihazdan daha önce kayıt yapıldıysa yerel sürümle sunucu sürümünü her dilde karşılaştır. Yeni taslak olarak kaydet seçeneği iki dildeki metinleri ve ekleri gizli bir taslağa kopyalar. Sürüm seçimin onayladıktan sonra yazının tamamı için geçerli olur.",
       "Ayarlar → Analytics bölümünden sağlayıcı ekle. Umami için web sitesi kimliğini ve kendi sunucunu kullanıyorsan adresini gir. Google Analytics 4 için ölçüm kimliğini gir. Kaydet ve gizli pencerede dene. Varsayılan ayarda okurdan izin istenir.",
       "Gönderilerde ve RSS akışında dış bağlantılara parametre eklemek için Ayarlar → Site → Dış bağlantılar · UTM bölümünü aç. Bu özellik başlangıçta kapalıdır. Hazır değerleri düzenleyebilir, özel parametre ekleyebilir ve her birini ayrı ayrı kapatabilirsin. Kaydetmeden önce örnek bağlantıyı kontrol et. Bağlantıda zaten bulunan değerler korunur.",
       "Mart ayındaki gezi gönderilerini en eskiden başlayarak okumak için arama kutusuna #gezi since:2026-03-01 until:2026-04-01 sort:oldest yaz. Tarihler UTC üzerinden hesaplanır. Ekli medya için filter:media ekle. Yağmur geçen gönderileri elemek için -yağmur yaz.",

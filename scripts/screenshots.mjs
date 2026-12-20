@@ -352,7 +352,7 @@ async function captureReader(reader, { detail, note }, shot) {
   await shot(reader, "archive", "reader", "Older posts", "Önceki gönderiler");
 }
 
-async function capturePublishing(owner, detail, draft, shot) {
+async function capturePublishing(owner, detail, draft, shot, api) {
   await navigate(owner, "/?lang=en");
   await shot(
     owner,
@@ -402,6 +402,25 @@ async function capturePublishing(owner, detail, draft, shot) {
   await navigate(owner, "/?post=" + draft.id + "&lang=en");
   await expect(owner.locator(".byline")).toContainText("Draft");
   await shot(owner, "draft", "publishing", "A private draft", "Özel taslak");
+  await button(owner, "Edit").click();
+  const body = form.getByLabel("Post text (Markdown)");
+  await expect(body).toHaveValue(draft.text.en.body);
+  await body.fill("Bring the small sketchbook and charcoal next time.");
+  await api("save_post", {
+    ...draft,
+    text: { en: { body: "Bring the small sketchbook and ink next time." } },
+  });
+  await button(form, "Save draft").click();
+  const conflict = owner.locator(".conflict-dialog");
+  await expect(conflict).toContainText("and ink");
+  await shot(owner, "post-conflict", "publishing",
+    "Comparing two edits to the same post", "Aynı yazının iki sürümünü karşılaştırma",
+    { target: conflict });
+  await button(conflict, "Use server version").click();
+  await button(conflict, "Discard my edits").click();
+  await expect(body).toHaveValue("Bring the small sketchbook and ink next time.");
+  await button(form, "Cancel").click();
+  await expect(body).toHaveValue("");
 }
 
 // RFC 6238, using the fresh temporary instance's setup secret only in memory.
@@ -717,7 +736,7 @@ async function captureAll(staging, dataDir) {
     await captureAccessSetup(owner, reader, master, shot);
     const data = await seed(owner);
     await captureReader(reader, data, shot);
-    await capturePublishing(owner, data.detail, data.draft, shot);
+    await capturePublishing(owner, data.detail, data.draft, shot, data.api);
     await captureSettings(owner, shot);
     await captureThemesAndMobile(owner, reader, data, shot);
     await captureComments(owner,reader,data,shot);

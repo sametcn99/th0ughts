@@ -45,6 +45,8 @@ To tag outbound links, open **Settings → Site → External links · UTM**. Thi
 
 Before switching posts with unsaved changes, choose **Keep writing** or **Discard changes**. For an unpublished draft, **Save draft and switch** saves to the server before changing posts. Published posts keep their publication status when switching. The editor also keeps a working copy in session storage when available. Save to the server before closing a tab or signing out.
 
+If another editor saves first, compare **Server version** and **Your version** in each language. **Save as new draft** keeps the server post intact and copies both translations and attachments into a separate private draft. **Use server version** discards your edits after confirmation. **Use my version** replaces the whole post after confirmation, including publication settings for both languages. If the server revision changes again, review the new comparison before saving.
+
 Press **Tab** on a new page and activate **Skip to content** to reach the timeline, editor or sign-in form. **Escape** closes the language menu or a dialog. On animated themes, **Pause animations** remembers your choice in this browser when storage is available. [Keyboard and motion controls](docs/themes.md#keyboard-and-motion-controls) also cover system color and motion preferences.
 
 In **Post options**, write a **Media description** for each attachment in each translation. Include any important text in an image. For video, add a transcript to the post and include captions in the video.
@@ -120,7 +122,7 @@ Run `bun run build:pages` to render the English and Turkish React site into `pag
 
 <!-- gallery:start -->
 <details>
-<summary>Application screenshots (83)</summary>
+<summary>Application screenshots (84)</summary>
 
 Build the Go binary (see Local development), install Chromium with `bun run --bun playwright install chromium`, and run `bun run screenshots` to refresh this gallery. The script creates and removes its own demo instance.
 
@@ -195,6 +197,10 @@ Build the Go binary (see Local development), install Chromium with `bun run --bu
 **A private draft**
 
 ![A private draft](https://sametcn99.github.io/th0ughts/screenshots/draft.webp)
+
+**Comparing two edits to the same post**
+
+![Comparing two edits to the same post](https://sametcn99.github.io/th0ughts/screenshots/post-conflict.webp)
 
 **Site profile and language settings**
 

@@ -1187,3 +1187,125 @@ test("analytics presets load once on anonymous pages with no inline script excep
     });
   }
 });
+
+test("post conflicts preserve both languages, attachments and a private copy", async ({ request }) => {
+  const upload = await owner.request.post("/api/v1/upload", {
+    headers: { "X-Th0ughts-Request": "1", "Content-Type": "image/jpeg" },
+    data: await readFile("scripts/fixtures/great-wave.jpg"),
+    failOnStatusCode: true,
+  });
+  const { id: media } = await upload.json();
+  const post = await api("save_post", {
+    original: "en", tags: ["sea"], pinned: true,
+    text: {
+      en: { body: "Initial text", published: true, media: [media], cover: media, alt: { [media]: "Wave" } },
+      tr: { body: "İlk metin", published: true },
+    },
+  });
+  const phone = await owner.newPage(), desktop = await owner.newPage();
+  await phone.setViewportSize({ width: 390, height: 844 });
+  for (const page of [phone, desktop]) {
+    await page.goto(page === phone ? "/?lang=tr" : "/?lang=en");
+    await page.locator('[data-edit="' + post.id + '"]').first().click();
+    await expect(page.locator("#composer textarea")).toHaveValue("Initial text");
+  }
+  await phone.locator("#composer textarea").fill("Local wave");
+  await phone.locator(".compose-options summary").click();
+  await phone.locator(".compose-options button[lang=tr]").click();
+  await phone.locator("#composer textarea").fill("Yerel dalga");
+  await desktop.locator("#composer textarea").fill("Server wave");
+  await Promise.all([
+    desktop.waitForEvent("load"),
+    desktop.locator("#composer").getByRole("button", { name: "Publish", exact: true }).click(),
+  ]);
+  const publish = phone.locator("#composer").getByRole("button", { name: "Yayımla", exact: true });
+  await publish.click();
+  const dialog = phone.getByRole("dialog", { name: "Bu yazı başka bir yerde değişti" });
+  await expect(dialog.locator(".versions")).toContainText("İlk metin");
+  await expect(dialog.locator(".versions")).toContainText("Yerel dalga");
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await dialog.getByText("English", { exact: true }).click();
+  await expect(dialog.locator(".versions")).toContainText("Server wave");
+  await expect(dialog.locator(".versions")).toContainText("Local wave");
+  await phone.keyboard.press("Escape");
+  await expect(phone.locator("#composer textarea")).toHaveValue("Yerel dalga");
+  await publish.click();
+  const copy = dialog.getByText("Yeni taslak olarak kaydet");
+  await phone.route("**/media/" + media, (r) => r.fulfill({ status: 503 }), { times: 1 });
+  await copy.click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await Promise.all([phone.waitForEvent("load"), copy.click()]);
+  const posts = (await api("list_posts", { private: true, lang: "en" })).posts;
+  const draft = posts.find((p: typeof post) => p.text.en?.body === "Local wave");
+  expect(draft.id).not.toBe(post.id);
+  expect(draft.revision).toBe(1);
+  expect(draft.text.en.published).toBe(false);
+  expect(draft.text.tr.published).toBe(false);
+  expect(draft.text.tr.body).toBe("Yerel dalga");
+  expect(draft.pinned).toBeFalsy();
+  expect(draft.text.en.cover).not.toBe(media);
+  expect(draft.text.en.media).toEqual([draft.text.en.cover]);
+  expect(draft.text.en.alt[draft.text.en.cover]).toBe("Wave");
+  const original = await api("get_post", { id: post.id, private: true });
+  expect(original.text.en.body).toBe("Server wave");
+  expect(original.text.en.cover).toBe(media);
+  const publicPost = (id: string) =>
+    request.post(baseURL + "/api/v1/get_post", { data: { id } });
+  expect((await publicPost(post.id)).status()).toBe(200);
+  expect((await publicPost(draft.id)).status()).toBe(404);
+  expect((await request.get(baseURL + "/media/" + media)).status()).toBe(200);
+  expect((await request.get(baseURL + "/media/" + draft.text.en.cover)).status()).toBe(404);
+  await desktop.close();
+  await phone.close();
+});
+
+test("post conflicts require fresh confirmation when the revision changes again", async () => {
+  const page = await owner.newPage();
+  const first = await publish("Before editing", []);
+  await page.goto("/?lang=en");
+  await page.locator('[data-edit="' + first.id + '"]').first().click();
+  const area = page.locator("#composer textarea");
+  await expect(area).toHaveValue("Before editing");
+  await area.fill("Local edit");
+  first.text.en.body = "Second revision";
+  const second = await api("save_post", first);
+  await page.locator("#composer").getByRole("button", { name: "Publish", exact: true }).click();
+  const dialog = page.locator(".conflict-dialog");
+  await expect(dialog).toContainText("Second revision");
+  await dialog.getByText("Use my version").click();
+  second.text.en.body = "Third revision";
+  await api("save_post", second);
+  const confirm = dialog.getByText("Replace server version", { exact: true });
+  await confirm.click();
+  await expect(dialog).toContainText("Third revision");
+  await expect(confirm).toHaveCount(0);
+  expect((await api("get_post", { id: first.id, private: true })).revision).toBe(3);
+  await dialog.getByText("Use my version").click();
+  await Promise.all([page.waitForEvent("load"), confirm.click()]);
+  const updated = await api("get_post", { id: first.id, private: true });
+  expect(updated.text.en.body).toBe("Local edit");
+  expect(updated.revision).toBe(4);
+  await page.close();
+});
+
+test("post conflicts during save and switch respect the server choice", async () => {
+  const other = await publish("Switch destination", []);
+  const draft = await api("save_post", { original: "en", text: { en: { body: "First draft" } } });
+  const page = await owner.newPage();
+  await page.goto("/?lang=en");
+  await page.locator('[data-edit="' + draft.id + '"]').first().click();
+  const area = page.locator("#composer textarea");
+  await expect(area).toHaveValue("First draft");
+  await area.fill("My draft");
+  draft.text.en.body = "Remote draft";
+  await api("save_post", draft);
+  await page.locator('[data-edit="' + other.id + '"]').first().click();
+  await page.getByText("Save draft and switch").click();
+  const dialog = page.locator(".conflict-dialog");
+  await expect(dialog).toContainText("Remote draft");
+  await dialog.getByText("Use server version").click();
+  await dialog.getByText("Discard my edits").click();
+  await expect(area).toHaveValue("Switch destination");
+  expect((await api("get_post", { id: draft.id, private: true })).text.en.body).toBe("Remote draft");
+  await page.close();
+});
